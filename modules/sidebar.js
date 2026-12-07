@@ -331,7 +331,6 @@
     <div class="submenu">
      <a href="${base}crm.html"${activeCrm==='CRM Overview'?' class="active"':''}>Overview</a>
      <a href="${base}crm.html?page=leads"${activeCrm==='Lead Management'?' class="active"':''}>Lead Management</a>
-     <a href="${base}crm.html?page=customers"${activeCrm==='Customers'?' class="active"':''}>Customers</a>
      <a href="${base}customer-profile.html"${activeCrm==='Customer Profiles'?' class="active"':''}>Customer Profiles</a>
      <a href="${base}followups.html"${activeCrm==='Follow-ups'?' class="active"':''}>Follow-ups</a>
      <a href="${base}communication-log.html"${activeCrm==='Communication Log'?' class="active"':''}>Communication Log</a>

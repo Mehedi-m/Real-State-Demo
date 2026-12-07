@@ -5,248 +5,741 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login | Estate ERP</title>
+
 <script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root{
   --primary:#F3000E;
   --dark:#600D07;
-  --white:#fff;
-  --bg:#f6f6f7;
-  --border:#e5e5e5;
-  --text:#252a34;
-  --muted:#858b96;
+  --white:#FFFFFF;
+  --text:#252A34;
+  --muted:#858B96;
+  --border:#E7E7E7;
 }
-*{box-sizing:border-box;border-radius:0!important}
-body{
+
+*{
   margin:0;
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:20px;
-  background:var(--bg);
-  font-family:Inter,Arial,sans-serif;
-  color:var(--text);
+  padding:0;
+  box-sizing:border-box;
+  border-radius:0!important;
 }
-.login-container{
-  width:min(100%,950px);
-  min-height:560px;
+
+body{
+  min-height:100vh;
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  background:var(--white);
+  overflow-x:hidden;
+}
+
+/* DIAGONAL BACKGROUND */
+
+.page{
+  min-height:100vh;
+  width:100%;
   display:grid;
   grid-template-columns:1fr 1fr;
-  background:white;
-  border:1px solid var(--border);
-  box-shadow:0 12px 45px #0000000c;
+  position:relative;
+  isolation:isolate;
 }
-.login-panel{
-  padding:55px 48px;
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--dark);
+  clip-path:polygon(64% 0,100% 0,100% 100%,35% 100%);
+  z-index:-1;
+}
+
+/* LEFT SIDE */
+
+.left-side{
+  min-height:100vh;
   display:flex;
-  flex-direction:column;
+  align-items:center;
   justify-content:center;
+  padding:55px 7%;
+  position:relative;
 }
+
+.login-content{
+  width:100%;
+  max-width:410px;
+}
+
 .brand{
-  color:var(--primary);
-  font-size:25px;
-  font-weight:800;
-  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:55px;
 }
-.tagline{color:var(--muted);font-size:12px}
-h1{font-size:27px;margin:42px 0 8px}
-.description{color:var(--muted);font-size:13px;line-height:1.6}
-.field{margin-top:23px}
-.field label{
+
+.brand-icon{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  background:var(--primary);
+  color:white;
+}
+
+.brand-icon svg{
+  width:23px;
+  height:23px;
+}
+
+.brand-name{
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:-.7px;
+  color:var(--dark);
+}
+
+.brand-subtitle{
+  margin-top:4px;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.heading{
+  margin-bottom:35px;
+}
+
+.heading .eyebrow{
+  color:var(--primary);
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1.8px;
+  margin-bottom:13px;
+}
+
+.heading h1{
+  font-size:34px;
+  line-height:1.2;
+  letter-spacing:-1.3px;
+  font-weight:800;
+  color:var(--text);
+}
+
+.heading p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin-top:12px;
+  max-width:350px;
+}
+
+/* FORM */
+
+.form-group{
+  margin-bottom:23px;
+}
+
+.form-group label{
   display:block;
   font-size:12px;
   font-weight:700;
-  margin-bottom:9px;
+  margin-bottom:10px;
+  color:#343A46;
 }
-.input-wrap{position:relative}
+
+.input-wrap{
+  position:relative;
+}
+
 .input-wrap input{
   width:100%;
-  height:46px;
-  padding:0 42px 0 13px;
+  height:51px;
+  padding:0 45px 0 15px;
+  background:#FAFAFA;
   border:1px solid var(--border);
   outline:none;
+  font-family:inherit;
   font-size:13px;
+  color:var(--text);
+  transition:border-color .2s,background .2s;
 }
-.input-wrap input:focus{border-color:var(--primary)}
-.input-wrap i{
+
+.input-wrap input:focus{
+  border-color:var(--primary);
+  background:white;
+}
+
+.input-wrap input::placeholder{
+  color:#A8ADB6;
+}
+
+.input-icon{
   position:absolute;
-  right:13px;
-  top:14px;
-  color:var(--muted);
+  right:15px;
+  top:17px;
+  width:17px;
+  height:17px;
+  color:#9AA0AA;
+  pointer-events:none;
+}
+
+.password-toggle{
+  position:absolute;
+  right:12px;
+  top:12px;
+  width:27px;
+  height:27px;
+  border:0;
+  background:transparent;
+  color:#9AA0AA;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+
+.password-toggle svg{
   width:17px;
   height:17px;
 }
-.password-toggle{
-  position:absolute;
-  right:10px;
-  top:9px;
-  background:none;
-  border:0;
-  padding:5px;
-  color:var(--muted);
+
+.form-options{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:4px 0 27px;
 }
-.password-toggle i{position:static}
-.submit-btn{
-  width:100%;
-  height:47px;
-  margin-top:28px;
-  background:var(--primary);
-  color:white;
-  border:1px solid var(--primary);
-  font-weight:700;
-  font-size:13px;
+
+.remember{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  color:var(--muted);
   cursor:pointer;
 }
-.submit-btn:hover{background:var(--dark);border-color:var(--dark)}
-.submit-btn:disabled{opacity:.6;cursor:wait}
-.error{
-  display:none;
-  padding:11px;
-  margin-top:15px;
-  background:#fff0f0;
-  border:1px solid #f3cccc;
-  color:#b3261e;
-  font-size:12px;
-  line-height:1.5;
+
+.remember input{
+  accent-color:var(--primary);
+  width:14px;
+  height:14px;
 }
-.error.show{display:block}
-.credentials{
-  margin-top:22px;
-  padding:12px;
-  background:#f8f8f8;
-  border:1px solid var(--border);
+
+.forgot{
   font-size:11px;
+  color:var(--primary);
+  text-decoration:none;
+  font-weight:600;
+}
+
+.forgot:hover{
+  color:var(--dark);
+}
+
+.login-button{
+  width:100%;
+  height:51px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:11px;
+  background:var(--primary);
+  border:1px solid var(--primary);
+  color:white;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s,border-color .2s;
+}
+
+.login-button:hover{
+  background:var(--dark);
+  border-color:var(--dark);
+}
+
+.login-button:disabled{
+  opacity:.65;
+  cursor:wait;
+}
+
+.login-button svg{
+  width:17px;
+  height:17px;
+}
+
+.error-message{
+  display:none;
+  padding:12px 14px;
+  margin-bottom:17px;
+  background:#FFF0F0;
+  border-left:3px solid var(--primary);
+  color:#B3261E;
+  font-size:11px;
+  line-height:1.6;
+}
+
+.error-message.show{
+  display:block;
+}
+
+.demo-info{
+  margin-top:24px;
+  padding:14px 15px;
+  border:1px solid var(--border);
+  background:#FAFAFA;
+}
+
+.demo-title{
+  font-size:10px;
   color:var(--muted);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+.demo-credentials{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:11px;
   line-height:1.8;
 }
-.credentials strong{color:var(--text)}
-.welcome-panel{
-  background:var(--dark);
-  color:white;
-  padding:55px 45px;
+
+.demo-credentials span{
+  color:var(--muted);
+}
+
+.demo-credentials strong{
+  color:var(--text);
+  font-weight:600;
+}
+
+.footer{
+  margin-top:35px;
+  color:#A0A4AD;
+  font-size:10px;
+}
+
+/* RIGHT SIDE */
+
+.right-side{
+  min-height:100vh;
   display:flex;
-  flex-direction:column;
+  align-items:center;
   justify-content:center;
+  padding:55px 10% 55px 15%;
+  position:relative;
+  color:white;
 }
-.welcome-panel h2{
-  font-size:30px;
-  line-height:1.3;
-  margin:0 0 18px;
+
+.right-content{
+  width:100%;
+  max-width:440px;
+  padding-top:10px;
 }
-.welcome-panel p{
-  font-size:13px;
-  line-height:1.9;
-  color:#f0dedd;
+
+.top-label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:45px;
+  color:#F3C7C5;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
 }
-.welcome-icon{
-  width:60px;
-  height:60px;
+
+.top-label::before{
+  content:"";
+  width:28px;
+  height:2px;
+  background:var(--primary);
+}
+
+.visual-icon{
+  width:72px;
+  height:72px;
   display:grid;
   place-items:center;
-  background:#ffffff18;
+  background:#FFFFFF12;
+  border:1px solid #FFFFFF25;
   margin-bottom:35px;
 }
-.welcome-icon i{width:28px;height:28px}
-.footer{
-  margin-top:40px;
-  color:var(--muted);
-  font-size:11px;
+
+.visual-icon svg{
+  width:34px;
+  height:34px;
+  color:#FFFFFF;
+  stroke-width:1.4;
 }
-@media(max-width:700px){
-  .login-container{grid-template-columns:1fr;max-width:460px}
-  .welcome-panel{display:none}
-  .login-panel{padding:35px 25px}
-  h1{margin-top:35px}
+
+.right-content h2{
+  font-size:clamp(30px,3.5vw,45px);
+  line-height:1.2;
+  letter-spacing:-1.7px;
+  font-weight:800;
+  max-width:430px;
+}
+
+.right-content h2 span{
+  color:#FF525A;
+}
+
+.right-description{
+  max-width:390px;
+  margin-top:20px;
+  font-size:13px;
+  line-height:2;
+  color:#E7C9C7;
+}
+
+.feature-list{
+  margin-top:38px;
+  display:flex;
+  flex-direction:column;
+  gap:19px;
+}
+
+.feature{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  color:#F5E5E4;
+  font-size:12px;
+}
+
+.feature-icon{
+  width:31px;
+  height:31px;
+  display:grid;
+  place-items:center;
+  border:1px solid #FFFFFF30;
+  color:#FF6268;
+  flex-shrink:0;
+}
+
+.feature-icon svg{
+  width:15px;
+  height:15px;
+}
+
+.right-footer{
+  margin-top:65px;
+  padding-top:20px;
+  border-top:1px solid #FFFFFF25;
+  color:#D9B9B7;
+  font-size:10px;
+  letter-spacing:.5px;
+}
+
+/* DECORATIVE ELEMENTS */
+
+.corner-mark{
+  position:absolute;
+  right:35px;
+  top:35px;
+  width:42px;
+  height:42px;
+  border-top:1px solid #FFFFFF45;
+  border-right:1px solid #FFFFFF45;
+}
+
+.bottom-mark{
+  position:absolute;
+  bottom:35px;
+  left:35%;
+  width:42px;
+  height:42px;
+  border-bottom:1px solid #FFFFFF35;
+  border-left:1px solid #FFFFFF35;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1050px){
+  .left-side{padding:45px 6%}
+  .right-side{padding:45px 7% 45px 13%}
+  .page::before{
+    clip-path:polygon(66% 0,100% 0,100% 100%,38% 100%);
+  }
+  .heading h1{font-size:30px}
+}
+
+@media(max-width:760px){
+  .page{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .page::before{
+    clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+    height:270px;
+  }
+
+  .left-side{
+    min-height:auto;
+    padding:35px 24px 45px;
+    order:2;
+  }
+
+  .right-side{
+    min-height:270px;
+    padding:45px 28px 35px;
+    order:1;
+    justify-content:flex-start;
+  }
+
+  .right-content{
+    max-width:500px;
+    padding:0;
+  }
+
+  .top-label{
+    margin-bottom:20px;
+  }
+
+  .visual-icon{
+    display:none;
+  }
+
+  .right-content h2{
+    font-size:27px;
+    max-width:440px;
+  }
+
+  .right-description{
+    margin-top:10px;
+    font-size:11px;
+    line-height:1.7;
+    max-width:450px;
+  }
+
+  .feature-list,.right-footer{
+    display:none;
+  }
+
+  .corner-mark{
+    right:20px;
+    top:20px;
+    width:25px;
+    height:25px;
+  }
+
+  .bottom-mark{
+    display:none;
+  }
+
+  .login-content{
+    max-width:460px;
+  }
+
+  .brand{
+    margin-bottom:35px;
+  }
+
+  .heading{
+    margin-bottom:27px;
+  }
+
+  .heading h1{
+    font-size:30px;
+  }
+
+  .footer{
+    margin-top:25px;
+  }
+}
+
+@media(max-width:420px){
+  .left-side{padding:30px 20px 35px}
+  .right-side{padding:35px 22px 30px}
+  .right-content h2{font-size:24px}
+  .heading h1{font-size:28px}
+  .form-options{gap:10px}
+  .demo-credentials{flex-direction:column;gap:2px}
 }
 </style>
 </head>
 
 <body>
 
-<div class="login-container">
+<div class="page">
 
-  <section class="login-panel">
+  <!-- LEFT: LOGIN FORM -->
 
-    <div class="brand">ESTATE ERP</div>
-    <p class="tagline">Real Estate Management Workspace</p>
+  <section class="left-side">
 
-    <h1>Welcome back</h1>
-    <p class="description">
-      Sign in to access your company workspace and manage your business operations.
-    </p>
+    <div class="login-content">
 
-    <form id="loginForm">
-
-      <div class="field">
-        <label for="email">Email Address</label>
-        <div class="input-wrap">
-          <input
-            type="email"
-            id="email"
-            placeholder="Enter your email"
-            autocomplete="username"
-            required
-          >
-          <i data-lucide="mail"></i>
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="building-2"></i>
+        </div>
+        <div>
+          <div class="brand-name">ESTATE ERP</div>
+          <div class="brand-subtitle">Management Workspace</div>
         </div>
       </div>
 
-      <div class="field">
-        <label for="password">Password</label>
-        <div class="input-wrap">
-          <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
-          <button
-            type="button"
-            class="password-toggle"
-            id="togglePassword"
-            aria-label="Show password"
-          >
-            <i data-lucide="eye"></i>
-          </button>
+      <div class="heading">
+        <div class="eyebrow">Administrator Access</div>
+        <h1>Welcome back.</h1>
+        <p>
+          Sign in to your account and continue managing
+          your real estate business from one place.
+        </p>
+      </div>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+
+          <div class="input-wrap">
+            <input
+              type="email"
+              id="email"
+              placeholder="admin@example.com"
+              autocomplete="username"
+              required
+            >
+            <i data-lucide="mail" class="input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              id="togglePassword"
+              aria-label="Show password"
+            >
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="remember">
+            <input type="checkbox" id="rememberMe" checked>
+            Remember me
+          </label>
+
+          <a href="#" class="forgot" id="forgotPassword">
+            Forgot password?
+          </a>
+        </div>
+
+        <div class="error-message" id="errorMessage" role="alert">
+          Invalid email or password. Please try again.
+        </div>
+
+        <button type="submit" class="login-button" id="loginButton">
+          <span>Sign In to Workspace</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+
+      </form>
+
+      <div class="demo-info">
+        <div class="demo-title">Demo Administrator Account</div>
+
+        <div class="demo-credentials">
+          <div>
+            <span>Email: </span>
+            <strong>admin@gmail.com</strong>
+          </div>
+          <div>
+            <span>Password: </span>
+            <strong>admin123</strong>
+          </div>
         </div>
       </div>
 
-      <div class="error" id="errorMessage" role="alert">
-        Invalid email or password.
+      <div class="footer">
+        © 2026 Estate ERP. All rights reserved.
       </div>
 
-      <button type="submit" class="submit-btn" id="loginButton">
-        Sign In to Workspace
-      </button>
-
-    </form>
-
-    <div class="credentials">
-      <strong>Demo Administrator Credentials</strong><br>
-      Email: admin@gmail.com<br>
-      Password: admin123
-    </div>
-
-    <div class="footer">
-      © 2026 Estate ERP. All rights reserved.
     </div>
 
   </section>
 
-  <section class="welcome-panel">
 
-    <div class="welcome-icon">
-      <i data-lucide="building-2"></i>
+  <!-- RIGHT: BRANDING PANEL -->
+
+  <section class="right-side">
+
+    <div class="corner-mark"></div>
+
+    <div class="right-content">
+
+      <div class="top-label">
+        Your Business. One Workspace.
+      </div>
+
+      <div class="visual-icon">
+        <i data-lucide="landmark"></i>
+      </div>
+
+      <h2>
+        Everything your real estate business needs,
+        <span>in one place.</span>
+      </h2>
+
+      <p class="right-description">
+        A centralized workspace to manage your people,
+        customers, projects, finances and daily operations
+        with clarity and control.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature">
+          <div class="feature-icon">
+            <i data-lucide="users"></i>
+          </div>
+          <span>Human Resources & Customer Management</span>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <i data-lucide="building-2"></i>
+          </div>
+          <span>Project & Property Management</span>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <i data-lucide="wallet"></i>
+          </div>
+          <span>Procurement, Accounting & Analytics</span>
+        </div>
+
+      </div>
+
+      <div class="right-footer">
+        SMARTER MANAGEMENT · BETTER DECISIONS
+      </div>
+
     </div>
 
-    <h2>Manage Your Real Estate Business in One Place.</h2>
-
-    <p>
-      Access your centralized workspace to manage HR, CRM,
-      projects, procurement, accounting, inventory and business analytics.
-    </p>
+    <div class="bottom-mark"></div>
 
   </section>
 
@@ -255,28 +748,53 @@ h1{font-size:27px;margin:42px 0 8px}
 <script>
 const AUTH_KEY="estateERP_authSession";
 
+/* Redirect if already logged in */
 if(localStorage.getItem(AUTH_KEY)){
   window.location.replace("modules/dashboard.html");
 }
 
+/* Elements */
 const form=document.getElementById("loginForm");
 const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
 const errorMessage=document.getElementById("errorMessage");
 const loginButton=document.getElementById("loginButton");
 
+/* Password visibility */
 document.getElementById("togglePassword").addEventListener("click",function(){
+
   const isPassword=passwordInput.type==="password";
+
   passwordInput.type=isPassword?"text":"password";
+
   this.innerHTML=isPassword
     ?'<i data-lucide="eye-off"></i>'
     :'<i data-lucide="eye"></i>';
-  this.setAttribute("aria-label",isPassword?"Hide password":"Show password");
+
+  this.setAttribute(
+    "aria-label",
+    isPassword?"Hide password":"Show password"
+  );
+
   lucide.createIcons();
 });
 
-form.addEventListener("submit",function(event){
+/* Forgot password demo message */
+document.getElementById("forgotPassword").addEventListener("click",function(event){
   event.preventDefault();
+
+  errorMessage.textContent=
+    "Password recovery is not configured in this demo. Please use the demo administrator credentials.";
+
+  errorMessage.classList.add("show");
+});
+
+/* Login */
+form.addEventListener("submit",function(event){
+
+  event.preventDefault();
+
+  errorMessage.classList.remove("show");
 
   const email=emailInput.value.trim().toLowerCase();
   const password=passwordInput.value;
@@ -291,23 +809,43 @@ form.addEventListener("submit",function(event){
     };
 
     try{
+
       localStorage.setItem(AUTH_KEY,JSON.stringify(session));
+
       loginButton.disabled=true;
-      loginButton.textContent="Signing in...";
+      loginButton.innerHTML=
+        '<span>Signing in...</span><i data-lucide="loader-circle"></i>';
+
+      lucide.createIcons();
+
       window.location.replace("modules/dashboard.html");
+
     }catch(error){
-      errorMessage.textContent="Unable to create a login session. Please enable browser storage.";
+
+      errorMessage.textContent=
+        "Unable to create a login session. Please enable browser storage.";
+
       errorMessage.classList.add("show");
+
+      loginButton.disabled=false;
+
     }
 
   }else{
-    errorMessage.textContent="Invalid email or password. Please try again.";
+
+    errorMessage.textContent=
+      "Invalid email or password. Please check your credentials.";
+
     errorMessage.classList.add("show");
+
     passwordInput.value="";
     passwordInput.focus();
+
   }
+
 });
 
+/* Initialize icons */
 lucide.createIcons();
 </script>
 
