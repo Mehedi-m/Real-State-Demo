@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accounts Receivable | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f6f6f7;--text:#242424;--muted:#777;--border:#e8e8e8;--green:#16834a;--orange:#ad6900;--blue:#2862a0}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 6px}.subtitle{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:white;padding:10px 14px;border-radius:8px;font-weight:650;display:inline-flex;align-items:center;gap:7px;color:var(--text)}
+.btn.primary{background:var(--red);color:white;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:white;border-color:var(--dark)}
+.btn.danger{color:#c62828;border-color:#f0caca}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;box-shadow:0 3px 14px #00000008}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}
+.stat-icon{width:34px;height:34px;border-radius:9px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat h2{font-size:24px;margin:12px 0 3px}.stat p{margin:0;color:var(--muted);font-size:12px}
+.panel{margin-bottom:20px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-head h3{margin:0;font-size:15px}
+.panel-body{padding:18px 20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:650;color:#555}
+.field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:7px;padding:10px 11px;background:white;outline:none;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 2px #f3000e12}
+.field textarea{resize:vertical;min-height:75px}
+.filters .field{min-width:150px;flex:1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:#777;background:#fafafa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:12px 14px}
+td{padding:13px 14px;border-top:1px solid #eee;font-size:13px}
+tbody tr:hover{background:#fffafa}
+.ref{font-weight:700;color:var(--dark)}
+.amount{font-variant-numeric:tabular-nums;font-weight:650}
+.muted{color:var(--muted)}
+.badge{display:inline-flex;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#eee;color:#555}
+.badge.Pending{background:#fff1d8;color:#9b5d00}
+.badge.Partial{background:#f0e8f8;color:#70439a}
+.badge.Paid{background:#e5f5eb;color:#14733d}
+.badge.Overdue{background:#ffe9e9;color:#bd2929}
+.badge.Draft{background:#f0f0f0;color:#555}
+.badge.Approved{background:#e8f2ff;color:#245a9c}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:white;width:min(100%,900px);max-height:94vh;overflow:auto;border-radius:13px;box-shadow:0 20px 70px #0003}
+.modal.small-modal{max-width:590px}
+.modal-head{padding:17px 21px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:2}
+.modal-head h2{font-size:18px;margin:0}
+.icon-btn{border:0;background:#f4f4f4;border-radius:7px;width:32px;height:32px;display:grid;place-items:center}
+.modal-body{padding:20px}
+.modal-foot{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;position:sticky;bottom:0;background:white}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:20px}
+.detail-item label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.detail-item strong{font-size:13px;overflow-wrap:anywhere}
+.notice{background:#fff8e9;border:1px solid #f2dfb9;padding:12px;border-radius:8px;color:#76500c;font-size:12px;margin-bottom:16px;line-height:1.6}
+.summary{margin-left:auto;width:min(100%,330px);padding-top:12px}
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;color:#555}
+.summary-row.total{border-top:1px solid #ddd;margin-top:5px;padding-top:12px;font-size:15px;font-weight:800;color:var(--text)}
+.timeline{border-left:2px solid #eee;margin:10px 0 0 7px;padding-left:17px}
+.timeline-item{position:relative;margin-bottom:15px}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.timeline-item strong{font-size:12px}
+.timeline-item p{margin:4px 0;color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.page{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat h2{font-size:20px}.form-grid,.detail-grid{grid-template-columns:1fr}.panel-body{padding:14px}h1{font-size:22px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1>Accounts Receivable</h1>
+      <p class="subtitle">Manage customer installments, dues, receipts, penalties and discounts.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn" onclick="syncSalesData()"><i data-lucide="refresh-cw"></i> Sync Sales Data</button>
+      <button class="btn primary" onclick="openInstallmentForm()"><i data-lucide="plus"></i> Add Installment</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Total Receivables <span class="stat-icon"><i data-lucide="wallet"></i></span></div><h2 id="totalReceivable">৳0</h2><p>Outstanding customer balance</p></div>
+    <div class="stat"><div class="stat-top">Overdue Amount <span class="stat-icon"><i data-lucide="alert-circle"></i></span></div><h2 id="overdueAmount">৳0</h2><p>Past due installments</p></div>
+    <div class="stat"><div class="stat-top">Collected This Month <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><h2 id="collectedMonth">৳0</h2><p>Posted customer receipts</p></div>
+    <div class="stat"><div class="stat-top">Pending Installments <span class="stat-icon"><i data-lucide="clock"></i></span></div><h2 id="pendingCount">0</h2><p>Unpaid or partially paid</p></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Customer Receivables Register</h3><span class="muted" id="installmentCount">0 installments</span></div>
+    <div class="panel-body">
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="search" placeholder="Customer, booking, unit..." oninput="renderInstallments()"></div>
+        <div class="field"><label>Status</label><select id="statusFilter" onchange="renderInstallments()"><option value="">All Statuses</option><option>Pending</option><option>Partial</option><option>Paid</option><option>Overdue</option></select></div>
+        <div class="field"><label>Project</label><select id="projectFilter" onchange="renderInstallments()"><option value="">All Projects</option></select></div>
+        <div class="field"><label>Due Period</label><select id="dueFilter" onchange="renderInstallments()"><option value="">All Dates</option><option value="today">Due Today</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option></select></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Installment</th><th>Customer</th><th>Booking / Unit</th><th>Due Date</th><th>Amount</th><th>Received</th><th>Outstanding</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="installmentRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Receivable Aging Summary</h3><span class="muted">Based on installment due dates</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Aging Period</th><th>Installments</th><th>Outstanding Amount</th></tr></thead>
+      <tbody id="agingRows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Customer Receipts</h3><span class="muted" id="receiptCount">0 receipts</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Receipt No.</th><th>Customer</th><th>Booking</th><th>Payment Date</th><th>Method</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="receiptRows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Revenue Recognition Policy</h3><span class="muted">Applied to sales bookings</span></div>
+    <div class="panel-body">
+      <div class="field" style="max-width:420px">
+        <label for="recognitionPolicy">Recognize sales revenue</label>
+        <select id="recognitionPolicy" onchange="saveRecognitionPolicy()">
+          <option value="handover">At approved handover</option>
+          <option value="installment">As installments become due</option>
+          <option value="booking">At confirmed booking</option>
+        </select>
+      </div>
+      <p class="muted">Bookings first post as receivables against deferred revenue. Revenue is released once under the selected policy.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Accounting Integration</h3></div>
+    <div class="panel-body muted" style="line-height:1.8">
+      <strong>Sales:</strong> Reads booking records and installment schedules where available.<br>
+      <strong>Receipts:</strong> Stores customer receipts in <code>estateERP_arReceipts</code>.<br>
+      <strong>Financial Log:</strong> Posted receipts and adjustments are recorded in <code>estateERP_financialLog</code>.<br>
+      <strong>Customer balance:</strong> Calculated from installment amounts, adjustments and posted receipts. Receipt records are not edited or deleted by this page.
+    </div>
+  </div>
+</div>
+
+<!-- INSTALLMENT FORM -->
+<div class="modal-backdrop" id="installmentModal">
+  <div class="modal small-modal">
+    <div class="modal-head"><h2 id="installmentHeading">Add Installment</h2><button class="icon-btn" onclick="closeModal('installmentModal')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="notice">Create an installment against a booking. This records a receivable; it does not create a booking or change the unit status.</div>
+      <div class="form-grid">
+        <div class="field full"><label>Booking *</label><select id="bookingSelect" onchange="fillBookingDetails()"><option value="">Select Booking</option></select></div>
+        <div class="field"><label>Customer Name *</label><input id="customerName" placeholder="Customer name"></div>
+        <div class="field"><label>Customer Phone</label><input id="customerPhone" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label>Project</label><input id="projectName" placeholder="Project name"></div>
+        <div class="field"><label>Unit</label><input id="unitName" placeholder="Unit / apartment"></div>
+        <div class="field"><label>Installment Name *</label><input id="installmentName" placeholder="Down Payment / 1st Installment"></div>
+        <div class="field"><label>Due Date *</label><input id="dueDate" type="date"></div>
+        <div class="field"><label>Installment Amount *</label><input id="installmentAmount" type="number" min="0.01" step="0.01"></div>
+        <div class="field"><label>Penalty Amount</label><input id="penaltyAmount" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label>Discount Amount</label><input id="discountAmount" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field full"><label>Remarks</label><textarea id="installmentRemarks" placeholder="Installment details"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('installmentModal')">Cancel</button><button class="btn primary" onclick="saveInstallment()">Save Installment</button></div>
+  </div>
+</div>
+
+<!-- RECEIPT FORM -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal small-modal">
+    <div class="modal-head"><h2>Record Customer Receipt</h2><button class="icon-btn" onclick="closeModal('receiptModal')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div id="receiptInfo" class="notice"></div>
+      <div class="form-grid">
+        <div class="field"><label>Payment Date *</label><input type="date" id="receiptDate"></div>
+        <div class="field"><label>Payment Amount *</label><input type="number" id="receiptAmount" min="0.01" step="0.01"></div>
+        <div class="field"><label>Payment Method *</label><select id="receiptMethod"><option>Bank Transfer</option><option>Cheque</option><option>Cash</option><option>Online Transfer</option><option>Mobile Banking</option></select></div>
+        <div class="field"><label>Deposit Account</label><select id="receiptAccount"><option>Bank Account</option><option>Cash in Hand</option></select></div>
+        <div class="field full"><label>Bank / Transaction Reference</label><input id="receiptReference" placeholder="Transaction ID / cheque no."></div>
+        <div class="field full"><label>Attachment Filename</label><input id="receiptAttachment" placeholder="Payment proof filename"></div>
+        <div class="field full"><label>Remarks</label><textarea id="receiptRemarks" placeholder="Payment notes"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('receiptModal')">Cancel</button><button class="btn primary" onclick="saveReceipt()">Post Receipt</button></div>
+  </div>
+</div>
+
+<!-- ADJUSTMENT FORM -->
+<div class="modal-backdrop" id="adjustmentModal">
+  <div class="modal small-modal">
+    <div class="modal-head"><h2>Penalty / Discount Adjustment</h2><button class="icon-btn" onclick="closeModal('adjustmentModal')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div id="adjustmentInfo" class="notice"></div>
+      <div class="form-grid">
+        <div class="field"><label>Adjustment Type *</label><select id="adjustmentType"><option value="Penalty">Penalty</option><option value="Discount">Discount</option></select></div>
+        <div class="field"><label>Amount *</label><input type="number" id="adjustmentAmount" min="0.01" step="0.01"></div>
+        <div class="field full"><label>Reason *</label><textarea id="adjustmentReason" placeholder="Explain the adjustment"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('adjustmentModal')">Cancel</button><button class="btn primary" onclick="saveAdjustment()">Save Adjustment</button></div>
+  </div>
+</div>
+
+<!-- DETAILS -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Installment Details</h2><button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-foot" id="detailActions"></div>
+  </div>
+</div>
+
+<script>
+const KEY={
+ bookings:"estateERP_bookings",
+ plans:"estateERP_installmentPlans",
+ installments:"estateERP_arInstallments",
+ receipts:"estateERP_arReceipts",
+ adjustments:"estateERP_arAdjustments",
+ financial:"estateERP_financialLog",
+ audit:"estateERP_auditTrail"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=p=>p+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let bookings=[],installments=[],receipts=[],adjustments=[],activeInstallmentId=null;
+
+function save(){
+  write(KEY.installments,installments);
+  write(KEY.receipts,receipts);
+  write(KEY.adjustments,adjustments);
+}
+function audit(action,record,remarks=""){
+  const logs=read(KEY.audit,[]);
+  logs.push({id:uid("AUD"),module:"Accounts Receivable",recordId:record.id,reference:record.reference||record.receiptNo,action,remarks,user:"Demo Accounts",createdAt:new Date().toISOString()});
+  write(KEY.audit,logs);
+}
+function normalizeBooking(b){
+  const id=String(b.id||b._id||"");
+  const customer=b.customerName||b.buyerName||b.leadName||b.customer?.name||b.buyer?.name||"";
+  const phone=b.customerPhone||b.buyerPhone||b.leadPhone||b.customer?.phone||"";
+  const unit=b.unit||b.unitName||b.unitNo||"";
+  const project=b.projectName||b.project||"";
+  return {id,customer,phone,unit:String(unit),project:String(project)};
+}
+function getReceived(id){
+  return receipts.filter(r=>r.installmentId===id&&r.status==="Posted").reduce((s,r)=>s+Number(r.amount||0),0);
+}
+function getAdjustment(id,type){
+  return adjustments.filter(a=>a.installmentId===id&&a.type===type&&a.status==="Posted").reduce((s,a)=>s+Number(a.amount||0),0);
+}
+function baseAmount(i){return Number(i.amount||0)+getAdjustment(i.id,"Penalty")-getAdjustment(i.id,"Discount")}
+function outstanding(i){return Math.max(0,baseAmount(i)-getReceived(i.id))}
+function installmentStatus(i){
+  if(outstanding(i)<=0.005)return "Paid";
+  if(getReceived(i.id)>0)return "Partial";
+  if(i.dueDate&&i.dueDate<today())return "Overdue";
+  return "Pending";
+}
+function agingKey(i){
+  if(outstanding(i)<=0)return "paid";
+  if(!i.dueDate||i.dueDate>=today())return "current";
+  const days=Math.floor((new Date(today())-new Date(i.dueDate))/86400000);
+  if(days<=30)return "1-30";
+  if(days<=60)return "31-60";
+  if(days<=90)return "61-90";
+  return "90+";
+}
+function seed(){
+  bookings=read(KEY.bookings,[]);
+  if(!Array.isArray(bookings))bookings=[];
+  installments=read(KEY.installments,[]);
+  receipts=read(KEY.receipts,[]);
+  adjustments=read(KEY.adjustments,[]);
+  if(!Array.isArray(installments))installments=[];
+  if(!Array.isArray(receipts))receipts=[];
+  if(!Array.isArray(adjustments))adjustments=[];
+  syncSalesData(false);
+}
+function syncSalesData(show=true){
+  bookings=read(KEY.bookings,[]);
+  if(!Array.isArray(bookings))bookings=[];
+  installments=read(KEY.installments,[]);
+  if(!Array.isArray(installments))installments=[];
+  const plans=read(KEY.plans,[]);
+  let added=0;
+  const sources=[];
+  // Accept schedules stored on booking records.
+  bookings.forEach(b=>{
+    const bid=String(b.id||b._id||"");
+    const rows=b.installments||b.installmentSchedule||b.paymentSchedule||[];
+    if(Array.isArray(rows))rows.forEach(x=>sources.push({row:x,booking:b,bid}));
+  });
+  // Accept separate installment plan records.
+  if(Array.isArray(plans))plans.forEach(plan=>{
+    const bid=String(plan.bookingId||plan.booking?.id||"");
+    const booking=bookings.find(b=>String(b.id||b._id||"")===bid)||{};
+    const rows=plan.installments||plan.schedule||plan.items||[];
+    if(Array.isArray(rows))rows.forEach(x=>sources.push({row:x,booking,bid}));
+  });
+  sources.forEach(({row,booking,bid})=>{
+    const sourceId=String(row.id||row._id||row.installmentId||"");
+    if(!sourceId||!bid)return;
+    const exists=installments.some(i=>i.sourceInstallmentId===sourceId&&i.bookingId===bid);
+    if(exists)return;
+    const info=normalizeBooking(booking);
+    const amount=Number(row.amount??row.installmentAmount??row.dueAmount??row.total??0);
+    if(amount<=0)return;
+    installments.push({
+      id:uid("AR"),reference:row.reference||row.installmentNo||"AR-"+String(installments.length+1).padStart(4,"0"),
+      sourceInstallmentId:sourceId,bookingId:bid,
+      bookingReference:booking.bookingNumber||booking.reference||booking.bookingNo||"",
+      customerName:row.customerName||info.customer,customerPhone:info.phone,
+      projectName:info.project,unit:info.unit,
+      name:row.name||row.title||row.installmentName||"Installment",
+      dueDate:row.dueDate||row.date||row.paymentDate||"",
+      amount,remarks:row.remarks||"",createdAt:new Date().toISOString(),
+      history:[{action:"Imported from Sales Installment Plan",by:"System",at:new Date().toISOString()}]
+    });
+    added++;
+  });
+  save();syncSalesAccounting();renderAll();
+  if(show)alert(`${added} installment(s) imported from Sales.`);
+}
+function syncSalesAccounting(){
+  const policy=localStorage.getItem("estateERP_revenueRecognitionPolicy")||"handover";
+  $("recognitionPolicy").value=policy;
+  bookings.forEach(booking=>{
+    const linked=installments.filter(item=>String(item.bookingId)===String(booking.id||booking._id));
+    window.ERPAccounting.recognizeBooking(booking,linked);
+  });
+}
+function saveRecognitionPolicy(){
+  const policy=$("recognitionPolicy").value;
+  if(!["handover","installment","booking"].includes(policy)){alert("Select a valid revenue recognition policy.");return;}
+  localStorage.setItem("estateERP_revenueRecognitionPolicy",policy);
+  syncSalesAccounting();
+  renderAll();
+}
+function renderAll(){
+  renderProjectFilter();renderStats();renderInstallments();renderAging();renderReceipts();
+  if(window.lucide)lucide.createIcons();
+}
+function renderProjectFilter(){
+  const el=$("projectFilter"),old=el.value;
+  const projects=[...new Set(installments.map(i=>i.projectName).filter(Boolean))].sort();
+  el.innerHTML='<option value="">All Projects</option>'+projects.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  el.value=projects.includes(old)?old:"";
+}
+function renderStats(){
+  const active=installments.filter(i=>outstanding(i)>0);
+  const total=active.reduce((s,i)=>s+outstanding(i),0);
+  const overdue=active.filter(i=>agingKey(i)!=="current").reduce((s,i)=>s+outstanding(i),0);
+  const month=today().slice(0,7);
+  const collected=receipts.filter(r=>r.status==="Posted"&&(r.paymentDate||"").startsWith(month)).reduce((s,r)=>s+Number(r.amount||0),0);
+  $("totalReceivable").textContent=money(total);
+  $("overdueAmount").textContent=money(overdue);
+  $("collectedMonth").textContent=money(collected);
+  $("pendingCount").textContent=active.length;
+}
+function renderInstallments(){
+  const q=$("search").value.toLowerCase(),status=$("statusFilter").value,project=$("projectFilter").value,due=$("dueFilter").value;
+  const rows=installments.filter(i=>{
+    const text=[i.reference,i.customerName,i.customerPhone,i.bookingReference,i.unit,i.projectName,i.name].join(" ").toLowerCase();
+    const st=installmentStatus(i);
+    const date=i.dueDate||"";
+    return (!q||text.includes(q))&&(!status||st===status)&&(!project||i.projectName===project)&&(!due||(due==="today"&&date===today()&&outstanding(i)>0)||(due==="overdue"&&date<today()&&outstanding(i)>0)||(due==="upcoming"&&date>today()&&outstanding(i)>0));
+  }).sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+  $("installmentCount").textContent=rows.length+" installments";
+  $("installmentRows").innerHTML=rows.length?rows.map(i=>{
+    const st=installmentStatus(i);
+    return `<tr>
+      <td><span class="ref">${esc(i.reference)}</span><br><small class="muted">${esc(i.name)}</small></td>
+      <td>${esc(i.customerName||"Unknown")}<br><small class="muted">${esc(i.customerPhone)}</small></td>
+      <td>${esc(i.bookingReference||"—")}<br><small class="muted">${esc(i.unit||"")}</small></td>
+      <td>${esc(i.dueDate||"—")}</td>
+      <td class="amount">${money(baseAmount(i))}</td>
+      <td class="amount">${money(getReceived(i.id))}</td>
+      <td class="amount">${money(outstanding(i))}</td>
+      <td><span class="badge ${st}">${st}</span></td>
+      <td><button class="btn small" onclick="viewInstallment('${i.id}')">View</button></td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="9" class="empty">No installments found. Add an installment or sync Sales Data.</td></tr>`;
+  renderStats();
+}
+function renderAging(){
+  const groups=[["Not Due","current"],["1–30 Days","1-30"],["31–60 Days","31-60"],["61–90 Days","61-90"],["Over 90 Days","90+"]];
+  $("agingRows").innerHTML=groups.map(([label,key])=>{
+    const list=installments.filter(i=>agingKey(i)===key&&outstanding(i)>0);
+    return `<tr><td>${label}</td><td>${list.length}</td><td class="amount">${money(list.reduce((s,i)=>s+outstanding(i),0))}</td></tr>`;
+  }).join("");
+}
+function renderReceipts(){
+  $("receiptCount").textContent=receipts.length+" receipts";
+  const rows=receipts.slice().sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+  $("receiptRows").innerHTML=rows.length?rows.map(r=>`
+    <tr><td><span class="ref">${esc(r.receiptNo)}</span></td><td>${esc(r.customerName)}</td>
+    <td>${esc(r.bookingReference||"—")}</td><td>${esc(r.paymentDate)}</td><td>${esc(r.method)}</td>
+    <td class="amount">${money(r.amount)}</td><td><span class="badge ${r.status}">${esc(r.status)}</span></td>
+    <td><button class="btn small" onclick="viewReceipt('${r.id}')">View</button></td></tr>`).join(""):`<tr><td colspan="8" class="empty">No customer receipts recorded yet.</td></tr>`;
+}
+function fillBookingDetails(){
+  const id=$("bookingSelect").value;
+  const b=bookings.find(x=>String(x.id||x._id)===id);
+  if(!b)return;
+  const info=normalizeBooking(b);
+  $("customerName").value=info.customer;
+  $("customerPhone").value=info.phone;
+  $("projectName").value=info.project;
+  $("unitName").value=info.unit;
+}
+function openInstallmentForm(){
+  bookings=read(KEY.bookings,[]);
+  if(!Array.isArray(bookings))bookings=[];
+  $("bookingSelect").innerHTML='<option value="">Select Booking</option>'+bookings.map(b=>{
+    const info=normalizeBooking(b);
+    const id=String(b.id||b._id||"");
+    return `<option value="${esc(id)}">${esc(b.bookingNumber||b.reference||b.bookingNo||id)} · ${esc(info.customer||"Customer not named")} · ${esc(info.unit)}</option>`;
+  }).join("");
+  ["customerName","customerPhone","projectName","unitName","installmentName","dueDate","installmentAmount","installmentRemarks"].forEach(id=>$(id).value="");
+  $("penaltyAmount").value="0";$("discountAmount").value="0";
+  $("installmentModal").classList.add("show");
+  if(window.lucide)lucide.createIcons();
+}
+function saveInstallment(){
+  const bookingId=$("bookingSelect").value;
+  const name=$("customerName").value.trim();
+  const title=$("installmentName").value.trim();
+  const due=$("dueDate").value;
+  const amount=Number($("installmentAmount").value);
+  const penalty=Number($("penaltyAmount").value||0);
+  const discount=Number($("discountAmount").value||0);
+  if(!name||!title||!due||!Number.isFinite(amount)||amount<=0){alert("Complete customer, installment name, due date and valid amount.");return;}
+  if(penalty<0||discount<0||discount>amount+penalty){alert("Check penalty and discount amounts.");return;}
+  const booking=bookings.find(b=>String(b.id||b._id)===bookingId);
+  const now=new Date().toISOString();
+  const record={
+    id:uid("AR"),reference:"AR-"+new Date().getFullYear()+"-"+String(installments.length+1).padStart(4,"0"),
+    bookingId:bookingId||"",bookingReference:booking?(booking.bookingNumber||booking.reference||booking.bookingNo||bookingId):"",
+    customerName:name,customerPhone:$("customerPhone").value.trim(),
+    projectName:$("projectName").value.trim(),unit:$("unitName").value.trim(),
+    name,dueDate:due,amount,remarks:$("installmentRemarks").value.trim(),
+    createdAt:now,history:[{action:"Installment Created",by:"Demo Accounts",at:now}]
+  };
+  const initialAdjustments=[];
+  if(penalty>0)initialAdjustments.push({id:uid("ADJ"),installmentId:record.id,installmentReference:record.reference,customerName:name,type:"Penalty",amount:penalty,reason:"Initial penalty",status:"Posted",createdAt:now,createdBy:"Demo Accounts"});
+  if(discount>0)initialAdjustments.push({id:uid("ADJ"),installmentId:record.id,installmentReference:record.reference,customerName:name,type:"Discount",amount:discount,reason:"Initial discount",status:"Posted",createdAt:now,createdBy:"Demo Accounts"});
+  if(initialAdjustments.length){
+    try{postInitialInstallmentAdjustments(record,initialAdjustments)}
+    catch(error){alert(error.message);return}
+  }
+  installments.push(record);
+  adjustments.push(...initialAdjustments);
+  audit("Installment Created",record);
+  save();closeModal("installmentModal");renderAll();
+}
+function openReceipt(id){
+  const i=installments.find(x=>x.id===id);
+  if(!i||outstanding(i)<=0)return;
+  activeInstallmentId=id;
+  $("receiptDate").value=today();
+  $("receiptAmount").value=outstanding(i).toFixed(2);
+  $("receiptAmount").max=outstanding(i).toFixed(2);
+  $("receiptMethod").value="Bank Transfer";
+  $("receiptAccount").value="Bank Account";
+  $("receiptReference").value="";$("receiptAttachment").value="";$("receiptRemarks").value="";
+  $("receiptInfo").textContent=`${i.reference} · ${i.customerName} · Outstanding: ${money(outstanding(i))}`;
+  closeModal("detailModal");
+  $("receiptModal").classList.add("show");
+}
+function saveReceipt(){
+  const i=installments.find(x=>x.id===activeInstallmentId);
+  const amount=Number($("receiptAmount").value);
+  if(!i||!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment amount.");return;}
+  if(amount>outstanding(i)+0.005){alert("Receipt amount cannot exceed the installment outstanding balance.");return;}
+  const now=new Date().toISOString();
+  const receipt={
+    id:uid("RCT"),receiptNo:"RCT-"+new Date().getFullYear()+"-"+String(receipts.length+1).padStart(4,"0"),
+    installmentId:i.id,installmentReference:i.reference,bookingId:i.bookingId,
+    bookingReference:i.bookingReference,customerName:i.customerName,customerPhone:i.customerPhone,
+    projectName:i.projectName,unit:i.unit,paymentDate:$("receiptDate").value,
+    amount,method:$("receiptMethod").value,account:$("receiptAccount").value,
+    transactionReference:$("receiptReference").value.trim(),
+    attachmentName:$("receiptAttachment").value.trim(),
+    remarks:$("receiptRemarks").value.trim(),status:"Posted",
+    createdBy:"Demo Accounts",createdAt:now,
+    history:[{action:"Receipt Posted",by:"Demo Accounts",at:now}]
+  };
+  try{postFinancialEvent(receipt)}
+  catch(error){alert(error.message);return}
+  receipts.push(receipt);
+  i.history.push({action:"Receipt Posted",by:"Demo Accounts",at:now,remarks:`${receipt.receiptNo} · ${money(amount)}`});
+  audit("Customer Receipt Posted",receipt);
+  save();closeModal("receiptModal");renderAll();
+  alert("Customer receipt posted successfully.");
+  viewInstallment(i.id);
+}
+function postFinancialEvent(r){
+  window.ERPAccounting.post({
+    sourceModule:"Accounts Receivable",sourceId:r.id,
+    reference:r.receiptNo,date:r.paymentDate,
+    type:"Customer Receipt",narration:`Customer receipt from ${r.customerName}`,
+    project:r.projectName||"",customerName:r.customerName,
+    bookingReference:r.bookingReference,unit:r.unit,
+    lines:[
+      window.ERPAccounting.makeLine(r.account==="Cash in Hand"?"1001":"1002",r.account,r.amount,0),
+      window.ERPAccounting.makeLine("1101","Accounts Receivable",0,r.amount)
+    ],
+    createdAt:new Date().toISOString()
+  });
+}
+function postAdjustmentFinancialEvent(i,record){
+  const isPenalty=record.type==="Penalty";
+  window.ERPAccounting.post({
+    sourceModule:"Accounts Receivable",sourceId:record.id,
+    reference:record.installmentReference||record.id,date:record.createdAt?.slice(0,10)||today(),
+    type:isPenalty?"Customer Penalty":"Customer Discount",
+    narration:`${record.type} for ${record.customerName||i.customerName}: ${record.reason}`,
+    project:i.projectName||"",customerName:i.customerName,
+    bookingId:i.bookingId,unit:i.unit,
+    lines:isPenalty?[
+      window.ERPAccounting.makeLine("1101","Accounts Receivable",record.amount,0),
+      window.ERPAccounting.makeLine("4201","Penalty Income",0,record.amount)
+    ]:[
+      window.ERPAccounting.makeLine("5202","Sales Discount Expense",record.amount,0),
+      window.ERPAccounting.makeLine("1101","Accounts Receivable",0,record.amount)
+    ],
+    createdAt:record.createdAt||new Date().toISOString()
+  });
+}
+function postInitialInstallmentAdjustments(i,records){
+  const penalties=records.filter(record=>record.type==="Penalty").reduce((sum,record)=>sum+Number(record.amount||0),0);
+  const discounts=records.filter(record=>record.type==="Discount").reduce((sum,record)=>sum+Number(record.amount||0),0);
+  const lines=[];
+  if(penalties>0){
+    lines.push(window.ERPAccounting.makeLine("1101","Accounts Receivable",penalties,0));
+    lines.push(window.ERPAccounting.makeLine("4201","Penalty Income",0,penalties));
+  }
+  if(discounts>0){
+    lines.push(window.ERPAccounting.makeLine("5202","Sales Discount Expense",discounts,0));
+    lines.push(window.ERPAccounting.makeLine("1101","Accounts Receivable",0,discounts));
+  }
+  window.ERPAccounting.post({
+    sourceModule:"Accounts Receivable",sourceId:i.id,
+    reference:i.reference,date:records[0].createdAt.slice(0,10),
+    type:"Customer Installment Adjustments",
+    narration:`Initial penalty and discount adjustments for ${i.customerName}`,
+    project:i.projectName||"",customerName:i.customerName,
+    bookingId:i.bookingId,unit:i.unit,lines,
+    createdAt:records[0].createdAt
+  });
+}
+function openAdjustment(id){
+  const i=installments.find(x=>x.id===id);if(!i)return;
+  activeInstallmentId=id;
+  $("adjustmentInfo").textContent=`${i.reference} · ${i.customerName} · Current outstanding: ${money(outstanding(i))}`;
+  $("adjustmentType").value="Penalty";$("adjustmentAmount").value="";$("adjustmentReason").value="";
+  closeModal("detailModal");$("adjustmentModal").classList.add("show");
+}
+function saveAdjustment(){
+  const i=installments.find(x=>x.id===activeInstallmentId);
+  const type=$("adjustmentType").value,amount=Number($("adjustmentAmount").value),reason=$("adjustmentReason").value.trim();
+  if(!i||!Number.isFinite(amount)||amount<=0||!reason){alert("Enter a valid amount and reason.");return;}
+  if(type==="Discount"&&amount>outstanding(i)){alert("Discount cannot exceed the current outstanding balance.");return;}
+  const now=new Date().toISOString();
+  const record={id:uid("ADJ"),installmentId:i.id,installmentReference:i.reference,customerName:i.customerName,type,amount,reason,status:"Posted",createdAt:now,createdBy:"Demo Accounts"};
+  try{postAdjustmentFinancialEvent(i,record)}
+  catch(error){alert(error.message);return}
+  adjustments.push(record);
+  i.history.push({action:type+" Applied",by:"Demo Accounts",at:now,remarks:`${money(amount)} · ${reason}`});
+  audit(type+" Applied",record,reason);
+  save();closeModal("adjustmentModal");renderAll();viewInstallment(i.id);
+}
+function loadRecognitionPolicy(){
+  const policy=localStorage.getItem("estateERP_revenueRecognitionPolicy")||"handover";
+  localStorage.setItem("estateERP_revenueRecognitionPolicy",policy);
+  $("recognitionPolicy").value=policy;
+}
+function viewInstallment(id){
+  const i=installments.find(x=>x.id===id);if(!i)return;
+  activeInstallmentId=id;
+  const related=receipts.filter(r=>r.installmentId===id);
+  const penalty=getAdjustment(id,"Penalty"),discount=getAdjustment(id,"Discount");
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Installment Reference</label><strong>${esc(i.reference)}</strong></div>
+      <div class="detail-item"><label>Customer</label><strong>${esc(i.customerName)}</strong></div>
+      <div class="detail-item"><label>Phone</label><strong>${esc(i.customerPhone||"—")}</strong></div>
+      <div class="detail-item"><label>Booking</label><strong>${esc(i.bookingReference||"—")}</strong></div>
+      <div class="detail-item"><label>Project</label><strong>${esc(i.projectName||"—")}</strong></div>
+      <div class="detail-item"><label>Unit</label><strong>${esc(i.unit||"—")}</strong></div>
+      <div class="detail-item"><label>Installment</label><strong>${esc(i.name)}</strong></div>
+      <div class="detail-item"><label>Due Date</label><strong>${esc(i.dueDate||"—")}</strong></div>
+      <div class="detail-item"><label>Status</label><strong>${installmentStatus(i)}</strong></div>
+    </div>
+    <div class="summary" style="margin-left:0">
+      <div class="summary-row"><span>Installment Amount</span><strong>${money(i.amount)}</strong></div>
+      <div class="summary-row"><span>Penalties</span><strong>${money(penalty)}</strong></div>
+      <div class="summary-row"><span>Discounts</span><strong>${money(discount)}</strong></div>
+      <div class="summary-row"><span>Total Received</span><strong>${money(getReceived(i.id))}</strong></div>
+      <div class="summary-row total"><span>Outstanding</span><strong>${money(outstanding(i))}</strong></div>
+    </div>
+    <h4 style="margin:25px 0 10px">Receipt History</h4>
+    <div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      ${related.length?related.map(r=>`<tr><td>${esc(r.receiptNo)}</td><td>${esc(r.paymentDate)}</td><td>${esc(r.method)}</td><td>${money(r.amount)}</td><td>${esc(r.status)}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">No receipts recorded.</td></tr>`}
+    </tbody></table></div>
+    <h4 style="margin:25px 0 10px">Activity</h4>
+    <div class="timeline">${(i.history||[]).slice().reverse().map(h=>`<div class="timeline-item"><strong>${esc(h.action)} · ${esc(h.by||"System")}</strong><p>${new Date(h.at).toLocaleString()} ${h.remarks?"· "+esc(h.remarks):""}</p></div>`).join("")}</div>
+  `;
+  const actions=outstanding(i)>0?`<button class="btn primary" onclick="openReceipt('${i.id}')">Record Receipt</button><button class="btn" onclick="openAdjustment('${i.id}')">Penalty / Discount</button>`:"";
+  $("detailActions").innerHTML=actions+`<button class="btn" onclick="printInstallment('${i.id}')"><i data-lucide="printer"></i> Print</button><button class="btn" onclick="closeModal('detailModal')">Close</button>`;
+  $("detailModal").classList.add("show");
+  if(window.lucide)lucide.createIcons();
+}
+function viewReceipt(id){
+  const r=receipts.find(x=>x.id===id);if(!r)return;
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Receipt Number</label><strong>${esc(r.receiptNo)}</strong></div>
+      <div class="detail-item"><label>Customer</label><strong>${esc(r.customerName)}</strong></div>
+      <div class="detail-item"><label>Installment</label><strong>${esc(r.installmentReference)}</strong></div>
+      <div class="detail-item"><label>Payment Date</label><strong>${esc(r.paymentDate)}</strong></div>
+      <div class="detail-item"><label>Payment Method</label><strong>${esc(r.method)}</strong></div>
+      <div class="detail-item"><label>Deposit Account</label><strong>${esc(r.account)}</strong></div>
+      <div class="detail-item"><label>Transaction Reference</label><strong>${esc(r.transactionReference||"—")}</strong></div>
+      <div class="detail-item"><label>Amount</label><strong>${money(r.amount)}</strong></div>
+      <div class="detail-item"><label>Status</label><strong>${esc(r.status)}</strong></div>
+    </div><p><strong>Remarks:</strong> ${esc(r.remarks||"—")}</p>
+    <p class="muted">Posted receipts are retained as financial records and cannot be edited or deleted from this page.</p>`;
+  $("detailActions").innerHTML=`<button class="btn" onclick="printReceipt('${r.id}')"><i data-lucide="printer"></i> Print Receipt</button><button class="btn" onclick="closeModal('detailModal')">Close</button>`;
+  $("detailModal").classList.add("show");
+  if(window.lucide)lucide.createIcons();
+}
+
+function exportCSV(){
+  const rows=[["Reference","Customer","Phone","Booking","Project","Unit","Installment","Due Date","Amount","Received","Outstanding","Status"]];
+  installments.forEach(i=>rows.push([i.reference,i.customerName,i.customerPhone,i.bookingReference,i.projectName,i.unit,i.name,i.dueDate,baseAmount(i),getReceived(i.id),outstanding(i),installmentStatus(i)]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="accounts-receivable.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function closeModal(id){$(id).classList.remove("show")}
+seed();
+loadRecognitionPolicy();
+renderAll();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | Users & Roles</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">System / Access</span>
+          <h1>Users & Roles</h1>
+          <p>Create demo accounts and assign role-based module visibility.</p>
+        </div>
+        <a class="system-button" href="demo-login.html">Switch demo user</a>
+      </header>
+      <div class="system-notice"><strong>Demo security boundary:</strong> accounts and salted password hashes stay in this browser only. This is not production authentication or server-side authorization.</div>
+      <div id="userPageMessage" aria-live="polite"></div>
+      <div class="system-grid">
+        <section class="system-panel">
+          <h2>Create a user</h2>
+          <p>Accounts are available on the demo sign-in page after creation.</p>
+          <form id="userForm" class="system-form-grid">
+            <div class="system-field full"><label for="userName">Full name</label><input id="userName" required autocomplete="name"></div>
+            <div class="system-field full"><label for="userEmail">Email</label><input id="userEmail" type="email" required autocomplete="email"></div>
+            <div class="system-field full"><label for="userPassword">Password (minimum 8 characters)</label><input id="userPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+            <div class="system-field full"><label for="userRole">Role</label><select id="userRole" required></select></div>
+            <div class="system-actions full"><button class="system-button primary" type="submit">Create user</button></div>
+          </form>
+        </section>
+        <section class="system-panel" id="roles">
+          <h2>Create a role</h2>
+          <p>Choose the modules that should appear in the role's sidebar and dashboard.</p>
+          <form id="roleForm">
+            <div class="system-field" style="margin-bottom:13px"><label for="roleName">Role name</label><input id="roleName" required placeholder="e.g. Site Supervisor"></div>
+            <div class="system-role-modules" id="moduleOptions"></div>
+            <div class="system-actions" style="margin-top:15px"><button class="system-button primary" type="submit">Create role</button></div>
+          </form>
+        </section>
+      </div>
+      <section class="system-panel">
+        <div class="system-actions" style="justify-content:space-between;margin-bottom:14px">
+          <div><h2 style="margin-bottom:4px">Users</h2><p style="margin:0">Passwords are never displayed.</p></div>
+          <span id="currentSession" class="system-badge active"></span>
+        </div>
+        <div class="system-table-wrap"><table class="system-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      </section>
+      <section class="system-panel">
+        <h2>Role permissions</h2>
+        <p>Roles from the workflow document, plus any custom roles created in this browser.</p>
+        <div class="system-table-wrap"><table class="system-table"><thead><tr><th>Role</th><th>Modules</th><th>Access</th></tr></thead><tbody id="roleRows"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script src="demo-auth.js"></script>
+  <script>
+    const moduleOptions = [
+      ["hrms","HRMS"],["crm","CRM"],["legal","Legal"],["procurement","Procurement"],
+      ["accounting","Accounting"],["projects","Projects"],["inventory","Inventory"],
+      ["sales","Sales"],["analytics","Analytics"],["notifications","Notifications"],
+      ["documents","Document Vault"],["esign","E-Sign"],["admin","User & Role Admin"]
+    ];
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const message = (text, type) => { document.getElementById("userPageMessage").innerHTML = text ? `<div class="system-${type}">${escapeHTML(text)}</div>` : ""; };
+    function render() {
+      const users = ERPApp.getUsers();
+      const roles = ERPApp.getRoles();
+      document.getElementById("userRole").innerHTML = roles.map(role => `<option>${escapeHTML(role.name)}</option>`).join("");
+      document.getElementById("userRows").innerHTML = users.length ? users.map(user => `<tr><td><strong>${escapeHTML(user.name)}</strong></td><td>${escapeHTML(user.email)}</td><td>${escapeHTML(user.role)}</td><td><span class="system-badge active">${escapeHTML(user.status || "Active")}</span></td></tr>`).join("") : '<tr><td colspan="4" class="system-empty">No users have been created.</td></tr>';
+      document.getElementById("roleRows").innerHTML = roles.map(role => `<tr><td><strong>${escapeHTML(role.name)}</strong></td><td>${(role.modules || []).length}</td><td><small>${(role.modules || []).map(escapeHTML).join(", ")}</small></td></tr>`).join("");
+      const current = ERPApp.getCurrentUser();
+      document.getElementById("currentSession").textContent = `Signed in: ${current.name} · ${current.role}`;
+    }
+    document.getElementById("moduleOptions").innerHTML = moduleOptions.map(([value,label]) => `<label><input type="checkbox" value="${value}"><span>${label}</span></label>`).join("");
+    document.getElementById("userForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = document.getElementById("userName").value.trim();
+      const email = document.getElementById("userEmail").value.trim().toLowerCase();
+      const password = document.getElementById("userPassword").value;
+      const role = document.getElementById("userRole").value;
+      if (password.length < 8) return message("Use a password with at least 8 characters.", "error");
+      if (ERPApp.getUsers().some(user => user.email.toLowerCase() === email)) return message("A user with that email already exists.", "error");
+      try {
+        const passwordHash = await ERPAuth.hashPassword(password);
+        const users = ERPApp.getUsers();
+        users.push({id:"USER-"+Date.now().toString(36),name,email,role,passwordHash,status:"Active",createdAt:new Date().toISOString()});
+        ERPApp.saveUsers(users);
+        event.target.reset();
+        render();
+        message("User created. They can now sign in from Switch Demo User.", "success");
+      } catch (error) {
+        message(error.message || "Unable to hash the password in this browser.", "error");
+      }
+    });
+    document.getElementById("roleForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("roleName").value.trim();
+      if (ERPApp.getRoles().some(role => role.name.toLowerCase() === name.toLowerCase())) return message("That role already exists.", "error");
+      const modules = [...document.querySelectorAll("#moduleOptions input:checked")].map(input => input.value);
+      if (!modules.length) return message("Select at least one module for this role.", "error");
+      const roles = ERPApp.getRoles();
+      roles.push({name,modules,custom:true});
+      ERPApp.saveRoles(roles);
+      event.target.reset();
+      render();
+      message("Role created. It is now available in the user form.", "success");
+    });
+    (async function init() {
+      try {
+        await ERPAuth.seedDemoUsers();
+        render();
+      } catch (error) {
+        render();
+        message(error.message || "Unable to initialize the demo user list.", "error");
+      }
+    })();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

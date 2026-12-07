@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Inventory | EstatePro ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --red:#F3000E;--dark:#600D07;--text:#252525;--muted:#777;
+  --border:#ececec;--bg:#f7f7f8;--white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{min-height:100vh}
+.sidebar{width:245px;position:fixed;inset:0 auto 0 0;background:white;border-right:1px solid var(--border);padding:22px 15px;overflow:auto;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-weight:800;font-size:17px}
+.brand-icon{width:36px;height:36px;background:var(--red);color:white;border-radius:9px;display:grid;place-items:center}
+.nav-label{font-size:10px;color:#aaa;font-weight:800;letter-spacing:1px;padding:13px 12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:3px 0;color:#666;text-decoration:none;border-radius:7px;font-size:13px}
+.nav-item.active{color:var(--red);background:#fff0f0;font-weight:700}
+.nav-item:hover{background:#faf0f0}
+.main{margin-left:245px;width:calc(100% - 245px)}
+.topbar{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:4}
+.breadcrumb{font-size:13px;color:var(--muted)}
+.breadcrumb strong{color:var(--text)}
+.top-actions{display:flex;align-items:center;gap:13px}
+.role-select{border:1px solid var(--border);padding:8px 10px;border-radius:7px;background:white;font-size:12px}
+.avatar{width:34px;height:34px;background:var(--dark);color:white;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.content{padding:27px 30px 45px;max-width:1600px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:white;padding:9px 13px;border-radius:7px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}
+.btn:hover{border-color:#bbb}
+.btn-primary{background:var(--red);border-color:var(--red);color:white}
+.btn-primary:hover{background:#d9000b}
+.btn-danger{color:var(--red)}
+.btn-sm{padding:6px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:white;border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 2px 12px #00000008}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat-value{font-size:25px;font-weight:800;margin-top:12px}
+.stat-note{font-size:10px;color:#999;margin-top:5px}
+.panel{background:white;border:1px solid var(--border);border-radius:10px;margin-bottom:18px;box-shadow:0 2px 12px #00000008}
+.panel-header{padding:16px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-size:14px;font-weight:750}
+.panel-body{padding:18px 19px}
+.filters{display:flex;flex-wrap:wrap;gap:9px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.filters input,.filters select{border:1px solid var(--border);padding:9px 10px;border-radius:7px;font-size:12px;background:white;min-width:130px}
+.filters input[type=search]{flex:1;min-width:190px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:950px}
+th{text-align:left;background:#fafafa;color:#777;font-size:10px;letter-spacing:.4px;padding:12px 14px;white-space:nowrap}
+td{padding:13px 14px;border-top:1px solid #f1f1f1;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#fffafa}
+.unit-name{font-weight:750}
+.subtext{color:#999;font-size:10px;margin-top:4px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.available{background:#e6f6ec;color:#167443}
+.locked{background:#fff0e2;color:#a65300}
+.booked{background:#eaf1ff;color:#2459b4}
+.sold{background:#ffe4e4;color:#b0000a}
+.handed{background:#eee8ff;color:#6841a5}
+.action-buttons{display:flex;gap:5px}
+.icon-btn{border:1px solid var(--border);background:white;border-radius:6px;padding:6px;color:#666;display:grid;place-items:center}
+.icon-btn:hover{color:var(--red);border-color:#f5b8bb}
+.empty{text-align:center;padding:40px 15px;color:#999;font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:#14141480;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-overlay.show{display:flex}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:white;border-radius:12px;box-shadow:0 15px 50px #0003}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:16px;margin:0}
+.modal-body{padding:20px 22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;font-weight:700;color:#555}
+input,select,textarea{border:1px solid #e5e5e5;border-radius:7px;padding:10px 11px;font-size:12px;outline:none;width:100%;background:white}
+input:focus,select:focus,textarea:focus{border-color:var(--red)}
+textarea{resize:vertical;min-height:70px}
+.modal-footer{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+.info-note{background:#fff6f6;border:1px solid #ffe1e1;border-radius:8px;padding:12px;font-size:11px;color:#76504f;line-height:1.6}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.detail-item{background:#fafafa;padding:11px;border-radius:7px}
+.detail-item small{color:#999;display:block;margin-bottom:5px}
+.detail-item strong{font-size:12px}
+.toast{position:fixed;right:25px;bottom:25px;background:#222;color:white;padding:12px 17px;border-radius:8px;font-size:12px;z-index:50;display:none}
+.toast.show{display:block}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+.sidebar{display:none}.main{margin-left:0;width:100%}
+.content{padding:20px 14px}.topbar{padding:0 15px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.heading{flex-direction:column}.form-grid,.detail-grid{grid-template-columns:1fr}
+.form-group.full{grid-column:auto}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon"><i data-lucide="building-2"></i></div><span>Estate<span style="color:#F3000E">Pro</span></span></div>
+  <div class="nav-label">MAIN MENU</div>
+  <a class="nav-item" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+  <a class="nav-item" href="crm.html"><i data-lucide="users"></i> CRM</a>
+  <a class="nav-item" href="legal-verification.html"><i data-lucide="scale"></i> Legal Verification</a>
+  <div class="nav-label">SALES MANAGEMENT</div>
+  <a class="nav-item active" href="unit-inventory.html"><i data-lucide="building"></i> Unit Inventory</a>
+  <a class="nav-item" href="quotation-offer.html"><i data-lucide="file-text"></i> Quotations & Offers</a>
+  <a class="nav-item" href="unit-booking.html"><i data-lucide="calendar-check"></i> Booking & Sales</a>
+  <div class="nav-label">PROJECT MANAGEMENT</div>
+  <a class="nav-item" href="projects.html"><i data-lucide="building-2"></i> Projects</a>
+  <a class="nav-item" href="risk-management.html"><i data-lucide="shield-alert"></i> Risk Management</a>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="breadcrumb">Sales Management / <strong>Unit Inventory</strong></div>
+  <div class="top-actions">
+    <select class="role-select" id="roleSwitcher">
+      <option>Sales Manager</option><option>Sales Executive</option><option>Admin</option>
+    </select>
+    <div class="avatar">MH</div>
+  </div>
+</header>
+
+<div class="content">
+  <div class="heading">
+    <div>
+      <h1>Unit Inventory</h1>
+      <div class="subtitle">Manage sellable units, availability, pricing and unit status across projects.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download" size="15"></i> Export CSV</button>
+      <button class="btn btn-primary" onclick="openCreate()"><i data-lucide="plus" size="15"></i> Add Unit</button>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Units</span><span class="stat-icon"><i data-lucide="building"></i></span></div><div class="stat-value" id="totalUnits">0</div><div class="stat-note">All registered units</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Available</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div><div class="stat-value" id="availableUnits">0</div><div class="stat-note">Ready for reservation</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Locked</span><span class="stat-icon"><i data-lucide="lock"></i></span></div><div class="stat-value" id="lockedUnits">0</div><div class="stat-note">Temporarily reserved</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Booked</span><span class="stat-icon"><i data-lucide="calendar-check"></i></span></div><div class="stat-value" id="bookedUnits">0</div><div class="stat-note">Booking confirmed</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Sold / Handed Over</span><span class="stat-icon"><i data-lucide="key-round"></i></span></div><div class="stat-value" id="soldUnits">0</div><div class="stat-note">Completed sales</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><div class="panel-title">Inventory Filters</div><span class="subtitle">Find units by project, tower or status</span></div>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Search unit, project, tower..." oninput="renderTable()">
+      <select id="projectFilter" onchange="renderTable()"><option value="">All Projects</option></select>
+      <select id="towerFilter" onchange="renderTable()"><option value="">All Towers</option></select>
+      <select id="statusFilter" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option>Available</option><option>Locked</option><option>Booked</option><option>Sold</option><option>Handed Over</option>
+      </select>
+      <select id="typeFilter" onchange="renderTable()">
+        <option value="">All Unit Types</option><option>Apartment</option><option>Commercial</option><option>Office</option><option>Shop</option><option>Parking</option><option>Land</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>UNIT</th><th>PROJECT / TOWER</th><th>FLOOR</th><th>TYPE</th><th>SIZE</th><th>FACING</th><th>BASE PRICE</th><th>STATUS</th><th>ACTIONS</th>
+        </tr></thead>
+        <tbody id="unitTable"></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="info-note">
+    <strong>Inventory rule:</strong> Units with Locked, Booked, Sold or Handed Over status cannot be selected as available units for a new reservation. Booking and reservation operations should update this same inventory record.
+  </div>
+</div>
+</main>
+</div>
+
+<!-- Unit Form -->
+<div class="modal-overlay" id="unitModal">
+<div class="modal">
+  <div class="modal-header"><h2 id="modalTitle">Add Unit</h2><button class="icon-btn" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+  <form id="unitForm" onsubmit="saveUnit(event)">
+    <div class="modal-body">
+      <input type="hidden" id="unitId">
+      <div class="form-grid">
+        <div class="form-group"><label>Project *</label><input id="project" required list="projectOptions" placeholder="Project name"><datalist id="projectOptions"></datalist></div>
+        <div class="form-group"><label>Tower / Block *</label><input id="tower" required placeholder="e.g. Tower A"></div>
+        <div class="form-group"><label>Unit Number *</label><input id="unitNumber" required placeholder="e.g. A-1001"></div>
+        <div class="form-group"><label>Floor *</label><input id="floor" required placeholder="e.g. 10 or Ground"></div>
+        <div class="form-group"><label>Unit Type *</label><select id="unitType" required><option value="">Select type</option><option>Apartment</option><option>Commercial</option><option>Office</option><option>Shop</option><option>Parking</option><option>Land</option></select></div>
+        <div class="form-group"><label>Size *</label><input id="size" type="number" min="0" step="0.01" required placeholder="e.g. 1450"></div>
+        <div class="form-group"><label>Size Unit</label><select id="sizeUnit"><option>sqft</option><option>katha</option><option>decimal</option><option>sqm</option></select></div>
+        <div class="form-group"><label>Facing</label><select id="facing"><option value="">Select facing</option><option>North</option><option>South</option><option>East</option><option>West</option><option>North-East</option><option>North-West</option><option>South-East</option><option>South-West</option><option>Corner</option><option>Other</option></select></div>
+        <div class="form-group"><label>Base Price (৳) *</label><input id="basePrice" type="number" min="0" step="0.01" required placeholder="e.g. 12500000"></div>
+        <div class="form-group"><label>Status *</label><select id="status" required><option>Available</option><option>Locked</option><option>Booked</option><option>Sold</option><option>Handed Over</option></select></div>
+        <div class="form-group full"><label>Description / Notes</label><textarea id="notes" placeholder="Additional unit details..."></textarea></div>
+        <div class="form-group full"><div class="info-note">For booking consistency, status changes for units already linked to a reservation or booking should be handled through the Booking module rather than manually here.</div></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit">Save Unit</button></div>
+  </form>
+</div>
+</div>
+
+<!-- Details -->
+<div class="modal-overlay" id="detailsModal">
+<div class="modal">
+  <div class="modal-header"><h2>Unit Details</h2><button class="icon-btn" onclick="closeDetails()"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailsContent"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeDetails()">Close</button></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "estateERP_units";
+const $ = id => document.getElementById(id);
+
+const DEMO_UNITS = [
+  {id:"UNIT-001",project:"Green Valley Residency",tower:"Tower A",unitNumber:"A-1001",floor:"10",unitType:"Apartment",size:1450,sizeUnit:"sqft",facing:"South",basePrice:12500000,status:"Available",notes:"Corner-facing family apartment"},
+  {id:"UNIT-002",project:"Green Valley Residency",tower:"Tower A",unitNumber:"A-1002",floor:"10",unitType:"Apartment",size:1320,sizeUnit:"sqft",facing:"North",basePrice:11200000,status:"Locked",notes:""},
+  {id:"UNIT-003",project:"Green Valley Residency",tower:"Tower B",unitNumber:"B-0801",floor:"8",unitType:"Apartment",size:1550,sizeUnit:"sqft",facing:"East",basePrice:13950000,status:"Booked",notes:""},
+  {id:"UNIT-004",project:"Lake View Heights",tower:"Tower A",unitNumber:"A-0501",floor:"5",unitType:"Apartment",size:1200,sizeUnit:"sqft",facing:"West",basePrice:9800000,status:"Available",notes:""},
+  {id:"UNIT-005",project:"Lake View Heights",tower:"Commercial Block",unitNumber:"C-001",floor:"Ground",unitType:"Shop",size:650,sizeUnit:"sqft",facing:"South",basePrice:8500000,status:"Sold",notes:""},
+  {id:"UNIT-006",project:"Urban Nest",tower:"Tower C",unitNumber:"C-1201",floor:"12",unitType:"Apartment",size:1650,sizeUnit:"sqft",facing:"North-East",basePrice:15200000,status:"Handed Over",notes:""}
+];
+
+let units = loadUnits();
+
+function loadUnits(){
+  try{
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === null ? structuredClone(DEMO_UNITS) : JSON.parse(stored);
+  }catch(e){return structuredClone(DEMO_UNITS)}
+}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(units))}
+function uid(){return "UNIT-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(v){return "৳ "+Number(v||0).toLocaleString("en-BD",{maximumFractionDigits:0})}
+
+function normalizeStatus(status){
+  const s=String(status||"Available").toLowerCase();
+  if(["reserved","reservation","locked"].includes(s))return "Locked";
+  if(["booking","booked"].includes(s))return "Booked";
+  if(["sold"].includes(s))return "Sold";
+  if(["handed over","handover","delivered"].includes(s))return "Handed Over";
+  return "Available";
+}
+function statusClass(status){
+  return ({
+    "Available":"available","Locked":"locked","Booked":"booked",
+    "Sold":"sold","Handed Over":"handed"
+  })[normalizeStatus(status)]||"available";
+}
+function getUnitProject(u){return u.project||u.projectName||""}
+function getUnitNumber(u){return u.unitNumber||u.unitNo||u.unit||u.name||""}
+function getUnitTower(u){return u.tower||u.towerName||u.block||""}
+function getUnitFloor(u){return u.floor??u.floorNumber??""}
+function getUnitSize(u){return Number(u.size??u.area??0)}
+function getUnitPrice(u){return Number(u.basePrice??u.price??0)}
+
+function getProjects(){
+  const projectData = readArray("estateERP_projects");
+  const names = projectData.map(p=>typeof p==="string"?p:(p.name||p.projectName||p.title)).filter(Boolean);
+  return [...new Set([...names,...units.map(getUnitProject).filter(Boolean)])];
+}
+function readArray(key){
+  try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x:[]}catch(e){return []}
+}
+
+function populateFilters(){
+  const projects=getProjects();
+  const oldProject=$("projectFilter").value;
+  $("projectFilter").innerHTML='<option value="">All Projects</option>'+projects.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  $("projectFilter").value=oldProject;
+
+  const towers=[...new Set(units.map(getUnitTower).filter(Boolean))];
+  const oldTower=$("towerFilter").value;
+  $("towerFilter").innerHTML='<option value="">All Towers</option>'+towers.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  $("towerFilter").value=oldTower;
+
+  $("projectOptions").innerHTML=projects.map(p=>`<option value="${esc(p)}"></option>`).join("");
+}
+
+function renderStats(){
+  const count=status=>units.filter(u=>normalizeStatus(u.status)===status).length;
+  $("totalUnits").textContent=units.length;
+  $("availableUnits").textContent=count("Available");
+  $("lockedUnits").textContent=count("Locked");
+  $("bookedUnits").textContent=count("Booked");
+  $("soldUnits").textContent=count("Sold")+count("Handed Over");
+}
+
+function renderTable(){
+  const search=$("search").value.toLowerCase().trim();
+  const project=$("projectFilter").value;
+  const tower=$("towerFilter").value;
+  const status=$("statusFilter").value;
+  const type=$("typeFilter").value;
+
+  const filtered=units.filter(u=>{
+    const searchable=[getUnitNumber(u),getUnitProject(u),getUnitTower(u),u.floor,u.unitType,u.facing].join(" ").toLowerCase();
+    return (!search||searchable.includes(search))&&
+      (!project||getUnitProject(u)===project)&&
+      (!tower||getUnitTower(u)===tower)&&
+      (!status||normalizeStatus(u.status)===status)&&
+      (!type||u.unitType===type);
+  });
+
+  if(!filtered.length){
+    $("unitTable").innerHTML='<tr><td colspan="9"><div class="empty">No units found. Add a unit or change your filters.</div></td></tr>';
+    return;
+  }
+
+  $("unitTable").innerHTML=filtered.map(u=>{
+    const s=normalizeStatus(u.status);
+    return `<tr>
+      <td><div class="unit-name">${esc(getUnitNumber(u))}</div><div class="subtext">${esc(u.id)}</div></td>
+      <td><strong>${esc(getUnitProject(u))}</strong><div class="subtext">${esc(getUnitTower(u))}</div></td>
+      <td>${esc(getUnitFloor(u))}</td>
+      <td>${esc(u.unitType||"Apartment")}</td>
+      <td>${getUnitSize(u).toLocaleString()} ${esc(u.sizeUnit||"sqft")}</td>
+      <td>${esc(u.facing||"-")}</td>
+      <td><strong>${money(getUnitPrice(u))}</strong></td>
+      <td><span class="badge ${statusClass(s)}">${esc(s)}</span></td>
+      <td><div class="action-buttons">
+        <button class="icon-btn" title="View" onclick="viewUnit('${esc(u.id)}')"><i data-lucide="eye" size="14"></i></button>
+        <button class="icon-btn" title="Edit" onclick="editUnit('${esc(u.id)}')"><i data-lucide="pencil" size="14"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteUnit('${esc(u.id)}')"><i data-lucide="trash-2" size="14"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+  lucide.createIcons();
+}
+
+function render(){
+  populateFilters();
+  renderStats();
+  renderTable();
+  lucide.createIcons();
+}
+
+function openCreate(){
+  $("unitForm").reset();
+  $("unitId").value="";
+  $("modalTitle").textContent="Add Unit";
+  $("status").value="Available";
+  $("unitModal").classList.add("show");
+}
+
+function closeModal(){$("unitModal").classList.remove("show")}
+function closeDetails(){$("detailsModal").classList.remove("show")}
+
+function saveUnit(e){
+  e.preventDefault();
+  const id=$("unitId").value;
+  const existing=units.find(u=>u.id===id);
+
+  const project=$("project").value.trim();
+  const tower=$("tower").value.trim();
+  const unitNumber=$("unitNumber").value.trim();
+
+  const duplicate=units.find(u=>
+    u.id!==id&&getUnitProject(u).toLowerCase()===project.toLowerCase()&&
+    getUnitTower(u).toLowerCase()===tower.toLowerCase()&&
+    getUnitNumber(u).toLowerCase()===unitNumber.toLowerCase()
+  );
+  if(duplicate){showToast("This unit already exists in the same project and tower.");return}
+
+  // Do not manually change a unit already linked to a booking/reservation.
+  if(existing && ["Locked","Booked","Sold","Handed Over"].includes(normalizeStatus(existing.status))){
+    const requested=normalizeStatus($("status").value);
+    if(requested!==normalizeStatus(existing.status)){
+      showToast("This unit has a sales status. Update it through Booking instead.");
+      return;
+    }
+  }
+
+  const now=new Date().toISOString();
+  const record={
+    ...(existing||{}),
+    id:id||uid(),
+    project,
+    tower,
+    unitNumber,
+    floor:$("floor").value.trim(),
+    unitType:$("unitType").value,
+    size:Number($("size").value),
+    sizeUnit:$("sizeUnit").value,
+    facing:$("facing").value,
+    basePrice:Number($("basePrice").value),
+    status:existing?normalizeStatus(existing.status):$("status").value,
+    notes:$("notes").value.trim(),
+    updatedAt:now,
+    createdAt:existing?.createdAt||now
+  };
+
+  if(existing){
+    Object.assign(existing,record);
+  }else{
+    units.unshift(record);
+  }
+  persist();
+  closeModal();
+  render();
+  showToast(existing?"Unit updated successfully.":"Unit added successfully.");
+}
+
+function editUnit(id){
+  const u=units.find(x=>x.id===id);
+  if(!u)return;
+
+  $("modalTitle").textContent="Edit Unit";
+  const fields={
+    unitId:u.id,project:getUnitProject(u),tower:getUnitTower(u),
+    unitNumber:getUnitNumber(u),floor:getUnitFloor(u),
+    unitType:u.unitType||"Apartment",size:getUnitSize(u),
+    sizeUnit:u.sizeUnit||"sqft",facing:u.facing||"",
+    basePrice:getUnitPrice(u),status:normalizeStatus(u.status),notes:u.notes||""
+  };
+  Object.entries(fields).forEach(([key,value])=>$(key).value=value??"");
+  $("status").disabled=["Locked","Booked","Sold","Handed Over"].includes(normalizeStatus(u.status));
+  $("unitModal").classList.add("show");
+}
+
+function deleteUnit(id){
+  const u=units.find(x=>x.id===id);
+  if(!u)return;
+  if(normalizeStatus(u.status)!=="Available"){
+    showToast("Only available units can be deleted here.");
+    return;
+  }
+  if(!confirm(`Delete unit ${getUnitNumber(u)}?`))return;
+  units=units.filter(x=>x.id!==id);
+  persist();
+  render();
+  showToast("Unit deleted.");
+}
+
+function viewUnit(id){
+  const u=units.find(x=>x.id===id);
+  if(!u)return;
+  $("detailsContent").innerHTML=`
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px">
+      <div><h3 style="margin:0 0 5px">${esc(getUnitNumber(u))}</h3><div class="subtext">${esc(u.id)}</div></div>
+      <span class="badge ${statusClass(u.status)}">${esc(normalizeStatus(u.status))}</span>
+    </div>
+    <div class="detail-grid">
+      ${detail("Project",getUnitProject(u))}
+      ${detail("Tower / Block",getUnitTower(u))}
+      ${detail("Floor",getUnitFloor(u))}
+      ${detail("Unit Type",u.unitType)}
+      ${detail("Size",`${getUnitSize(u)} ${u.sizeUnit||"sqft"}`)}
+      ${detail("Facing",u.facing||"-")}
+      ${detail("Base Price",money(getUnitPrice(u)))}
+      ${detail("Created",u.createdAt?new Date(u.createdAt).toLocaleDateString():"-")}
+      ${detail("Last Updated",u.updatedAt?new Date(u.updatedAt).toLocaleDateString():"-")}
+    </div>
+    ${u.notes?`<div style="margin-top:15px"><strong style="font-size:12px">Notes</strong><p style="font-size:12px;color:#666;line-height:1.6">${esc(u.notes)}</p></div>`:""}
+  `;
+  $("detailsModal").classList.add("show");
+}
+function detail(label,value){return `<div class="detail-item"><small>${esc(label)}</small><strong>${esc(value??"-")}</strong></div>`}
+
+function exportCSV(){
+  const headers=["Unit ID","Project","Tower","Unit Number","Floor","Type","Size","Size Unit","Facing","Base Price","Status","Notes"];
+  const rows=units.map(u=>[
+    u.id,getUnitProject(u),getUnitTower(u),getUnitNumber(u),getUnitFloor(u),
+    u.unitType,getUnitSize(u),u.sizeUnit,u.facing,getUnitPrice(u),
+    normalizeStatus(u.status),u.notes
+  ]);
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="unit-inventory.csv";a.click();
+  URL.revokeObjectURL(url);
+  showToast("Inventory exported.");
+}
+function showToast(message){
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),2600);
+}
+
+$("unitModal").addEventListener("click",e=>{if(e.target===$("unitModal"))closeModal()});
+$("detailsModal").addEventListener("click",e=>{if(e.target===$("detailsModal"))closeDetails()});
+
+// Ensure demo data is saved once; existing inventory is never overwritten.
+if(localStorage.getItem(STORAGE_KEY)===null)persist();
+render();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

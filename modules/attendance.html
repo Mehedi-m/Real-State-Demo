@@ -1,0 +1,2180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Management | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary:#F3000E;
+    --dark-red:#600D07;
+    --white:#FFFFFF;
+    --background:#F6F6F7;
+    --border:#E5E5E5;
+    --text:#252A34;
+    --muted:#858B96;
+    --green:#23834A;
+    --orange:#C47A13;
+    --sidebar-width:260px;
+    --navbar-height:72px;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    border-radius:0 !important;
+}
+
+body {
+    font-family:Inter,sans-serif;
+    background:var(--background);
+    color:var(--text);
+    font-size:13px;
+}
+
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+a {text-decoration:none;color:inherit}
+
+.navbar {
+    height:var(--navbar-height);
+    background:var(--white);
+    border-bottom:1px solid var(--border);
+    position:fixed;
+    inset:0 0 auto 0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 25px;
+}
+
+.navbar-left,.navbar-right {
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.brand {
+    width:220px;
+    border-right:1px solid var(--border);
+}
+
+.brand h2 {
+    color:var(--primary);
+    font-size:21px;
+    letter-spacing:-.7px;
+}
+
+.brand p,.page-info p {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:4px;
+}
+
+.page-info h3 {font-size:15px}
+.icon-button,.mobile-toggle {
+    border:0;
+    background:none;
+    color:#525966;
+    padding:7px;
+}
+
+.mobile-toggle {display:none}
+
+.profile {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-left:1px solid var(--border);
+    padding-left:18px;
+}
+
+.avatar {
+    width:35px;
+    height:35px;
+    display:grid;
+    place-items:center;
+    background:#FCEBEC;
+    color:var(--dark-red);
+    font-weight:700;
+}
+
+.profile h4 {font-size:12px}
+.profile p {font-size:11px;color:var(--muted);margin-top:3px}
+
+.sidebar {
+    width:var(--sidebar-width);
+    position:fixed;
+    top:var(--navbar-height);
+    bottom:0;
+    left:0;
+    z-index:90;
+    background:var(--white);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar-content {
+    flex:1;
+    overflow-y:auto;
+    padding:16px 12px;
+}
+
+.menu-label {
+    font-size:10px;
+    font-weight:700;
+    color:#A0A5AE;
+    letter-spacing:1px;
+    padding:12px;
+}
+
+.menu-group {margin-bottom:5px}
+.menu-heading {
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    font-weight:600;
+    cursor:pointer;
+    color:#525B69;
+}
+
+.menu-heading::-webkit-details-marker {display:none}
+.menu-heading .arrow {margin-left:auto;width:14px}
+.submenu {padding:2px 0 8px 37px}
+.submenu a {
+    display:block;
+    padding:10px;
+    color:#68717F;
+    font-size:12px;
+    border-left:2px solid transparent;
+}
+.submenu a:hover,.submenu a.active {
+    background:#FFF1F1;
+    color:var(--primary);
+    border-left-color:var(--primary);
+}
+
+.sidebar-user {
+    border-top:1px solid var(--border);
+    padding:15px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+.sidebar-user .user-info {flex:1}
+.sidebar-user h4 {font-size:12px}
+.sidebar-user p {font-size:11px;color:var(--muted);margin-top:3px}
+
+.main-content {
+    margin-left:var(--sidebar-width);
+    padding:calc(var(--navbar-height) + 28px) 28px 40px;
+}
+
+.page-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.page-heading h1 {font-size:22px;letter-spacing:-.5px}
+.page-heading p {font-size:12px;color:var(--muted);margin-top:6px}
+
+.heading-actions,.filter-row,.button-row {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.btn {
+    border:1px solid transparent;
+    padding:10px 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:600;
+    min-height:37px;
+}
+
+.btn svg {width:15px;height:15px}
+.btn-primary {background:var(--primary);color:white}
+.btn-primary:hover {background:var(--dark-red)}
+.btn-outline {background:white;border-color:var(--border);color:#424B58}
+.btn-outline:hover {border-color:var(--primary);color:var(--primary)}
+.btn-danger {background:#FFF0F0;color:#C00000;border-color:#F4D2D2}
+.btn-small {padding:7px 10px;min-height:30px;font-size:11px}
+
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat-card,.panel {
+    background:white;
+    border:1px solid var(--border);
+}
+
+.stat-card {padding:18px}
+.stat-label {font-size:11px;color:var(--muted);font-weight:600}
+.stat-value {font-size:27px;font-weight:700;margin:9px 0 5px}
+.stat-note {font-size:10px;color:var(--muted)}
+
+.panel {margin-bottom:20px}
+.panel-header {
+    padding:18px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+}
+
+.panel-header h2 {font-size:14px}
+.panel-header p {font-size:11px;color:var(--muted);margin-top:5px}
+
+.control,.form-control {
+    height:36px;
+    padding:0 10px;
+    border:1px solid var(--border);
+    background:white;
+    color:var(--text);
+    outline:none;
+    min-width:125px;
+    font-size:11px;
+}
+
+.control:focus,.form-control:focus,textarea:focus {
+    border-color:var(--primary);
+}
+
+.table-wrap {width:100%;overflow-x:auto}
+table {width:100%;border-collapse:collapse;white-space:nowrap}
+th {
+    text-align:left;
+    background:#FAFAFB;
+    color:#727987;
+    font-size:10px;
+    font-weight:700;
+    padding:13px 15px;
+    border-bottom:1px solid var(--border);
+}
+td {
+    padding:13px 15px;
+    border-bottom:1px solid #EEEEF0;
+    font-size:11px;
+}
+tbody tr:hover {background:#FCFCFC}
+.emp-name {display:block;font-weight:600}
+.sub-text {display:block;color:var(--muted);font-size:10px;margin-top:4px}
+
+.status-pill {
+    display:inline-flex;
+    padding:5px 8px;
+    font-size:10px;
+    font-weight:600;
+}
+.status-present {background:#EAF7EF;color:#23713A}
+.status-late {background:#FFF4E3;color:#A7650A}
+.status-absent {background:#FDECEC;color:#B42318}
+.status-leave {background:#EEF0FF;color:#5156A8}
+.status-neutral {background:#F0F1F3;color:#626B78}
+
+.action-button {
+    border:0;
+    background:transparent;
+    padding:5px;
+    color:#68717F;
+}
+.action-button:hover {color:var(--primary)}
+.action-button svg {width:15px;height:15px}
+
+.table-footer {
+    padding:12px 18px;
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:10px;
+    gap:10px;
+}
+
+.shift-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    padding:18px;
+}
+
+.shift-card {
+    border:1px solid var(--border);
+    padding:15px;
+}
+.shift-card h3 {font-size:12px}
+.shift-time {font-size:19px;font-weight:700;margin:12px 0}
+.shift-meta {font-size:10px;color:var(--muted)}
+
+.rule-note {
+    margin:0 18px 18px;
+    padding:12px;
+    display:flex;
+    gap:10px;
+    background:#FFF8F0;
+    color:#815A25;
+    font-size:11px;
+    line-height:1.6;
+}
+.rule-note svg {width:16px;flex-shrink:0}
+
+.roster-tools {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.attendance-method-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    padding:18px;
+}
+
+.method-card {
+    border:1px solid var(--border);
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-width:0;
+}
+
+.method-icon {
+    width:40px;
+    height:40px;
+    background:#FFF1F1;
+    color:var(--primary);
+    display:grid;
+    place-items:center;
+}
+.method-card h3 {font-size:13px}
+.method-card p {font-size:11px;color:var(--muted);line-height:1.6}
+.method-card .form-group {margin:0}
+.method-info {
+    padding:11px;
+    background:#F7F7F8;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    font-size:10px;
+}
+.method-info code {overflow-wrap:anywhere;color:var(--dark-red)}
+.method-result {font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.method-result.success {color:#23713A}
+.method-result.error {color:#C00000}
+.geo-actions {display:flex;gap:8px;flex-wrap:wrap}
+
+.form-group {display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group label {font-size:11px;font-weight:600;color:#555E6B}
+.form-group input,.form-group select,.form-group textarea {
+    width:100%;
+    min-height:37px;
+    border:1px solid var(--border);
+    padding:9px 10px;
+    outline:none;
+    background:white;
+    color:var(--text);
+    font-size:11px;
+}
+.form-group textarea {resize:vertical}
+
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(20,24,30,.48);
+    z-index:200;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+}
+.modal-overlay.show {display:flex}
+.modal {
+    background:white;
+    width:min(620px,100%);
+    max-height:90vh;
+    overflow-y:auto;
+    border:1px solid var(--border);
+}
+.modal-header {
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--border);
+}
+.modal-header h2 {font-size:15px}
+.modal-header p {font-size:11px;color:var(--muted);margin-top:5px}
+.close-btn {border:0;background:none;font-size:23px;color:#777}
+.modal-body {padding:20px}
+.form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.form-group.full {grid-column:1/-1}
+.modal-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    padding:15px 20px;
+    border-top:1px solid var(--border);
+}
+.shift-edit-row {
+    display:grid;
+    grid-template-columns:1.2fr 1fr 1fr .7fr;
+    gap:8px;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+}
+.shift-edit-row label {font-size:11px;font-weight:600}
+.shift-edit-row input {width:100%;min-width:0;padding:8px;border:1px solid var(--border)}
+.weekday-selector {display:flex;gap:7px;flex-wrap:wrap}
+.weekday-selector label {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    border:1px solid var(--border);
+    padding:8px;
+    font-size:10px;
+}
+.empty-state {text-align:center;padding:28px;color:var(--muted)}
+
+@media(max-width:1100px) {
+    .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .filter-row {width:100%}
+    .filter-row .control {flex:1}
+}
+
+@media(max-width:900px) {
+    .mobile-toggle {display:block}
+    .brand {width:auto;border:0}
+    .brand h2 {font-size:17px}
+    .page-info {display:none}
+    .sidebar {transform:translateX(-100%)}
+    .sidebar.show {transform:translateX(0)}
+    .main-content {margin-left:0;padding-left:18px;padding-right:18px}
+}
+
+@media(max-width:650px) {
+    .navbar {padding:0 12px}
+    .navbar-right {gap:8px}
+    .profile {padding-left:9px}
+    .profile-details {display:none}
+    .main-content {padding:calc(var(--navbar-height) + 18px) 12px 30px}
+    .page-heading {align-items:flex-start;flex-direction:column}
+    .stats-grid {gap:9px}
+    .stat-card {padding:13px}
+    .stat-value {font-size:22px}
+    .shift-grid,.attendance-method-grid {grid-template-columns:1fr}
+    .form-grid {grid-template-columns:1fr}
+    .form-group.full {grid-column:auto}
+    .shift-edit-row {grid-template-columns:1fr 1fr}
+    .table-footer {flex-direction:column}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="navbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+        </button>
+        <div class="brand">
+            <h2>ESTATE ERP</h2>
+            <p>Company Workspace</p>
+        </div>
+        <div class="page-info">
+            <h3>Attendance Management</h3>
+            <p>Company Workspace</p>
+        </div>
+    </div>
+    <div class="navbar-right">
+        <button class="icon-button" title="Notifications"><i data-lucide="bell"></i></button>
+        <div class="profile">
+            <div class="avatar">M</div>
+            <div class="profile-details">
+                <h4>Mehedi Hasan</h4>
+                <p>Super Admin</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+        <a href="../index.html" class="menu-heading">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+        </a>
+
+        <div class="menu-label">WORKSPACE</div>
+
+        <details class="menu-group" open>
+            <summary class="menu-heading">
+                <i data-lucide="users"></i> HRMS
+                <i data-lucide="chevron-down" class="arrow"></i>
+            </summary>
+            <div class="submenu">
+                <a href="hrms.html">Overview</a>
+                <a href="hrms.html?page=employees">Employees</a>
+                <a href="attendance.html" class="active">Attendance</a>
+                <a href="leave.html">Leave Management</a>
+                <a href="payroll.html">Payroll</a>
+                <a href="recruitment.html">Recruitment</a>
+                <a href="onboarding.html">Onboarding</a>
+                <a href="performance.html">Performance & KPI</a>
+                <a href="employee-self-service.html">Employee Self Service</a>
+                <a href="petty-cash-voucher.html">Petty Cash Voucher</a>
+                <a href="hrms.html?page=meetings">Meeting Rooms</a>
+                <a href="chat-notice.html">Chat & Notices</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="contact-round"></i> CRM</summary>
+            <div class="submenu"><a href="crm.html">Overview</a><a href="crm.html?page=leads">Lead Management</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="scale"></i> Legal</summary>
+            <div class="submenu"><a href="legal-verification.html">Legal Verification</a><a href="document-checklist.html">Document Checklist</a><a href="approvals.html">Approvals</a><a href="risk-management.html">Risk Management</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="shopping-cart"></i> Procurement</summary>
+            <div class="submenu"><a href="procurement.html">Overview</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="wallet"></i> Accounting</summary>
+            <div class="submenu"><a href="accounting.html">Overview</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="building-2"></i> Projects</summary>
+            <div class="submenu"><a href="projects.html">Overview</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="boxes"></i> Inventory</summary>
+            <div class="submenu"><a href="inventory.html">Overview</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="handshake"></i> Sales</summary>
+            <div class="submenu"><a href="sales.html">Overview</a></div>
+        </details>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="chart-no-axes-combined"></i> Analytics</summary>
+            <div class="submenu"><a href="analytics.html">Overview</a></div>
+        </details>
+        <div class="menu-label">SYSTEM</div>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="settings"></i> Settings</summary>
+            <div class="submenu"><a href="settings.html">System Settings</a></div>
+        </details>
+    </div>
+    <div class="sidebar-user">
+        <div class="avatar">M</div>
+        <div class="user-info">
+            <h4>Mehedi Hasan</h4>
+            <p>Super Admin</p>
+        </div>
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <div class="page-heading">
+        <div>
+            <h1>Attendance Management</h1>
+            <p>Manage daily attendance, shifts, rosters, device imports and geo attendance.</p>
+        </div>
+        <div class="heading-actions">
+            <button class="btn btn-outline" onclick="exportAttendance()">
+                <i data-lucide="download"></i> Export
+            </button>
+            <button class="btn btn-primary" onclick="openAttendanceModal()">
+                <i data-lucide="plus"></i> Add Attendance
+            </button>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Present Today</div>
+            <div class="stat-value" id="presentCount">0</div>
+            <div class="stat-note">Employees marked present</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Absent Today</div>
+            <div class="stat-value" id="absentCount">0</div>
+            <div class="stat-note">No attendance record</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Late Arrivals</div>
+            <div class="stat-value" id="lateCount">0</div>
+            <div class="stat-note">After shift start + grace</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Overtime Hours</div>
+            <div class="stat-value" id="overtimeCount">0.0</div>
+            <div class="stat-note">Recorded overtime</div>
+        </div>
+    </section>
+
+    <!-- DAILY ATTENDANCE -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Daily Attendance</h2>
+                <p>Review and manage employee attendance records.</p>
+            </div>
+            <div class="filter-row">
+                <input type="date" id="dateFilter" class="control">
+                <select id="departmentFilter" class="control">
+                    <option value="">All Departments</option>
+                </select>
+                <select id="statusFilter" class="control">
+                    <option value="">All Statuses</option>
+                    <option value="Present">Present</option>
+                    <option value="Late">Late</option>
+                    <option value="Absent">Absent</option>
+                    <option value="On Leave">On Leave</option>
+                </select>
+                <input type="search" id="searchInput" class="control" placeholder="Search employee...">
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th><th>Department</th><th>Shift</th>
+                        <th>Check In</th><th>Check Out</th><th>Work Hours</th>
+                        <th>Overtime</th><th>Status</th><th>Method</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <span id="recordCount">0 records</span>
+            <span>Attendance records are shared with other HRMS modules through localStorage.</span>
+        </div>
+    </section>
+
+    <!-- SHIFT CONFIGURATION -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Shift Configuration</h2>
+                <p>Configure work schedules, grace periods and overtime calculation.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openShiftModal()">
+                <i data-lucide="calendar-clock"></i> Manage Shifts
+            </button>
+        </div>
+        <div class="shift-grid" id="shiftGrid"></div>
+        <div class="rule-note">
+            <i data-lucide="info"></i>
+            <span><strong>Attendance rules:</strong> Late arrival is calculated after shift start plus grace period. Overtime is calculated after scheduled shift end. Overnight shifts are supported.</span>
+        </div>
+    </section>
+
+    <!-- EMPLOYEE ROSTER -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Employee Shift Roster</h2>
+                <p>Assign employees to shifts for a date range and selected working days.</p>
+            </div>
+            <div class="roster-tools">
+                <input type="search" id="rosterSearch" class="control" placeholder="Search employee...">
+                <select id="rosterDepartmentFilter" class="control">
+                    <option value="">All Departments</option>
+                </select>
+                <button class="btn btn-primary" onclick="openRosterModal()">
+                    <i data-lucide="plus"></i> Assign Roster
+                </button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th><th>Department</th><th>Shift</th>
+                        <th>Start Date</th><th>End Date</th><th>Working Days</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="rosterTable"></tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <span id="rosterCount">0 assignments</span>
+            <span>Roster assignments automatically select shifts in attendance entry.</span>
+        </div>
+    </section>
+
+    <!-- DEVICE AND GEO ATTENDANCE -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Device & Geo Attendance</h2>
+                <p>Import device records or record attendance using employee location.</p>
+            </div>
+            <span class="status-pill status-present">Available</span>
+        </div>
+
+        <div class="attendance-method-grid">
+
+            <div class="method-card">
+                <div class="method-icon"><i data-lucide="fingerprint"></i></div>
+                <h3>Device Attendance Import</h3>
+                <p>Import CSV records exported from biometric or attendance devices.</p>
+
+                <div class="form-group">
+                    <label>Device / Source Name</label>
+                    <input class="form-control" id="deviceSource" placeholder="Main Office Biometric Device">
+                </div>
+
+                <div class="method-info">
+                    <strong>Required CSV columns</strong>
+                    <code>employeeId,date,checkIn,checkOut</code>
+                    <span>Date format: YYYY-MM-DD. Time format: HH:MM.</span>
+                </div>
+
+                <input type="file" id="deviceImportFile" accept=".csv,text/csv" hidden>
+                <button class="btn btn-primary" type="button" onclick="document.getElementById('deviceImportFile').click()">
+                    <i data-lucide="upload"></i> Import Device CSV
+                </button>
+                <div id="deviceImportResult" class="method-result" aria-live="polite"></div>
+            </div>
+
+            <div class="method-card">
+                <div class="method-icon"><i data-lucide="map-pin"></i></div>
+                <h3>Geo Attendance</h3>
+                <p>Verify the employee's GPS location against the configured office location.</p>
+
+                <div class="form-group">
+                    <label>Office Latitude</label>
+                    <input class="form-control" type="number" step="any" id="officeLatitude" placeholder="Office latitude">
+                </div>
+                <div class="form-group">
+                    <label>Office Longitude</label>
+                    <input class="form-control" type="number" step="any" id="officeLongitude" placeholder="Office longitude">
+                </div>
+                <div class="form-group">
+                    <label>Allowed Radius (meters)</label>
+                    <input class="form-control" type="number" id="geoRadius" min="10" max="5000" value="200">
+                </div>
+                <button class="btn btn-outline" type="button" onclick="saveGeoSettings()">
+                    <i data-lucide="save"></i> Save Office Location
+                </button>
+
+                <div class="form-group">
+                    <label>Employee (temporary selection)</label>
+                    <select class="form-control" id="geoEmployee">
+                        <option value="">Select employee</option>
+                    </select>
+                </div>
+                <div class="geo-actions">
+                    <button class="btn btn-primary" onclick="submitGeoAttendance('checkIn')">
+                        <i data-lucide="log-in"></i> Check In
+                    </button>
+                    <button class="btn btn-outline" onclick="submitGeoAttendance('checkOut')">
+                        <i data-lucide="log-out"></i> Check Out
+                    </button>
+                </div>
+                <div id="geoResult" class="method-result" aria-live="polite"></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ATTENDANCE MODAL -->
+<div class="modal-overlay" id="attendanceModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="attendanceModalTitle">Add Attendance Record</h2>
+                <p>Record employee check-in, check-out and attendance status.</p>
+            </div>
+            <button class="close-btn" onclick="closeAttendanceModal()">&times;</button>
+        </div>
+        <form id="attendanceForm">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Employee *</label>
+                        <select id="employeeSelect" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input id="recordDate" type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shift</label>
+                        <select id="shiftSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Check In</label>
+                        <input id="checkIn" type="time">
+                    </div>
+                    <div class="form-group">
+                        <label>Check Out</label>
+                        <input id="checkOut" type="time">
+                    </div>
+                    <div class="form-group">
+                        <label>Attendance Status</label>
+                        <select id="recordStatus">
+                            <option>Present</option><option>Absent</option><option>On Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Entry Method</label>
+                        <select id="entryMethod">
+                            <option>Manual</option><option>Device</option><option>Geo Attendance</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes</label>
+                        <textarea id="attendanceNotes" rows="2" placeholder="Optional note"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeAttendanceModal()">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SHIFT MODAL -->
+<div class="modal-overlay" id="shiftModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div><h2>Shift Configuration</h2><p>Update shift start/end times and late grace period.</p></div>
+            <button class="close-btn" onclick="closeShiftModal()">&times;</button>
+        </div>
+        <form id="shiftForm">
+            <div class="modal-body">
+                <div id="shiftEditor"></div>
+                <button type="button" class="btn btn-outline btn-small" onclick="addShift()">+ Add Shift</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeShiftModal()">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save Shifts</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ROSTER MODAL -->
+<div class="modal-overlay" id="rosterModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div><h2 id="rosterModalTitle">Assign Employee Roster</h2><p>Assign a shift and working days to an employee.</p></div>
+            <button class="close-btn" onclick="closeRosterModal()">&times;</button>
+        </div>
+        <form id="rosterForm">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Employee *</label>
+                        <select id="rosterEmployee" required></select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Shift *</label>
+                        <select id="rosterShift" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input id="rosterStartDate" type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date *</label>
+                        <input id="rosterEndDate" type="date" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Working Days</label>
+                        <div class="weekday-selector">
+                            <label><input type="checkbox" name="rosterDay" value="0" checked> Sun</label>
+                            <label><input type="checkbox" name="rosterDay" value="1" checked> Mon</label>
+                            <label><input type="checkbox" name="rosterDay" value="2" checked> Tue</label>
+                            <label><input type="checkbox" name="rosterDay" value="3" checked> Wed</label>
+                            <label><input type="checkbox" name="rosterDay" value="4" checked> Thu</label>
+                            <label><input type="checkbox" name="rosterDay" value="5"> Fri</label>
+                            <label><input type="checkbox" name="rosterDay" value="6" checked> Sat</label>
+                        </div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes</label>
+                        <textarea id="rosterNotes" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeRosterModal()">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save Roster</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   STORAGE AND APPLICATION STATE
+========================================================= */
+
+const EMP_KEY = 'estateERP_employees';
+const ATT_KEY = 'estateERP_attendance';
+const SHIFT_KEY = 'estateERP_shifts';
+const ROSTER_KEY = 'estateERP_rosters';
+const GEO_KEY = 'estateERP_geo_settings';
+const DEVICE_IMPORT_KEY = 'estateERP_device_imports';
+
+const $ = id => document.getElementById(id);
+
+const today = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+};
+
+const defaultShifts = [
+    {id:'SHIFT-01',name:'General Shift',start:'09:00',end:'18:00',grace:15},
+    {id:'SHIFT-02',name:'Early Shift',start:'08:00',end:'17:00',grace:10},
+    {id:'SHIFT-03',name:'Late Shift',start:'10:00',end:'19:00',grace:15}
+];
+
+let employees = [];
+let records = [];
+let shifts = [];
+let rosters = [];
+
+function read(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch {
+        return fallback;
+    }
+}
+
+function write(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[char]);
+}
+
+function uid(prefix) {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+}
+
+function minutes(value) {
+    if (!value || !/^\d{2}:\d{2}$/.test(value)) return null;
+    const [hours, mins] = value.split(':').map(Number);
+    if (hours > 23 || mins > 59) return null;
+    return hours * 60 + mins;
+}
+
+function formatDuration(totalMinutes) {
+    const value = Math.max(0, totalMinutes || 0);
+    return `${Math.floor(value / 60)}h ${String(value % 60).padStart(2,'0')}m`;
+}
+
+function validISODate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+
+function employeeById(id) {
+    return employees.find(employee => employee.id === id);
+}
+
+function shiftBy(id) {
+    return shifts.find(shift => shift.id === id) || shifts[0] || {
+        name:'Unassigned Shift',start:'09:00',end:'18:00',grace:0
+    };
+}
+
+/* =========================================================
+   SEED DATA
+========================================================= */
+
+function seedEmployees() {
+    if (employees.length) return;
+
+    employees = [
+        {id:'EMP-001',name:'Ayesha Rahman',email:'ayesha@estateerp.demo',department:'Human Resources',designation:'HR Executive',status:'Active'},
+        {id:'EMP-002',name:'Tanvir Ahmed',email:'tanvir@estateerp.demo',department:'Sales',designation:'Sales Executive',status:'Active'},
+        {id:'EMP-003',name:'Nusrat Jahan',email:'nusrat@estateerp.demo',department:'Accounts',designation:'Accountant',status:'Active'},
+        {id:'EMP-004',name:'Rakib Hasan',email:'rakib@estateerp.demo',department:'Project Management',designation:'Site Engineer',status:'Active'},
+        {id:'EMP-005',name:'Sadia Islam',email:'sadia@estateerp.demo',department:'Legal',designation:'Legal Officer',status:'Active'}
+    ];
+
+    write(EMP_KEY, employees);
+}
+
+function seedAttendance() {
+    if (records.length || !employees.length || !shifts.length) return;
+
+    const date = today();
+
+    records = employees.slice(0,4).map((employee,index) => ({
+        id:`ATT-${index+1}`,
+        employeeId:employee.id,
+        date,
+        shiftId:shifts[index % shifts.length].id,
+        checkIn:['08:55','09:24','08:58','09:05'][index],
+        checkOut:['18:35','18:10','18:00','17:45'][index],
+        status:'Present',
+        method:'Manual',
+        notes:''
+    }));
+
+    records.push({
+        id:'ATT-5',
+        employeeId:employees[4].id,
+        date,
+        shiftId:shifts[0].id,
+        checkIn:'',
+        checkOut:'',
+        status:'Absent',
+        method:'Manual',
+        notes:''
+    });
+
+    write(ATT_KEY, records);
+}
+
+/* =========================================================
+   SHIFT AND ROSTER LOGIC
+========================================================= */
+
+function rosterForDate(employeeId, date) {
+    const day = new Date(`${date}T00:00:00`).getDay();
+
+    return rosters
+        .filter(roster =>
+            roster.employeeId === employeeId &&
+            date >= roster.startDate &&
+            date <= roster.endDate &&
+            (roster.workingDays || []).includes(day)
+        )
+        .sort((a,b) => b.startDate.localeCompare(a.startDate))[0] || null;
+}
+
+function shiftForEmployee(employeeId, date) {
+    const roster = rosterForDate(employeeId, date);
+    return roster ? roster.shiftId : shifts[0]?.id || '';
+}
+
+function getShiftMinutes(shift) {
+    const start = minutes(shift.start);
+    let end = minutes(shift.end);
+    if (start === null || end === null) return {start:0,end:0};
+    if (end <= start) end += 1440;
+    return {start,end};
+}
+
+function calculate(record) {
+    const shift = shiftBy(record.shiftId);
+    const {start,end} = getShiftMinutes(shift);
+    const checkIn = minutes(record.checkIn);
+    let checkOut = minutes(record.checkOut);
+
+    if (checkIn !== null && checkOut !== null && checkOut < checkIn) {
+        checkOut += 1440;
+    }
+
+    const late = checkIn !== null &&
+        checkIn > start + Number(shift.grace || 0);
+
+    const worked = checkIn !== null && checkOut !== null
+        ? Math.max(0, checkOut - checkIn)
+        : 0;
+
+    const overtime = checkOut !== null
+        ? Math.max(0, checkOut - end)
+        : 0;
+
+    let status = record.status || 'Present';
+    if (status === 'Present' && late) status = 'Late';
+
+    return {late,worked,overtime,status};
+}
+
+function persistAttendance() {
+    write(ATT_KEY, records);
+    window.dispatchEvent(new CustomEvent('estateERP:attendance-updated', {
+        detail:{records}
+    }));
+}
+
+function persistShifts() {
+    write(SHIFT_KEY, shifts);
+    window.dispatchEvent(new CustomEvent('estateERP:shifts-updated', {
+        detail:{shifts}
+    }));
+}
+
+function persistRosters() {
+    write(ROSTER_KEY, rosters);
+    window.dispatchEvent(new CustomEvent('estateERP:roster-updated', {
+        detail:{rosters}
+    }));
+}
+
+function saveAll() {
+    persistAttendance();
+    persistShifts();
+    persistRosters();
+}
+
+/* =========================================================
+   INITIALIZATION AND DROPDOWNS
+========================================================= */
+
+function populateControls() {
+    const activeEmployees = employees.filter(employee => employee.status !== 'Inactive');
+
+    $('employeeSelect').innerHTML =
+        '<option value="">Select employee</option>' +
+        activeEmployees.map(employee =>
+            `<option value="${esc(employee.id)}">${esc(employee.name)} (${esc(employee.id)})</option>`
+        ).join('');
+
+    $('geoEmployee').innerHTML =
+        '<option value="">Select employee</option>' +
+        activeEmployees.map(employee =>
+            `<option value="${esc(employee.id)}">${esc(employee.name)} (${esc(employee.id)})</option>`
+        ).join('');
+
+    $('shiftSelect').innerHTML = shifts.map(shift =>
+        `<option value="${esc(shift.id)}">${esc(shift.name)}</option>`
+    ).join('');
+
+    $('rosterEmployee').innerHTML =
+        '<option value="">Select employee</option>' +
+        activeEmployees.map(employee =>
+            `<option value="${esc(employee.id)}">${esc(employee.name)} (${esc(employee.id)})</option>`
+        ).join('');
+
+    $('rosterShift').innerHTML = shifts.map(shift =>
+        `<option value="${esc(shift.id)}">${esc(shift.name)}</option>`
+    ).join('');
+
+    const departments = [...new Set(employees.map(employee => employee.department).filter(Boolean))].sort();
+
+    const departmentOptions = '<option value="">All Departments</option>' +
+        departments.map(department => `<option value="${esc(department)}">${esc(department)}</option>`).join('');
+
+    const oldDepartment = $('departmentFilter').value;
+    const oldRosterDepartment = $('rosterDepartmentFilter').value;
+
+    $('departmentFilter').innerHTML = departmentOptions;
+    $('rosterDepartmentFilter').innerHTML = departmentOptions;
+
+    $('departmentFilter').value = oldDepartment;
+    $('rosterDepartmentFilter').value = oldRosterDepartment;
+}
+
+function init() {
+    employees = read(EMP_KEY, []);
+    seedEmployees();
+
+    shifts = read(SHIFT_KEY, defaultShifts);
+    if (!Array.isArray(shifts) || !shifts.length) shifts = defaultShifts;
+
+    records = read(ATT_KEY, []);
+    if (!Array.isArray(records)) records = [];
+
+    rosters = read(ROSTER_KEY, []);
+    if (!Array.isArray(rosters)) rosters = [];
+
+    seedAttendance();
+
+    $('dateFilter').value = today();
+
+    populateControls();
+    loadGeoSettings();
+    render();
+    renderRosters();
+
+    if (window.lucide) lucide.createIcons();
+}
+
+/* =========================================================
+   DAILY ATTENDANCE RENDERING
+========================================================= */
+
+function render() {
+    const date = $('dateFilter').value || today();
+    const department = $('departmentFilter').value;
+    const status = $('statusFilter').value;
+    const query = $('searchInput').value.trim().toLowerCase();
+
+    const activeEmployees = employees.filter(employee => employee.status !== 'Inactive');
+    const dayRecords = records.filter(record => record.date === date);
+
+    const present = dayRecords.filter(record =>
+        record.status === 'Present' || calculate(record).status === 'Late'
+    ).length;
+
+    const absent = dayRecords.filter(record => record.status === 'Absent').length;
+    const late = dayRecords.filter(record => calculate(record).late).length;
+
+    const overtimeMinutes = dayRecords.reduce((sum,record) =>
+        sum + calculate(record).overtime, 0
+    );
+
+    $('presentCount').textContent = present;
+    $('absentCount').textContent = Math.max(absent, activeEmployees.length - dayRecords.length);
+    $('lateCount').textContent = late;
+    $('overtimeCount').textContent = (overtimeMinutes / 60).toFixed(1);
+
+    let list = dayRecords.map(record => ({
+        ...record,
+        employee:employeeById(record.employeeId)
+    })).filter(record => {
+        if (!record.employee) return false;
+        if (department && record.employee.department !== department) return false;
+
+        const calc = calculate(record);
+        if (status && calc.status !== status) return false;
+
+        const searchable = `${record.employee.name} ${record.employee.id}`.toLowerCase();
+        return !query || searchable.includes(query);
+    });
+
+    $('attendanceTable').innerHTML = list.length ? list.map(record => {
+        const calc = calculate(record);
+        const shift = shiftBy(record.shiftId);
+        const statusClass = calc.status === 'Present' ? 'status-present'
+            : calc.status === 'Late' ? 'status-late'
+            : calc.status === 'Absent' ? 'status-absent' : 'status-leave';
+
+        return `
+        <tr>
+            <td><span class="emp-name">${esc(record.employee.name)}</span><span class="sub-text">${esc(record.employee.id)}</span></td>
+            <td>${esc(record.employee.department || '—')}</td>
+            <td>${esc(shift.name)}</td>
+            <td>${esc(record.checkIn || '—')}</td>
+            <td>${esc(record.checkOut || '—')}</td>
+            <td>${calc.worked ? formatDuration(calc.worked) : '—'}</td>
+            <td>${calc.overtime ? formatDuration(calc.overtime) : '—'}</td>
+            <td><span class="status-pill ${statusClass}">${esc(calc.status)}</span></td>
+            <td><span class="status-pill status-neutral">${esc(record.method || 'Manual')}</span></td>
+            <td>
+                <button class="action-button" title="Edit" onclick="editRecord('${esc(record.id)}')"><i data-lucide="pencil"></i></button>
+                <button class="action-button" title="Delete" onclick="deleteRecord('${esc(record.id)}')"><i data-lucide="trash-2"></i></button>
+            </td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="10" class="empty-state">No attendance records found for this date.</td></tr>';
+
+    $('recordCount').textContent = `${list.length} records`;
+
+    $('shiftGrid').innerHTML = shifts.map(shift => `
+        <div class="shift-card">
+            <h3>${esc(shift.name)}</h3>
+            <div class="shift-time">${esc(shift.start)} – ${esc(shift.end)}</div>
+            <div class="shift-meta">Late grace period: ${Number(shift.grace)} minutes</div>
+        </div>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
+}
+
+function openAttendanceModal() {
+    $('attendanceForm').reset();
+    $('attendanceForm').dataset.editId = '';
+    $('attendanceModalTitle').textContent = 'Add Attendance Record';
+    $('recordDate').value = $('dateFilter').value || today();
+    $('recordStatus').value = 'Present';
+
+    const selectedEmployee = $('employeeSelect').value;
+    $('employeeSelect').value = selectedEmployee;
+
+    if (selectedEmployee) {
+        $('shiftSelect').value = shiftForEmployee(selectedEmployee, $('recordDate').value);
+    }
+
+    $('attendanceModal').classList.add('show');
+}
+
+function closeAttendanceModal() {
+    $('attendanceModal').classList.remove('show');
+}
+
+function editRecord(id) {
+    const record = records.find(item => item.id === id);
+    if (!record) return;
+
+    $('attendanceForm').reset();
+    $('attendanceForm').dataset.editId = id;
+    $('attendanceModalTitle').textContent = 'Edit Attendance Record';
+
+    $('employeeSelect').value = record.employeeId;
+    $('recordDate').value = record.date;
+    $('shiftSelect').value = record.shiftId;
+    $('checkIn').value = record.checkIn || '';
+    $('checkOut').value = record.checkOut || '';
+    $('recordStatus').value = record.status;
+    $('entryMethod').value = record.method || 'Manual';
+    $('attendanceNotes').value = record.notes || '';
+
+    $('attendanceModal').classList.add('show');
+}
+
+function deleteRecord(id) {
+    if (!confirm('Delete this attendance record?')) return;
+    records = records.filter(record => record.id !== id);
+    persistAttendance();
+    render();
+}
+
+$('employeeSelect').addEventListener('change', () => {
+    const employeeId = $('employeeSelect').value;
+    const date = $('recordDate').value || today();
+    if (employeeId) $('shiftSelect').value = shiftForEmployee(employeeId,date);
+});
+
+$('recordDate').addEventListener('change', () => {
+    const employeeId = $('employeeSelect').value;
+    if (employeeId) $('shiftSelect').value = shiftForEmployee(employeeId,$('recordDate').value);
+});
+
+$('attendanceForm').addEventListener('submit', event => {
+    event.preventDefault();
+
+    const editId = $('attendanceForm').dataset.editId;
+    const employeeId = $('employeeSelect').value;
+    const date = $('recordDate').value;
+    const shiftId = $('shiftSelect').value;
+
+    if (!employeeById(employeeId)) {
+        alert('Please select a valid employee.');
+        return;
+    }
+
+    if (!validISODate(date) || !shiftId) {
+        alert('Please provide a valid date and shift.');
+        return;
+    }
+
+    const checkIn = $('checkIn').value;
+    const checkOut = $('checkOut').value;
+
+    if (checkIn && minutes(checkIn) === null) {
+        alert('Invalid check-in time.');
+        return;
+    }
+
+    if (checkOut && minutes(checkOut) === null) {
+        alert('Invalid check-out time.');
+        return;
+    }
+
+    if (checkIn && checkOut) {
+        let inValue = minutes(checkIn);
+        let outValue = minutes(checkOut);
+        if (outValue <= inValue) outValue += 1440;
+        if (outValue <= inValue) {
+            alert('Invalid check-out time.');
+            return;
+        }
+    }
+
+    const existing = records.find(record =>
+        record.employeeId === employeeId &&
+        record.date === date &&
+        record.id !== editId
+    );
+
+    if (existing) {
+        alert('An attendance record already exists for this employee and date. Edit the existing record instead.');
+        return;
+    }
+
+    const record = {
+        id:editId || uid('ATT'),
+        employeeId,
+        date,
+        shiftId,
+        checkIn,
+        checkOut,
+        status:$('recordStatus').value,
+        method:$('entryMethod').value,
+        notes:$('attendanceNotes').value,
+        updatedAt:new Date().toISOString()
+    };
+
+    const index = records.findIndex(item => item.id === record.id);
+    if (index >= 0) records[index] = {...records[index],...record};
+    else records.push(record);
+
+    persistAttendance();
+
+    $('dateFilter').value = date;
+    closeAttendanceModal();
+    render();
+});
+
+/* =========================================================
+   SHIFT MANAGEMENT
+========================================================= */
+
+function openShiftModal() {
+    renderShiftEditor();
+    $('shiftModal').classList.add('show');
+}
+
+function renderShiftEditor() {
+    $('shiftEditor').innerHTML = shifts.map((shift,index) => `
+        <div class="shift-edit-row">
+            <label>${esc(shift.name)}</label>
+            <input type="time" data-shift-index="${index}" data-field="start" value="${esc(shift.start)}" required>
+            <input type="time" data-shift-index="${index}" data-field="end" value="${esc(shift.end)}" required>
+            <input type="number" min="0" max="180" data-shift-index="${index}" data-field="grace" value="${Number(shift.grace)}" title="Grace minutes">
+        </div>
+    `).join('');
+}
+
+function addShift() {
+    const name = prompt('Enter new shift name:');
+    if (!name || !name.trim()) return;
+
+    if (shifts.some(shift => shift.name.toLowerCase() === name.trim().toLowerCase())) {
+        alert('A shift with this name already exists.');
+        return;
+    }
+
+    shifts.push({
+        id:uid('SHIFT'),
+        name:name.trim(),
+        start:'09:00',
+        end:'18:00',
+        grace:15
+    });
+
+    renderShiftEditor();
+}
+
+function closeShiftModal() {
+    $('shiftModal').classList.remove('show');
+}
+
+$('shiftForm').addEventListener('submit', event => {
+    event.preventDefault();
+
+    const updated = shifts.map((shift,index) => {
+        const start = document.querySelector(`[data-shift-index="${index}"][data-field="start"]`)?.value;
+        const end = document.querySelector(`[data-shift-index="${index}"][data-field="end"]`)?.value;
+        const grace = Number(document.querySelector(`[data-shift-index="${index}"][data-field="grace"]`)?.value);
+
+        if (minutes(start) === null || minutes(end) === null || !Number.isFinite(grace) || grace < 0 || grace > 180) {
+            throw new Error('Please enter valid shift times and grace period.');
+        }
+
+        return {...shift,start,end,grace};
+    });
+
+    shifts = updated;
+    persistShifts();
+    populateControls();
+    closeShiftModal();
+    render();
+    renderRosters();
+});
+
+/* =========================================================
+   EMPLOYEE ROSTER MANAGEMENT
+========================================================= */
+
+function renderRosters() {
+    const department = $('rosterDepartmentFilter').value;
+    const query = $('rosterSearch').value.trim().toLowerCase();
+
+    const list = rosters.map(roster => ({
+        ...roster,
+        employee:employeeById(roster.employeeId),
+        shift:shiftBy(roster.shiftId)
+    })).filter(roster => {
+        if (!roster.employee) return false;
+        if (department && roster.employee.department !== department) return false;
+
+        const searchable = `${roster.employee.name} ${roster.employee.id}`.toLowerCase();
+        return !query || searchable.includes(query);
+    }).sort((a,b) => b.startDate.localeCompare(a.startDate));
+
+    $('rosterTable').innerHTML = list.length ? list.map(roster => `
+        <tr>
+            <td><span class="emp-name">${esc(roster.employee.name)}</span><span class="sub-text">${esc(roster.employee.id)}</span></td>
+            <td>${esc(roster.employee.department || '—')}</td>
+            <td>${esc(roster.shift.name)}</td>
+            <td>${esc(roster.startDate)}</td>
+            <td>${esc(roster.endDate)}</td>
+            <td>${(roster.workingDays || []).map(day => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]).join(', ')}</td>
+            <td>
+                <button class="action-button" title="Edit roster" onclick="editRoster('${esc(roster.id)}')"><i data-lucide="pencil"></i></button>
+                <button class="action-button" title="Delete roster" onclick="deleteRoster('${esc(roster.id)}')"><i data-lucide="trash-2"></i></button>
+            </td>
+        </tr>
+    `).join('') : '<tr><td colspan="7" class="empty-state">No roster assignments found.</td></tr>';
+
+    $('rosterCount').textContent = `${list.length} assignments`;
+
+    if (window.lucide) lucide.createIcons();
+}
+
+function openRosterModal() {
+    $('rosterForm').reset();
+    $('rosterForm').dataset.editId = '';
+    $('rosterModalTitle').textContent = 'Assign Employee Roster';
+    $('rosterStartDate').value = today();
+    $('rosterEndDate').value = `${new Date().getFullYear()}-12-31`;
+
+    document.querySelectorAll('[name="rosterDay"]').forEach(input => {
+        input.checked = input.value !== '5';
+    });
+
+    $('rosterModal').classList.add('show');
+}
+
+function closeRosterModal() {
+    $('rosterModal').classList.remove('show');
+}
+
+function editRoster(id) {
+    const roster = rosters.find(item => item.id === id);
+    if (!roster) return;
+
+    $('rosterForm').reset();
+    $('rosterForm').dataset.editId = id;
+    $('rosterModalTitle').textContent = 'Edit Employee Roster';
+
+    $('rosterEmployee').value = roster.employeeId;
+    $('rosterShift').value = roster.shiftId;
+    $('rosterStartDate').value = roster.startDate;
+    $('rosterEndDate').value = roster.endDate;
+    $('rosterNotes').value = roster.notes || '';
+
+    document.querySelectorAll('[name="rosterDay"]').forEach(input => {
+        input.checked = (roster.workingDays || []).includes(Number(input.value));
+    });
+
+    $('rosterModal').classList.add('show');
+}
+
+function deleteRoster(id) {
+    if (!confirm('Delete this roster assignment?')) return;
+
+    rosters = rosters.filter(roster => roster.id !== id);
+    persistRosters();
+    renderRosters();
+}
+
+$('rosterForm').addEventListener('submit', event => {
+    event.preventDefault();
+
+    const editId = $('rosterForm').dataset.editId;
+    const employeeId = $('rosterEmployee').value;
+    const shiftId = $('rosterShift').value;
+    const startDate = $('rosterStartDate').value;
+    const endDate = $('rosterEndDate').value;
+    const workingDays = [...document.querySelectorAll('[name="rosterDay"]:checked')]
+        .map(input => Number(input.value));
+
+    if (!employeeById(employeeId) || !shiftBy(shiftId)) {
+        alert('Select a valid employee and shift.');
+        return;
+    }
+
+    if (!validISODate(startDate) || !validISODate(endDate) || endDate < startDate) {
+        alert('Please select a valid roster date range.');
+        return;
+    }
+
+    if (!workingDays.length) {
+        alert('Select at least one working day.');
+        return;
+    }
+
+    const conflict = rosters.some(roster => {
+        if (roster.id === editId || roster.employeeId !== employeeId) return false;
+
+        const overlaps = startDate <= roster.endDate && endDate >= roster.startDate;
+        const sharedWorkingDay = workingDays.some(day => (roster.workingDays || []).includes(day));
+
+        return overlaps && sharedWorkingDay;
+    });
+
+    if (conflict) {
+        alert('This employee already has a roster assignment during an overlapping date range and working day.');
+        return;
+    }
+
+    const roster = {
+        id:editId || uid('ROSTER'),
+        employeeId,
+        shiftId,
+        startDate,
+        endDate,
+        workingDays,
+        notes:$('rosterNotes').value
+    };
+
+    const index = rosters.findIndex(item => item.id === roster.id);
+    if (index >= 0) rosters[index] = roster;
+    else rosters.push(roster);
+
+    persistRosters();
+    closeRosterModal();
+    renderRosters();
+});
+
+/* =========================================================
+   DEVICE ATTENDANCE CSV IMPORT
+========================================================= */
+
+function parseCSVLine(line) {
+    const result = [];
+    let value = '';
+    let quoted = false;
+
+    for (let i=0; i<line.length; i++) {
+        const char = line[i];
+
+        if (char === '"') {
+            if (quoted && line[i+1] === '"') {
+                value += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === ',' && !quoted) {
+            result.push(value.trim());
+            value = '';
+        } else {
+            value += char;
+        }
+    }
+
+    result.push(value.trim());
+    return result;
+}
+
+function parseDeviceCSV(text) {
+    const lines = text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(line => line.trim());
+
+    if (lines.length < 2) throw new Error('CSV file contains no attendance records.');
+
+    const headers = parseCSVLine(lines[0]).map(value => value.trim().toLowerCase());
+    const required = ['employeeid','date','checkin','checkout'];
+
+    required.forEach(header => {
+        if (!headers.includes(header)) {
+            throw new Error(`Missing required CSV column: ${header}`);
+        }
+    });
+
+    return lines.slice(1).map((line,index) => {
+        const values = parseCSVLine(line);
+        const get = key => values[headers.indexOf(key)] || '';
+
+        return {
+            rowNumber:index+2,
+            employeeId:get('employeeid'),
+            date:get('date'),
+            checkIn:get('checkin'),
+            checkOut:get('checkout')
+        };
+    });
+}
+
+$('deviceImportFile').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const result = $('deviceImportResult');
+    const source = $('deviceSource').value.trim() || 'Attendance Device';
+
+    try {
+        const rows = parseDeviceCSV(await file.text());
+
+        let added = 0;
+        let updated = 0;
+        const errors = [];
+
+        rows.forEach(row => {
+            const employee = employeeById(row.employeeId);
+
+            if (!employee || employee.status === 'Inactive') {
+                errors.push(`Row ${row.rowNumber}: Employee not found or inactive.`);
+                return;
+            }
+
+            if (!validISODate(row.date) ||
+                minutes(row.checkIn) === null ||
+                (row.checkOut && minutes(row.checkOut) === null)) {
+                errors.push(`Row ${row.rowNumber}: Invalid date or time.`);
+                return;
+            }
+
+            if (row.checkOut && minutes(row.checkOut) === minutes(row.checkIn)) {
+                errors.push(`Row ${row.rowNumber}: Check-in and check-out cannot be identical.`);
+                return;
+            }
+
+            const existing = records.find(record =>
+                record.employeeId === row.employeeId && record.date === row.date
+            );
+
+            const shiftId = existing?.shiftId || shiftForEmployee(row.employeeId,row.date);
+
+            const newRecord = {
+                id:existing?.id || uid('ATT'),
+                employeeId:row.employeeId,
+                date:row.date,
+                shiftId,
+                checkIn:row.checkIn,
+                checkOut:row.checkOut,
+                status:'Present',
+                method:'Device',
+                deviceSource:source,
+                notes:`Imported from ${source}`,
+                updatedAt:new Date().toISOString()
+            };
+
+            if (existing) {
+                Object.assign(existing,newRecord);
+                updated++;
+            } else {
+                records.push(newRecord);
+                added++;
+            }
+        });
+
+        persistAttendance();
+
+        const history = read(DEVICE_IMPORT_KEY,[]);
+        history.push({
+            id:uid('IMPORT'),
+            source,
+            filename:file.name,
+            importedAt:new Date().toISOString(),
+            added,
+            updated,
+            errors:errors.length
+        });
+        write(DEVICE_IMPORT_KEY,history);
+
+        result.className = errors.length ? 'method-result error' : 'method-result success';
+        result.innerHTML = `
+            <strong>Import completed</strong><br>
+            Added: ${added} | Updated: ${updated}<br>
+            Errors: ${errors.length}
+            ${errors.length ? `<br>${errors.slice(0,8).map(esc).join('<br>')}` : ''}
+        `;
+
+        render();
+
+    } catch (error) {
+        result.className = 'method-result error';
+        result.textContent = error.message;
+    }
+
+    event.target.value = '';
+});
+
+/* =========================================================
+   GEO ATTENDANCE
+========================================================= */
+
+function getGeoSettings() {
+    return read(GEO_KEY,{latitude:'',longitude:'',radius:200});
+}
+
+function loadGeoSettings() {
+    const settings = getGeoSettings();
+    $('officeLatitude').value = settings.latitude ?? '';
+    $('officeLongitude').value = settings.longitude ?? '';
+    $('geoRadius').value = settings.radius || 200;
+}
+
+function saveGeoSettings() {
+    const latInput = $('officeLatitude').value.trim();
+    const lonInput = $('officeLongitude').value.trim();
+    const latitude = Number(latInput);
+    const longitude = Number(lonInput);
+    const radius = Number($('geoRadius').value);
+
+    if (
+        !latInput || !lonInput ||
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 || latitude > 90 ||
+        longitude < -180 || longitude > 180 ||
+        !Number.isFinite(radius) || radius < 10 || radius > 5000
+    ) {
+        alert('Enter valid coordinates and an allowed radius between 10 and 5000 meters.');
+        return;
+    }
+
+    write(GEO_KEY,{latitude,longitude,radius});
+
+    $('geoResult').className = 'method-result success';
+    $('geoResult').textContent = 'Office geo settings saved successfully.';
+}
+
+function distanceInMeters(lat1,lon1,lat2,lon2) {
+    const toRadians = degrees => degrees * Math.PI / 180;
+    const earthRadius = 6371000;
+
+    const dLat = toRadians(lat2-lat1);
+    const dLon = toRadians(lon2-lon1);
+
+    const a =
+        Math.sin(dLat/2)**2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(dLon/2)**2;
+
+    return earthRadius * 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function requestCurrentLocation() {
+    return new Promise((resolve,reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error('Geolocation is not supported by this browser.'));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            position => resolve({
+                latitude:position.coords.latitude,
+                longitude:position.coords.longitude,
+                accuracy:position.coords.accuracy
+            }),
+            error => {
+                const messages = {
+                    1:'Location permission was denied.',
+                    2:'Your current location is unavailable.',
+                    3:'Location request timed out.'
+                };
+                reject(new Error(messages[error.code] || 'Could not access location.'));
+            },
+            {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+        );
+    });
+}
+
+async function submitGeoAttendance(action) {
+    const result = $('geoResult');
+    const employeeId = $('geoEmployee').value;
+
+    if (!employeeId || !employeeById(employeeId)) {
+        result.className = 'method-result error';
+        result.textContent = 'Please select a valid employee.';
+        return;
+    }
+
+    const settings = getGeoSettings();
+
+    if (
+        settings.latitude === '' || settings.longitude === '' ||
+        !Number.isFinite(Number(settings.latitude)) ||
+        !Number.isFinite(Number(settings.longitude))
+    ) {
+        result.className = 'method-result error';
+        result.textContent = 'Configure and save the office location first.';
+        return;
+    }
+
+    const date = today();
+    let record = records.find(item => item.employeeId === employeeId && item.date === date);
+
+    if (action === 'checkIn' && record?.checkIn) {
+        result.className = 'method-result error';
+        result.textContent = 'This employee has already checked in today.';
+        return;
+    }
+
+    if (action === 'checkOut' && !record?.checkIn) {
+        result.className = 'method-result error';
+        result.textContent = 'Check-in is required before check-out.';
+        return;
+    }
+
+    if (action === 'checkOut' && record?.checkOut) {
+        result.className = 'method-result error';
+        result.textContent = 'This employee has already checked out today.';
+        return;
+    }
+
+    result.className = 'method-result';
+    result.textContent = 'Getting current GPS location...';
+
+    try {
+        const location = await requestCurrentLocation();
+
+        const distance = distanceInMeters(
+            location.latitude,
+            location.longitude,
+            Number(settings.latitude),
+            Number(settings.longitude)
+        );
+
+        if (distance > Number(settings.radius)) {
+            throw new Error(
+                `Attendance rejected. You are ${Math.round(distance)}m from the office. Allowed radius: ${settings.radius}m.`
+            );
+        }
+
+        if (location.accuracy > 100) {
+            throw new Error(
+                `GPS accuracy is too low (${Math.round(location.accuracy)}m). Please try again in a better location.`
+            );
+        }
+
+        const now = new Date();
+        const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+        if (!record) {
+            record = {
+                id:uid('ATT'),
+                employeeId,
+                date,
+                shiftId:shiftForEmployee(employeeId,date),
+                checkIn:'',
+                checkOut:'',
+                status:'Present',
+                method:'Geo Attendance',
+                notes:'',
+                createdAt:now.toISOString()
+            };
+            records.push(record);
+        }
+
+        if (action === 'checkIn') {
+            record.checkIn = time;
+        } else {
+            const inTime = minutes(record.checkIn);
+            const outTime = minutes(time);
+
+            if (inTime === null || outTime === null) {
+                throw new Error('Invalid check-in or check-out time.');
+            }
+
+            if (outTime <= inTime) {
+                throw new Error('Check-out must be later than check-in. Overnight shifts are supported by manual/device records.');
+            }
+
+            record.checkOut = time;
+        }
+
+        record.method = 'Geo Attendance';
+        record.geo = record.geo || {};
+        record.geo[action] = {
+            latitude:location.latitude,
+            longitude:location.longitude,
+            accuracy:location.accuracy,
+            officeDistance:Math.round(distance),
+            recordedAt:now.toISOString()
+        };
+        record.notes = [
+            record.notes,
+            `Geo ${action === 'checkIn' ? 'check-in' : 'check-out'} verified`
+        ].filter(Boolean).join(' | ');
+        record.updatedAt = now.toISOString();
+
+        persistAttendance();
+        render();
+
+        result.className = 'method-result success';
+        result.textContent =
+            `${action === 'checkIn' ? 'Check-in' : 'Check-out'} successful at ${time}. Office distance: ${Math.round(distance)}m.`;
+
+    } catch (error) {
+        result.className = 'method-result error';
+        result.textContent = error.message;
+    }
+}
+
+/* =========================================================
+   EXPORT
+========================================================= */
+
+function exportAttendance() {
+    const date = $('dateFilter').value || today();
+    const rows = records.filter(record => record.date === date).map(record => {
+        const employee = employeeById(record.employeeId) || {};
+        const calc = calculate(record);
+        const shift = shiftBy(record.shiftId);
+
+        return {
+            'Employee ID':record.employeeId,
+            'Employee':employee.name || '',
+            'Department':employee.department || '',
+            'Date':record.date,
+            'Shift':shift.name,
+            'Check In':record.checkIn || '',
+            'Check Out':record.checkOut || '',
+            'Work Minutes':calc.worked,
+            'Overtime Minutes':calc.overtime,
+            'Status':calc.status,
+            'Entry Method':record.method || 'Manual'
+        };
+    });
+
+    if (!rows.length) {
+        alert('No records to export for this date.');
+        return;
+    }
+
+    const headers = Object.keys(rows[0]);
+    const csv = [
+        headers.map(value => `"${value}"`).join(','),
+        ...rows.map(row => headers.map(header =>
+            `"${String(row[header] ?? '').replace(/"/g,'""')}"`
+        ).join(','))
+    ].join('\n');
+
+    const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = `attendance-${date}.csv`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   FILTERS AND CROSS-MODULE SYNC
+========================================================= */
+
+['dateFilter','departmentFilter','statusFilter'].forEach(id => {
+    $(id).addEventListener('change',render);
+});
+
+$('searchInput').addEventListener('input',render);
+$('rosterSearch').addEventListener('input',renderRosters);
+$('rosterDepartmentFilter').addEventListener('change',renderRosters);
+
+window.addEventListener('storage',event => {
+    if ([EMP_KEY,ATT_KEY,SHIFT_KEY,ROSTER_KEY].includes(event.key)) {
+        employees = read(EMP_KEY,employees);
+        records = read(ATT_KEY,records);
+        shifts = read(SHIFT_KEY,defaultShifts);
+        rosters = read(ROSTER_KEY,[]);
+
+        populateControls();
+        render();
+        renderRosters();
+    }
+
+    if (event.key === GEO_KEY) loadGeoSettings();
+});
+
+window.addEventListener('estateERP:employees-updated',() => {
+    employees = read(EMP_KEY,employees);
+    populateControls();
+    render();
+    renderRosters();
+});
+
+window.addEventListener('estateERP:attendance-updated',event => {
+    if (event.detail?.records) records = event.detail.records;
+    else records = read(ATT_KEY,records);
+    render();
+});
+
+window.addEventListener('estateERP:roster-updated',event => {
+    if (event.detail?.rosters) rosters = event.detail.rosters;
+    else rosters = read(ROSTER_KEY,rosters);
+    renderRosters();
+});
+
+window.addEventListener('estateERP:shifts-updated',event => {
+    if (event.detail?.shifts) shifts = event.detail.shifts;
+    else shifts = read(SHIFT_KEY,shifts);
+    populateControls();
+    render();
+    renderRosters();
+});
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+function toggleSidebar() {
+    $('sidebar').classList.toggle('show');
+}
+
+document.addEventListener('click',event => {
+    const sidebar = $('sidebar');
+    const toggle = document.querySelector('.mobile-toggle');
+
+    if (
+        toggle &&
+        window.innerWidth <= 900 &&
+        !sidebar.contains(event.target) &&
+        !toggle.contains(event.target)
+    ) {
+        sidebar.classList.remove('show');
+    }
+});
+
+document.querySelectorAll('.menu-group').forEach(group => {
+    group.addEventListener('toggle',() => {
+        if (group.open) {
+            document.querySelectorAll('.menu-group').forEach(other => {
+                if (other !== group) other.open = false;
+            });
+        }
+    });
+});
+
+/* =========================================================
+   START APPLICATION
+========================================================= */
+
+init();
+</script>
+
+<script src="sidebar.js"></script>
+</body>
+</html>

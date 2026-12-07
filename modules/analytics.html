@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | Analytics & Reports</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+  <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <style>
+    .report-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end}
+    .report-controls label{display:block;font-size:11px;font-weight:600;margin-bottom:6px}
+    .report-controls input,.report-controls select{width:100%;padding:10px;border:1px solid var(--border);background:#fff;color:var(--text)}
+    .report-table{width:100%;border-collapse:collapse}
+    .report-table th,.report-table td{padding:10px;text-align:left;border-bottom:1px solid var(--border);font-size:12px;vertical-align:top}
+    .report-table th{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+    .report-scroll{overflow:auto}
+    .report-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .report-status{min-height:20px;color:var(--muted);font-size:12px}
+    .report-empty{padding:25px;text-align:center;color:var(--muted)}
+    @media(max-width:900px){.report-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.report-controls{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">Workspace / Insights</span>
+          <h1>Analytics & Report Builder</h1>
+          <p>Build and save read-only operational reports across the ERP demo modules.</p>
+        </div>
+        <div class="report-actions"><button class="system-button" id="exportReport" type="button">Export CSV</button></div>
+      </header>
+      <div class="system-notice"><strong>Report scope:</strong> the builder reads browser-local demo records only. Filters and exports do not query or change a production database.</div>
+      <section class="system-stats">
+        <div class="system-stat"><span>Projects</span><strong id="projectCount">0</strong></div>
+        <div class="system-stat"><span>Open requisitions</span><strong id="openPRCount">0</strong></div>
+        <div class="system-stat"><span>Unpaid vendor requests</span><strong id="unpaidCount">0</strong></div>
+        <div class="system-stat"><span>Active bookings</span><strong id="bookingCount">0</strong></div>
+      </section>
+      <section class="system-panel">
+        <h2>Report definition</h2>
+        <p>Choose a data source, then narrow the results by status and text. Save frequently used definitions in this browser.</p>
+        <div class="report-controls">
+          <div><label for="dataSource">Data source</label><select id="dataSource"></select></div>
+          <div><label for="statusFilter">Status</label><select id="statusFilter"><option value="">All statuses</option></select></div>
+          <div><label for="searchFilter">Search</label><input id="searchFilter" placeholder="Reference, vendor, project..."></div>
+          <div><label for="savedReport">Saved reports</label><select id="savedReport"><option value="">Choose saved report</option></select></div>
+          <div class="report-actions"><button class="system-button primary" id="saveReport" type="button">Save definition</button></div>
+        </div>
+        <p class="report-status" id="reportMessage" role="status" aria-live="polite"></p>
+      </section>
+      <section class="system-panel">
+        <div class="system-actions" style="justify-content:space-between;margin-bottom:14px">
+          <div><h2 style="margin:0">Report preview</h2><p id="resultCount" style="margin:5px 0 0">0 records</p></div>
+          <a class="system-button" href="settings.html?page=audit">Open audit trail</a>
+        </div>
+        <div class="report-scroll"><table class="report-table"><thead id="reportHead"></thead><tbody id="reportRows"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const read = key => { try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; } catch (error) { console.error("Unable to read " + key, error); return []; } };
+    const catalog = [
+      {label:"Purchase Requisitions",key:"estateERP_purchaseRequisitions",fields:[["prNumber","Reference"],["projectName","Project"],["requestedBy","Requester"],["budgetHead","Budget head"],["estimatedTotal","Amount"],["status","Status"]]},
+      {label:"Purchase Orders",key:"estateERP_purchaseOrders",fields:[["poNumber","Reference"],["vendorName","Vendor"],["projectName","Project"],["prNumber","PR"],["total","Amount"],["status","Status"]]},
+      {label:"Goods Receipts",key:"estateERP_goodsReceipts",fields:[["grnNumber","Reference"],["vendorName","Vendor"],["projectName","Project"],["poNumber","PO"],["acceptedQty","Accepted qty"],["status","Status"]]},
+      {label:"Vendor Invoices",key:"estateERP_vendorInvoices",fields:[["invoiceNumber","Invoice"],["vendorName","Vendor"],["projectName","Project"],["poNumber","PO"],["netPayable","Net payable"],["status","Status"]]},
+      {label:"Payment Requests",key:"estateERP_paymentRequests",fields:[["requestNumber","Reference"],["vendorName","Vendor"],["invoiceNumber","Invoice"],["amount","Amount"],["requestDate","Requested"],["status","Status"]]},
+      {label:"Financial Log",key:"estateERP_financialLog",fields:[["reference","Reference"],["type","Entry type"],["project","Project"],["vendorName","Vendor"],["debit","Debit"],["credit","Credit"]]},
+      {label:"Projects",key:"estateERP_projects",fields:[["name","Project"],["location","Location"],["manager","Manager"],["progress","Progress"],["status","Status"]]},
+      {label:"Milestones",key:"estateERP_milestones",fields:[["name","Milestone"],["projectName","Project"],["dueDate","Due date"],["progress","Progress"],["status","Status"]]},
+      {label:"Work Orders",key:"estateERP_workOrders",fields:[["title","Work order"],["projectName","Project"],["assignedTo","Assigned to"],["progress","Progress"],["status","Status"]]},
+      {label:"Sales Bookings",key:"estateERP_bookings",fields:[["reference","Booking"],["customerName","Customer"],["project","Project"],["unitName","Unit"],["totalPrice","Amount"],["status","Status"]]},
+      {label:"Employees",key:"estateERP_employees",fields:[["name","Employee"],["department","Department"],["designation","Role"],["joiningDate","Joined"],["status","Status"]]},
+      {label:"Audit Trail",key:"estateERP_auditTrail",fields:[["reference","Reference"],["module","Module"],["action","Action"],["user","User"],["createdAt","Time"],["remarks","Notes"]]}
+    ];
+    const savedKey = "estateERP_savedReports";
+    let activeRows = [];
+    let activeDefinition = null;
+    const parameter = new URLSearchParams(location.search).get("page");
+    const initialSource = parameter === "finance" ? "estateERP_financialLog" : parameter === "sales" ? "estateERP_bookings" : parameter === "projects" ? "estateERP_milestones" : "";
+
+    function getData(source) {
+      return read(source.key);
+    }
+    function renderStats() {
+      $("projectCount").textContent = read("estateERP_projects").length;
+      $("openPRCount").textContent = read("estateERP_purchaseRequisitions").filter(record => !["Approved","Rejected","Cancelled"].includes(record.status)).length;
+      $("unpaidCount").textContent = read("estateERP_paymentRequests").filter(record => !["Paid","Cancelled","Rejected"].includes(record.status)).length;
+      $("bookingCount").textContent = read("estateERP_bookings").filter(record => !["Cancelled","Rejected"].includes(record.status)).length;
+    }
+    function fillSourceOptions() {
+      $("dataSource").innerHTML = catalog.map(source => `<option value="${source.key}">${esc(source.label)}</option>`).join("");
+      if (initialSource && catalog.some(source => source.key === initialSource)) $("dataSource").value = initialSource;
+    }
+    function updateStatusOptions() {
+      const source = catalog.find(item => item.key === $("dataSource").value);
+      const old = $("statusFilter").value;
+      const statuses = [...new Set(getData(source).map(record => record.status).filter(Boolean))].sort();
+      $("statusFilter").innerHTML = '<option value="">All statuses</option>' + statuses.map(status => `<option value="${esc(status)}">${esc(status)}</option>`).join("");
+      if (statuses.includes(old)) $("statusFilter").value = old;
+    }
+    function renderReport() {
+      const source = catalog.find(item => item.key === $("dataSource").value);
+      if (!source) return;
+      updateStatusOptions();
+      const query = $("searchFilter").value.trim().toLowerCase();
+      const status = $("statusFilter").value;
+      const fields = source.fields;
+      activeRows = getData(source).filter(record => {
+        const haystack = fields.map(([key]) => record[key]).filter(value => value !== undefined).join(" ").toLowerCase();
+        return (!status || record.status === status) && (!query || haystack.includes(query));
+      });
+      activeDefinition = {source:source.key,status,query};
+      $("reportHead").innerHTML = `<tr>${fields.map(([,label]) => `<th>${esc(label)}</th>`).join("")}</tr>`;
+      $("reportRows").innerHTML = activeRows.length ? activeRows.map(record => `<tr>${fields.map(([key]) => `<td>${esc(record[key] ?? "—")}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${fields.length}" class="report-empty">No records match this report definition.</td></tr>`;
+      $("resultCount").textContent = `${activeRows.length} of ${getData(source).length} records`;
+    }
+    function renderSavedReports() {
+      const reports = read(savedKey);
+      $("savedReport").innerHTML = '<option value="">Choose saved report</option>' + reports.map(report => `<option value="${esc(report.id)}">${esc(report.name)}</option>`).join("");
+    }
+    function setMessage(message) { $("reportMessage").textContent = message; }
+    function exportCSV() {
+      const source = catalog.find(item => item.key === activeDefinition?.source);
+      if (!source) return setMessage("Choose a data source before exporting.");
+      const rows = [source.fields.map(([,label]) => label), ...activeRows.map(record => source.fields.map(([key]) => record[key] ?? ""))];
+      const csv = rows.map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+      link.download = source.label.toLowerCase().replace(/[^a-z0-9]+/g,"-") + "-report.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+    $("dataSource").addEventListener("change", renderReport);
+    $("statusFilter").addEventListener("change", renderReport);
+    $("searchFilter").addEventListener("input", renderReport);
+    $("exportReport").addEventListener("click", exportCSV);
+    $("saveReport").addEventListener("click", () => {
+      const name = prompt("Name this report definition:");
+      if (!name || !name.trim()) return;
+      const reports = read(savedKey);
+      reports.push({id:"RPT-"+Date.now().toString(36),name:name.trim(),...activeDefinition,createdAt:new Date().toISOString()});
+      localStorage.setItem(savedKey, JSON.stringify(reports));
+      renderSavedReports();
+      setMessage("Report definition saved in this browser.");
+    });
+    $("savedReport").addEventListener("change", () => {
+      const report = read(savedKey).find(item => item.id === $("savedReport").value);
+      if (!report) return;
+      $("dataSource").value = report.source;
+      $("searchFilter").value = report.query || "";
+      renderReport();
+      $("statusFilter").value = report.status || "";
+      renderReport();
+      setMessage("Loaded saved report: " + report.name);
+    });
+    fillSourceOptions();
+    renderStats();
+    renderSavedReports();
+    renderReport();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

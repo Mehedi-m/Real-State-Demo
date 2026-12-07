@@ -1,0 +1,875 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goods Receipt | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;--dark:#600D07;--white:#fff;
+  --bg:#f6f7f9;--text:#242424;--muted:#737373;
+  --border:#e7e7e7;--green:#16834b;--amber:#b7791f;--blue:#2563eb;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-label{color:var(--muted);font-size:12px;margin-bottom:9px}
+.stat-value{font-size:25px;font-weight:750}
+.stat-foot{color:var(--muted);font-size:11px;margin-top:5px}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:15px}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:10px 11px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:75px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:12px 10px;background:#fafafa;white-space:nowrap}
+td{padding:13px 10px;border-top:1px solid #eee;vertical-align:middle}
+.main-text{font-weight:650}
+.sub-text{font-size:11px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap;background:#f1f1f1;color:#555}
+.badge.draft{background:#f0f0f0;color:#555}
+.badge.received{background:#e7f7ed;color:#147442}
+.badge.partial{background:#fff4df;color:#94620d}
+.badge.cancelled{background:#ffe9e9;color:#b42318}
+.badge.pass{background:#e7f7ed;color:#147442}
+.badge.fail{background:#ffe9e9;color:#b42318}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:6px;padding:7px;color:#555;display:inline-flex}
+.row-actions{display:flex;gap:6px}
+.empty{padding:35px 15px;text-align:center;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:min(850px,100%);max-height:92vh;overflow-y:auto}
+.modal.large{width:min(1100px,100%)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:transparent;color:#666;font-size:23px;line-height:1}
+.modal-body{padding:22px}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field label{display:block;font-size:12px;font-weight:650;margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.section-title{font-size:13px;font-weight:750;margin:22px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info-box{background:#fafafa;border:1px solid var(--border);padding:12px;border-radius:7px}
+.info-box small{display:block;color:var(--muted);margin-bottom:6px}
+.info-box strong{font-size:13px;overflow-wrap:anywhere}
+.notice{background:#fff8e9;border:1px solid #f2dfb4;color:#765313;padding:11px 13px;border-radius:7px;font-size:12px;margin-bottom:14px}
+.items-table{min-width:950px}
+.items-table input,.items-table select{min-width:80px;padding:7px}
+.items-table td{padding:8px}
+.total-box{margin:15px 0 0 auto;width:min(310px,100%);border:1px solid var(--border);border-radius:8px;padding:13px}
+.total-line{display:flex;justify-content:space-between;margin:7px 0}
+.total-line.grand{font-size:16px;font-weight:750;border-top:1px solid var(--border);padding-top:10px}
+.summary-strip{display:flex;gap:18px;flex-wrap:wrap;background:#fafafa;border:1px solid var(--border);padding:13px;border-radius:8px;margin:12px 0}
+.summary-strip strong{display:block;margin-top:4px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.timeline{border-left:2px solid #eee;margin:8px 0 8px 6px;padding-left:17px}
+.timeline-item{position:relative;padding:0 0 15px}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;background:var(--primary);border-radius:50%}
+.timeline-item small{color:var(--muted)}
+.checkline{display:flex;align-items:center;gap:8px}
+.checkline input{width:auto}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.page{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}
+.filters,.form-grid,.info-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+}
+@media print{body{background:#fff}.no-print{display:none!important}.page{padding:0}.panel{border:0}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1>Goods Receipt Notes</h1>
+      <p class="subtitle">Receive purchased materials, inspect quality and record accepted quantities.</p>
+    </div>
+    <div class="actions no-print">
+      <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn primary" id="createBtn"><i data-lucide="plus"></i> Create GRN</button>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">Total GRNs</div><div class="stat-value" id="totalGRN">0</div><div class="stat-foot">All receipt records</div></div>
+    <div class="stat"><div class="stat-label">Received Today</div><div class="stat-value" id="todayGRN">0</div><div class="stat-foot">GRNs recorded today</div></div>
+    <div class="stat"><div class="stat-label">Accepted Quantity</div><div class="stat-value" id="acceptedQty">0</div><div class="stat-foot">Total accepted units</div></div>
+    <div class="stat"><div class="stat-label">Damaged Quantity</div><div class="stat-value" id="damagedQty">0</div><div class="stat-foot">Recorded damaged units</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Goods Receipt Register</h2>
+      <span class="muted" id="recordCount">0 records</span>
+    </div>
+    <div class="filters no-print">
+      <input id="searchInput" placeholder="Search GRN, PO, vendor or project...">
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option>Received</option>
+        <option>Partially Received</option>
+        <option>Cancelled</option>
+      </select>
+      <select id="warehouseFilter"><option value="">All Stores</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>GRN Number</th><th>PO Number</th><th>Vendor</th><th>Project</th>
+          <th>Receipt Date</th><th>Accepted Qty</th><th>Damaged Qty</th><th>Status</th><th class="no-print">Actions</th>
+        </tr></thead>
+        <tbody id="grnTable"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty hidden">
+      <i data-lucide="package-check" width="30" height="30"></i>
+      No goods receipt records found.
+    </div>
+  </section>
+</div>
+
+<!-- CREATE GRN -->
+<div class="modal-backdrop" id="createModal">
+<div class="modal large">
+  <div class="modal-head"><h2>Create Goods Receipt Note</h2><button class="close" data-close="createModal">&times;</button></div>
+  <form id="createForm">
+    <div class="modal-body">
+      <div class="notice">Select an issued Purchase Order. Enter the quantity received and record accepted, rejected and damaged quantities for each item. Only accepted quantity will be added to inventory.</div>
+
+      <div class="section-title">Purchase Order Information</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Purchase Order *</label>
+          <select id="poSelect" required><option value="">Select Purchase Order</option></select>
+        </div>
+      </div>
+      <div id="poPreview" class="hidden">
+        <div class="info-grid" id="poInfo"></div>
+        <div class="summary-strip">
+          <div><span class="muted">PO Value</span><strong id="poValue">৳0</strong></div>
+          <div><span class="muted">Expected Delivery</span><strong id="poExpected">—</strong></div>
+          <div><span class="muted">Previously Received</span><strong id="poPrevious">0</strong></div>
+        </div>
+
+        <div class="section-title">Item Quantity & Quality Inspection</div>
+        <div class="table-wrap">
+          <table class="items-table">
+            <thead><tr>
+              <th>Item</th><th>PO Qty</th><th>Previously Received</th>
+              <th>Remaining</th><th>Received Now</th><th>Accepted</th>
+              <th>Damaged</th><th>Rejected</th><th>Quality</th>
+            </tr></thead>
+            <tbody id="receiptItems"></tbody>
+          </table>
+        </div>
+        <div class="total-box">
+          <div class="total-line"><span>Received Now</span><strong id="sumReceived">0</strong></div>
+          <div class="total-line"><span>Accepted</span><strong id="sumAccepted">0</strong></div>
+          <div class="total-line"><span>Damaged</span><strong id="sumDamaged">0</strong></div>
+          <div class="total-line grand"><span>Rejected</span><strong id="sumRejected">0</strong></div>
+        </div>
+      </div>
+
+      <div class="section-title">Receipt Details</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>GRN Number</label>
+          <input id="grnNumber" readonly>
+        </div>
+        <div class="field">
+          <label>Receipt Date *</label>
+          <input type="date" id="receiptDate" required>
+        </div>
+        <div class="field">
+          <label>Received At / Store *</label>
+          <select id="warehouseSelect" required><option value="">Select Store</option></select>
+        </div>
+        <div class="field">
+          <label>Delivery Challan / Gate Pass No.</label>
+          <input id="challanNo" placeholder="Enter challan reference">
+        </div>
+        <div class="field">
+          <label>Received By</label>
+          <input id="receivedBy" placeholder="Receiver name">
+        </div>
+        <div class="field">
+          <label>Supplier Representative</label>
+          <input id="supplierRep" placeholder="Representative name">
+        </div>
+        <div class="field full">
+          <label>Damage / Quality Notes</label>
+          <textarea id="qualityNotes" placeholder="Describe damaged items, quality issues or inspection findings"></textarea>
+        </div>
+        <div class="field full">
+          <label>General Remarks</label>
+          <textarea id="remarks" placeholder="Additional receipt remarks"></textarea>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:16px">This demo records a receipt locally. Confirming the GRN creates inventory stock movements for accepted quantities only. Actual approval, audit and document vault integrations require the backend services.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="createModal">Cancel</button>
+      <button type="submit" class="btn primary" id="saveGRNBtn">Confirm Goods Receipt</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- DETAIL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal large">
+  <div class="modal-head"><h2>Goods Receipt Details</h2><button class="close" data-close="detailModal">&times;</button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-foot no-print" id="detailActions"><button class="btn" data-close="detailModal">Close</button></div>
+</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const KEYS={
+  pos:"estateERP_purchaseOrders",
+  grns:"estateERP_goodsReceipts",
+  warehouses:"estateERP_warehouses",
+  items:"estateERP_inventoryItems",
+  balances:"estateERP_stockBalances",
+  movements:"estateERP_stockMovements"
+};
+const $=id=>document.getElementById(id);
+const read=key=>{
+  try{
+    const v=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(v)?v:[];
+  }catch{return [];}
+};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=prefix=>prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idOf=o=>String(o?.id??o?._id??"");
+const pos=()=>read(KEYS.pos);
+const grns=()=>read(KEYS.grns);
+const warehouses=()=>read(KEYS.warehouses);
+const items=()=>read(KEYS.items);
+
+let selectedPO=null;
+let activeDetailId=null;
+
+function warehouseName(id){
+  const w=warehouses().find(x=>idOf(x)===String(id));
+  return w?.name||w?.warehouseName||w?.storeName||"Unknown Store";
+}
+function warehouseId(w){return idOf(w)||String(w.warehouseId||"");}
+function itemIdOf(item){return String(item.itemId||item.catalogItemId||item.id||"");}
+function poItems(po){return Array.isArray(po.items)?po.items:[];}
+
+function getReceivedForPOItem(poId,item){
+  const targetId=itemIdOf(item);
+  const targetName=String(item.itemName||item.name||"").toLowerCase();
+  return grns().filter(g=>g.poId===String(poId)&&g.status!=="Cancelled")
+    .reduce((sum,g)=>{
+      return sum+(Array.isArray(g.items)?g.items:[]).filter(line=>{
+        if(targetId&&line.itemId)return String(line.itemId)===targetId;
+        return String(line.itemName||"").toLowerCase()===targetName;
+      }).reduce((s,line)=>s+Number(line.receivedQty||0),0);
+    },0);
+}
+
+function getOpenPOs(){
+  return pos().filter(po=>{
+    if(["Cancelled","Completed"].includes(po.status))return false;
+    const lines=poItems(po);
+    return lines.some(line=>{
+      const ordered=Number(line.quantity||0);
+      return ordered-getReceivedForPOItem(idOf(po),line)>0;
+    });
+  });
+}
+
+function nextGRNNumber(){
+  const year=new Date().getFullYear();
+  const count=grns().filter(g=>String(g.grnNumber||"").includes(String(year))).length+1;
+  return `GRN-${year}-${String(count).padStart(4,"0")}`;
+}
+
+function showModal(id){$(id).classList.add("show");}
+function closeModal(id){$(id).classList.remove("show");}
+
+document.querySelectorAll("[data-close]").forEach(btn=>{
+  btn.addEventListener("click",()=>closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
+  backdrop.addEventListener("click",e=>{
+    if(e.target===backdrop)backdrop.classList.remove("show");
+  });
+});
+
+function badgeClass(status){
+  return status==="Received"?"received":
+    status==="Partially Received"?"partial":
+    status==="Cancelled"?"cancelled":"draft";
+}
+
+function renderStats(){
+  const all=grns().filter(g=>g.status!=="Cancelled");
+  $("totalGRN").textContent=grns().length;
+  $("todayGRN").textContent=all.filter(g=>g.receiptDate===today()).length;
+  $("acceptedQty").textContent=all.reduce((s,g)=>s+Number(g.acceptedQty||0),0).toLocaleString("en-BD");
+  $("damagedQty").textContent=all.reduce((s,g)=>s+Number(g.damagedQty||0),0).toLocaleString("en-BD");
+}
+
+function populateFilters(){
+  const old=$("warehouseFilter").value;
+  const ids=[...new Set(grns().map(g=>g.warehouseId).filter(Boolean))];
+  $("warehouseFilter").innerHTML='<option value="">All Stores</option>'+
+    ids.map(id=>`<option value="${esc(id)}">${esc(warehouseName(id))}</option>`).join("");
+  $("warehouseFilter").value=old;
+}
+
+function renderTable(){
+  const search=$("searchInput").value.toLowerCase().trim();
+  const status=$("statusFilter").value;
+  const warehouse=$("warehouseFilter").value;
+
+  const list=grns().filter(g=>{
+    const text=[g.grnNumber,g.poNumber,g.vendorName,g.projectName,g.challanNo].join(" ").toLowerCase();
+    return (!search||text.includes(search))&&(!status||g.status===status)&&(!warehouse||String(g.warehouseId)===warehouse);
+  }).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+
+  $("recordCount").textContent=`${list.length} records`;
+  $("grnTable").innerHTML=list.map(g=>`
+    <tr>
+      <td><div class="main-text">${esc(g.grnNumber)}</div><div class="sub-text">${esc(g.challanNo||"")}</div></td>
+      <td><strong>${esc(g.poNumber)}</strong></td>
+      <td>${esc(g.vendorName)}</td>
+      <td>${esc(g.projectName||"—")}</td>
+      <td>${esc(g.receiptDate||"—")}</td>
+      <td><strong>${Number(g.acceptedQty||0).toLocaleString("en-BD")}</strong></td>
+      <td>${Number(g.damagedQty||0).toLocaleString("en-BD")}</td>
+      <td><span class="badge ${badgeClass(g.status)}">${esc(g.status)}</span></td>
+      <td class="no-print"><div class="row-actions">
+        <button class="icon-btn" title="View" onclick="GRNPage.view('${esc(g.id)}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Print" onclick="GRNPage.print('${esc(g.id)}')"><i data-lucide="printer"></i></button>
+      </div></td>
+    </tr>`).join("");
+
+  $("emptyState").classList.toggle("hidden",list.length>0);
+  $("grnTable").closest(".table-wrap").classList.toggle("hidden",list.length===0);
+  lucide.createIcons();
+}
+
+function renderAll(){
+  renderStats();
+  populateFilters();
+  renderTable();
+}
+
+function populatePOSelect(){
+  const list=getOpenPOs();
+  $("poSelect").innerHTML='<option value="">Select Purchase Order</option>'+
+    list.map(po=>`<option value="${esc(idOf(po))}">${esc(po.poNumber)} — ${esc(po.vendorName)} — ${esc(po.projectName||"")}</option>`).join("");
+  if(!list.length)$("poSelect").innerHTML='<option value="">No outstanding purchase orders</option>';
+}
+
+function populateWarehouseSelect(){
+  const list=warehouses().filter(w=>w.isActive!==false&&w.status!=="Inactive");
+  $("warehouseSelect").innerHTML='<option value="">Select Store</option>'+
+    list.map(w=>`<option value="${esc(warehouseId(w))}">${esc(w.name||w.warehouseName||w.storeName||"Store")}</option>`).join("");
+  if(!list.length){
+    $("warehouseSelect").innerHTML='<option value="">No active stores found — create a store first</option>';
+  }
+}
+
+function openCreate(){
+  selectedPO=null;
+  $("createForm").reset();
+  $("grnNumber").value=nextGRNNumber();
+  $("receiptDate").value=today();
+  $("poPreview").classList.add("hidden");
+  populatePOSelect();
+  populateWarehouseSelect();
+  showModal("createModal");
+}
+
+function showPO(poId){
+  const po=pos().find(p=>idOf(p)===String(poId));
+  if(!po)return;
+  selectedPO=po;
+
+  const receivedBefore=poItems(po).reduce((s,line)=>s+getReceivedForPOItem(idOf(po),line),0);
+  $("poInfo").innerHTML=[
+    ["PO Number",po.poNumber],
+    ["Vendor",po.vendorName],
+    ["Project",po.projectName||"—"],
+    ["PR Reference",po.prNumber||"—"],
+    ["PO Status",po.status||"—"],
+    ["Delivery Address",po.deliveryAddress||"—"]
+  ].map(([k,v])=>`<div class="info-box"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("");
+
+  $("poValue").textContent=money(po.total||po.subtotal);
+  $("poExpected").textContent=po.expectedDeliveryDate||"—";
+  $("poPrevious").textContent=receivedBefore.toLocaleString("en-BD");
+
+  $("receiptItems").innerHTML=poItems(po).map((line,index)=>{
+    const ordered=Number(line.quantity||0);
+    const previously=getReceivedForPOItem(idOf(po),line);
+    const remaining=Math.max(0,ordered-previously);
+    const disabled=remaining<=0;
+    return `<tr data-index="${index}" data-ordered="${ordered}" data-previous="${previously}">
+      <td><strong>${esc(line.itemName||line.name||"Item")}</strong><div class="sub-text">${esc(line.itemCode||"")}</div></td>
+      <td>${ordered}</td>
+      <td>${previously}</td>
+      <td class="remaining">${remaining}</td>
+      <td><input class="received-input" type="number" min="0" max="${remaining}" step="0.01" value="0" ${disabled?"disabled":""}></td>
+      <td><input class="accepted-input" type="number" min="0" step="0.01" value="0" ${disabled?"disabled":""}></td>
+      <td><input class="damaged-input" type="number" min="0" step="0.01" value="0" ${disabled?"disabled":""}></td>
+      <td><input class="rejected-input" type="number" min="0" step="0.01" value="0" ${disabled?"disabled":""}></td>
+      <td><select class="quality-input" ${disabled?"disabled":""}>
+        <option value="Pass">Pass</option><option value="Partial">Partial</option><option value="Fail">Fail</option>
+      </select></td>
+    </tr>`;
+  }).join("");
+
+  $("receiptItems").querySelectorAll("input").forEach(input=>{
+    input.addEventListener("input",()=>{
+      const row=input.closest("tr");
+      const received=Number(row.querySelector(".received-input").value||0);
+      const accepted=row.querySelector(".accepted-input");
+      const damaged=row.querySelector(".damaged-input");
+      const rejected=row.querySelector(".rejected-input");
+      const total=Number(accepted.value||0)+Number(damaged.value||0)+Number(rejected.value||0);
+      if(input.classList.contains("received-input")){
+        accepted.max=received;
+        damaged.max=received;
+        rejected.max=received;
+      }
+      row.classList.toggle("invalid",total>received);
+      updateSummary();
+    });
+  });
+  $("receiptItems").querySelectorAll("select").forEach(select=>select.addEventListener("change",updateSummary));
+  $("poPreview").classList.remove("hidden");
+  updateSummary();
+}
+
+function updateSummary(){
+  let received=0,accepted=0,damaged=0,rejected=0;
+  $("receiptItems").querySelectorAll("tr").forEach(row=>{
+    received+=Number(row.querySelector(".received-input").value||0);
+    accepted+=Number(row.querySelector(".accepted-input").value||0);
+    damaged+=Number(row.querySelector(".damaged-input").value||0);
+    rejected+=Number(row.querySelector(".rejected-input").value||0);
+  });
+  $("sumReceived").textContent=received.toLocaleString("en-BD");
+  $("sumAccepted").textContent=accepted.toLocaleString("en-BD");
+  $("sumDamaged").textContent=damaged.toLocaleString("en-BD");
+  $("sumRejected").textContent=rejected.toLocaleString("en-BD");
+}
+
+function collectReceiptItems(){
+  const result=[];
+  $("receiptItems").querySelectorAll("tr").forEach(row=>{
+    const index=Number(row.dataset.index);
+    const poLine=poItems(selectedPO)[index];
+    const received=Number(row.querySelector(".received-input").value||0);
+    const accepted=Number(row.querySelector(".accepted-input").value||0);
+    const damaged=Number(row.querySelector(".damaged-input").value||0);
+    const rejected=Number(row.querySelector(".rejected-input").value||0);
+    if(received<=0)return;
+    result.push({
+      itemId:itemIdOf(poLine),
+      itemName:poLine.itemName||poLine.name||"Item",
+      itemCode:poLine.itemCode||"",
+      unit:poLine.unit||"",
+      orderedQty:Number(poLine.quantity||0),
+      previouslyReceived:Number(row.dataset.previous||0),
+      receivedQty:received,
+      acceptedQty:accepted,
+      damagedQty:damaged,
+      rejectedQty:rejected,
+      rate:Number(poLine.rate||0),
+      qualityStatus:row.querySelector(".quality-input").value
+    });
+  });
+  return result;
+}
+
+function validateReceipt(lines){
+  if(!lines.length)return "Enter a received quantity for at least one item.";
+  for(const line of lines){
+    if(line.receivedQty>line.orderedQty-line.previouslyReceived+0.000001)
+      return `Received quantity exceeds remaining PO quantity for ${line.itemName}.`;
+    if(line.acceptedQty+line.damagedQty+line.rejectedQty!==line.receivedQty)
+      return `Accepted + damaged + rejected must equal received quantity for ${line.itemName}.`;
+  }
+  return "";
+}
+
+/* Inventory integration:
+   - Accepted quantities only are posted to stock balances.
+   - A receipt lot is created for traceability and FIFO valuation.
+   - Stock movements are recorded as Stock In.
+*/
+function postInventoryStock(grn){
+  let balanceList=read(KEYS.balances);
+  let movementList=read(KEYS.movements);
+  const now=new Date().toISOString();
+
+  grn.items.forEach(line=>{
+    if(line.acceptedQty<=0)return;
+
+    const itemId=line.itemId||"";
+    const warehouseIdValue=grn.warehouseId;
+    const item=items().find(i=>idOf(i)===String(itemId)||String(i.itemId||"")===String(itemId));
+    const rate=Number(line.rate||0);
+    const lot={
+      id:uid("LOT"),
+      grnId:grn.id,
+      grnNumber:grn.grnNumber,
+      poId:grn.poId,
+      poNumber:grn.poNumber,
+      quantity:line.acceptedQty,
+      remainingQty:line.acceptedQty,
+      rate,
+      unitRate:rate,
+      receiptDate:grn.receiptDate,
+      warehouseId:warehouseIdValue,
+      batchNo:grn.challanNo||grn.grnNumber
+    };
+
+    let balance=balanceList.find(b=>
+      String(b.itemId||b.inventoryItemId||b.id||"")===String(itemId)&&
+      String(b.warehouseId||b.storeId||"")===String(warehouseIdValue)
+    );
+
+    if(!balance){
+      balance={
+        id:uid("BAL"),
+        itemId,
+        itemName:line.itemName,
+        warehouseId:warehouseIdValue,
+        quantity:0,
+        currentStock:0,
+        lots:[]
+      };
+      balanceList.push(balance);
+    }
+
+    const current=Number(balance.quantity??balance.currentStock??balance.availableQty??0);
+    const next=current+line.acceptedQty;
+    balance.quantity=next;
+    balance.currentStock=next;
+    balance.availableQty=next;
+    balance.itemName=balance.itemName||line.itemName;
+    balance.warehouseId=warehouseIdValue;
+    balance.lots=Array.isArray(balance.lots)?balance.lots:[];
+    balance.lots.push(lot);
+    balance.updatedAt=now;
+
+    movementList.push({
+      id:uid("MOV"),
+      itemId,
+      itemName:line.itemName,
+      itemCode:line.itemCode,
+      warehouseId:warehouseIdValue,
+      movementType:"Stock In",
+      type:"IN",
+      quantity:line.acceptedQty,
+      rate,
+      amount:line.acceptedQty*rate,
+      referenceType:"GRN",
+      referenceId:grn.id,
+      referenceNo:grn.grnNumber,
+      poId:grn.poId,
+      poNumber:grn.poNumber,
+      date:grn.receiptDate,
+      createdAt:now,
+      remarks:`Accepted stock from ${grn.grnNumber}`
+    });
+
+    // Update item-level aggregate stock if the catalog already stores it.
+    if(item){
+      item.totalStock=Number(item.totalStock||0)+line.acceptedQty;
+      item.updatedAt=now;
+    }
+  });
+
+  write(KEYS.balances,balanceList);
+  write(KEYS.movements,movementList);
+  const catalog=items();
+  write(KEYS.items,catalog);
+}
+
+function updatePOReceiptStatus(poId){
+  const all=pos();
+  const index=all.findIndex(p=>idOf(p)===String(poId));
+  if(index<0)return;
+
+  const po=all[index];
+  const lines=poItems(po);
+  const allReceived=lines.length>0&&lines.every(line=>
+    getReceivedForPOItem(poId,line)>=Number(line.quantity||0)
+  );
+  const anyReceived=lines.some(line=>getReceivedForPOItem(poId,line)>0);
+  const nextStatus=allReceived?"Completed":anyReceived?"Partially Received":po.status;
+
+  all[index]={
+    ...po,
+    status:nextStatus,
+    receivedQuantity:lines.reduce((s,line)=>s+getReceivedForPOItem(poId,line),0),
+    updatedAt:new Date().toISOString(),
+    history:[...(po.history||[]),{
+      action:"Goods Receipt Recorded",
+      status:nextStatus,
+      remarks:"GRN receipt quantities updated.",
+      by:"Demo User",
+      at:new Date().toISOString()
+    }]
+  };
+  write(KEYS.pos,all);
+}
+
+$("createForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!selectedPO)return alert("Please select a purchase order.");
+
+  const warehouseIdValue=$("warehouseSelect").value;
+  if(!warehouseIdValue)return alert("Please select the receiving store.");
+
+  const receiptDate=$("receiptDate").value;
+  if(!receiptDate)return alert("Please select the receipt date.");
+
+  const lines=collectReceiptItems();
+  const error=validateReceipt(lines);
+  if(error)return alert(error);
+
+  // Re-check remaining quantities against latest localStorage data.
+  const latestPO=pos().find(p=>idOf(p)===idOf(selectedPO));
+  if(!latestPO)return alert("Purchase Order not found.");
+  selectedPO=latestPO;
+
+  for(const line of lines){
+    const source=poItems(latestPO).find(item=>{
+      if(line.itemId&&itemIdOf(item))return itemIdOf(item)===line.itemId;
+      return String(item.itemName||item.name||"").toLowerCase()===line.itemName.toLowerCase();
+    });
+    if(!source)return alert(`PO item not found: ${line.itemName}`);
+    const remaining=Number(source.quantity||0)-getReceivedForPOItem(idOf(latestPO),source);
+    if(line.receivedQty>remaining+0.000001)
+      return alert(`Only ${remaining} remaining for ${line.itemName}. Refresh and try again.`);
+  }
+
+  const acceptedQty=lines.reduce((s,l)=>s+l.acceptedQty,0);
+  const damagedQty=lines.reduce((s,l)=>s+l.damagedQty,0);
+  const rejectedQty=lines.reduce((s,l)=>s+l.rejectedQty,0);
+  const receivedQty=lines.reduce((s,l)=>s+l.receivedQty,0);
+  const now=new Date().toISOString();
+
+  const grn={
+    id:uid("GRN"),
+    grnNumber:$("grnNumber").value,
+    poId:idOf(latestPO),
+    poNumber:latestPO.poNumber,
+    prId:latestPO.prId||"",
+    prNumber:latestPO.prNumber||"",
+    rfqId:latestPO.rfqId||"",
+    vendorId:latestPO.vendorId||"",
+    vendorName:latestPO.vendorName||"",
+    projectName:latestPO.projectName||"",
+    warehouseId:warehouseIdValue,
+    warehouseName:warehouseName(warehouseIdValue),
+    receiptDate,
+    challanNo:$("challanNo").value.trim(),
+    receivedBy:$("receivedBy").value.trim(),
+    supplierRep:$("supplierRep").value.trim(),
+    items:lines,
+    receivedQty,
+    acceptedQty,
+    damagedQty,
+    rejectedQty,
+    qualityNotes:$("qualityNotes").value.trim(),
+    remarks:$("remarks").value.trim(),
+    status:"Received",
+    inventoryPosted:true,
+    createdAt:now,
+    updatedAt:now,
+    createdBy:"Demo User",
+    history:[{
+      action:"Goods Receipt Confirmed",
+      remarks:"GRN confirmed and accepted quantity posted to inventory.",
+      by:"Demo User",
+      at:now
+    }]
+  };
+
+  // Save GRN first, then stock and PO status.
+  const all=grns();
+  all.push(grn);
+  write(KEYS.grns,all);
+  postInventoryStock(grn);
+  updatePOReceiptStatus(grn.poId);
+
+  closeModal("createModal");
+  renderAll();
+  alert(`${grn.grnNumber} recorded successfully. Accepted quantity has been added to inventory.`);
+});
+
+function viewGRN(id){
+  const g=grns().find(x=>idOf(x)===String(id));
+  if(!g)return;
+  activeDetailId=id;
+
+  $("detailContent").innerHTML=`
+    <div class="topbar">
+      <div><h1 style="font-size:22px">GOODS RECEIPT NOTE</h1><p class="subtitle">${esc(g.grnNumber)}</p></div>
+      <span class="badge ${badgeClass(g.status)}">${esc(g.status)}</span>
+    </div>
+    <div class="info-grid">
+      <div class="info-box"><small>GRN Number</small><strong>${esc(g.grnNumber)}</strong></div>
+      <div class="info-box"><small>Purchase Order</small><strong>${esc(g.poNumber)}</strong></div>
+      <div class="info-box"><small>Vendor</small><strong>${esc(g.vendorName)}</strong></div>
+      <div class="info-box"><small>Project</small><strong>${esc(g.projectName||"—")}</strong></div>
+      <div class="info-box"><small>Receipt Date</small><strong>${esc(g.receiptDate)}</strong></div>
+      <div class="info-box"><small>Received At</small><strong>${esc(g.warehouseName||warehouseName(g.warehouseId))}</strong></div>
+      <div class="info-box"><small>Delivery Challan</small><strong>${esc(g.challanNo||"—")}</strong></div>
+      <div class="info-box"><small>Received By</small><strong>${esc(g.receivedBy||"—")}</strong></div>
+      <div class="info-box"><small>Supplier Representative</small><strong>${esc(g.supplierRep||"—")}</strong></div>
+    </div>
+    <div class="summary-strip">
+      <div><span class="muted">Received</span><strong>${Number(g.receivedQty||0)}</strong></div>
+      <div><span class="muted">Accepted</span><strong>${Number(g.acceptedQty||0)}</strong></div>
+      <div><span class="muted">Damaged</span><strong>${Number(g.damagedQty||0)}</strong></div>
+      <div><span class="muted">Rejected</span><strong>${Number(g.rejectedQty||0)}</strong></div>
+    </div>
+    <div class="section-title">Received Items & Inspection</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Accepted</th><th>Damaged</th><th>Rejected</th><th>Quality</th></tr></thead>
+      <tbody>${(g.items||[]).map(l=>`
+        <tr><td><strong>${esc(l.itemName)}</strong><div class="sub-text">${esc(l.itemCode||"")}</div></td>
+        <td>${l.orderedQty}</td><td>${l.receivedQty}</td><td>${l.acceptedQty}</td>
+        <td>${l.damagedQty}</td><td>${l.rejectedQty}</td>
+        <td><span class="badge ${l.qualityStatus==="Fail"?"fail":l.qualityStatus==="Pass"?"pass":"partial"}">${esc(l.qualityStatus)}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="section-title">Inspection Notes</div>
+    <p><strong>Quality / Damage Notes:</strong><br>${esc(g.qualityNotes||"—")}</p>
+    <p><strong>Remarks:</strong><br>${esc(g.remarks||"—")}</p>
+    <div class="section-title">Inventory Posting</div>
+    <div class="notice">${g.inventoryPosted?"Accepted quantities were posted to the inventory stock balance and movement register.":"Inventory posting not recorded."}</div>
+    <div class="section-title">Activity History</div>
+    <div class="timeline">${(g.history||[]).slice().reverse().map(h=>`
+      <div class="timeline-item"><strong>${esc(h.action)}</strong><div>${esc(h.remarks||"")}</div><small>${esc(h.by||"")} · ${h.at?new Date(h.at).toLocaleString():""}</small></div>`).join("")}</div>
+  `;
+
+  $("detailActions").innerHTML=`
+    <button class="btn" data-close="detailModal">Close</button>
+    <button class="btn" onclick="GRNPage.print('${esc(g.id)}')"><i data-lucide="printer"></i> Print GRN</button>`;
+  showModal("detailModal");
+  lucide.createIcons();
+}
+
+function printGRN(id){
+  const g=grns().find(x=>idOf(x)===String(id));
+  if(!g)return;
+  const w=window.open("","_blank","width=950,height=750");
+  if(!w)return alert("Please allow pop-ups to print the GRN.");
+
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(g.grnNumber)}</title>
+  <style>
+  body{font-family:Arial,sans-serif;color:#222;padding:35px;font-size:13px}
+  h1{font-size:24px;color:#600D07;margin-bottom:5px}
+  h2{font-size:15px;margin-top:25px;border-bottom:1px solid #ddd;padding-bottom:8px}
+  .muted{color:#666}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+  .cell{border:1px solid #ddd;padding:10px}.cell small{display:block;color:#666;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f5f5}
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:70px}
+  .sign div{border-top:1px solid #777;padding-top:8px}
+  @media print{body{padding:10px}}
+  </style>  </head><body>
+  <h1>GOODS RECEIPT NOTE</h1><div class="muted">Real Estate ERP · ${esc(g.grnNumber)}</div>
+  <div class="grid">
+    <div class="cell"><small>Purchase Order</small><strong>${esc(g.poNumber)}</strong></div>
+    <div class="cell"><small>Vendor</small><strong>${esc(g.vendorName)}</strong></div>
+    <div class="cell"><small>Project</small><strong>${esc(g.projectName||"—")}</strong></div>
+    <div class="cell"><small>Receipt Date</small><strong>${esc(g.receiptDate)}</strong></div>
+    <div class="cell"><small>Receiving Store</small><strong>${esc(g.warehouseName||warehouseName(g.warehouseId))}</strong></div>
+    <div class="cell"><small>Challan Reference</small><strong>${esc(g.challanNo||"—")}</strong></div>
+  </div>
+  <h2>Items Received & Inspection</h2>
+  <table><thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Accepted</th><th>Damaged</th><th>Rejected</th><th>Quality</th></tr></thead>
+  <tbody>${(g.items||[]).map(l=>`<tr><td>${esc(l.itemName)}</td><td>${l.orderedQty}</td><td>${l.receivedQty}</td><td>${l.acceptedQty}</td><td>${l.damagedQty}</td><td>${l.rejectedQty}</td><td>${esc(l.qualityStatus)}</td></tr>`).join("")}</tbody></table>
+  <h2>Inspection Notes</h2>
+  <p>${esc(g.qualityNotes||"No quality notes")}</p>
+  <p><strong>Remarks:</strong> ${esc(g.remarks||"—")}</p>
+  <div class="sign"><div>Received By: ${esc(g.receivedBy||"")}</div><div>Verified By / Storekeeper</div></div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function exportCSV(){
+  const all=grns();
+  if(!all.length)return alert("No GRN records to export.");
+  const headers=["GRN Number","PO Number","Vendor","Project","Receipt Date","Store","Received Qty","Accepted Qty","Damaged Qty","Rejected Qty","Status"];
+  const rows=all.map(g=>[
+    g.grnNumber,g.poNumber,g.vendorName,g.projectName,g.receiptDate,
+    g.warehouseName||warehouseName(g.warehouseId),g.receivedQty,g.acceptedQty,
+    g.damagedQty,g.rejectedQty,g.status
+  ]);
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="goods-receipts.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("createBtn").addEventListener("click",openCreate);
+$("exportBtn").addEventListener("click",exportCSV);
+$("poSelect").addEventListener("change",e=>{
+  if(e.target.value)showPO(e.target.value);
+  else{$("poPreview").classList.add("hidden");selectedPO=null;}
+});
+["searchInput","statusFilter","warehouseFilter"].forEach(id=>{
+  $(id).addEventListener("input",renderTable);
+  $(id).addEventListener("change",renderTable);
+});
+
+window.GRNPage={view:viewGRN,print:printGRN};
+
+renderAll();
+lucide.createIcons();
+})();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

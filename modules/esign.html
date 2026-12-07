@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | E-Sign</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">Workspace / Agreements</span>
+          <h1>E-Sign</h1>
+          <p>Signature request overview for contracts, approvals and project documents.</p>
+        </div>
+        <button class="system-button" type="button" disabled>New signature request</button>
+      </header>
+      <div class="system-notice"><strong>Preview only:</strong> E-sign is a visual demo page. It does not collect signatures, verify identities, or create legally binding documents.</div>
+      <div class="system-stats">
+        <div class="system-stat"><span>Requests</span><strong>4</strong></div>
+        <div class="system-stat"><span>Awaiting signature</span><strong>2</strong></div>
+        <div class="system-stat"><span>Completed</span><strong>1</strong></div>
+      </div>
+      <section class="system-panel">
+        <h2>Signature request register</h2>
+        <p>Sample records show the type of information available when an e-sign provider is connected.</p>
+        <div class="system-table-wrap">
+          <table class="system-table">
+            <thead><tr><th>Request</th><th>Document</th><th>Signatories</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ES-2026-001</strong><small>Vendor agreement</small></td><td>Structural Works Contract</td><td>Imran Hossain<small>Samira Rahman</small></td><td>12 Mar 2026</td><td><span class="system-badge pending">Awaiting</span></td><td><button class="system-button" type="button" disabled>Preview</button></td></tr>
+              <tr><td><strong>ES-2026-002</strong><small>Authority approval</small></td><td>Project Approval Letter</td><td>Legal Team<small>Management</small></td><td>09 Mar 2026</td><td><span class="system-badge pending">Awaiting</span></td><td><button class="system-button" type="button" disabled>Preview</button></td></tr>
+              <tr><td><strong>ES-2026-003</strong><small>Project handover</small></td><td>Foundation Handover Form</td><td>Rafiq Ahmed<small>Samira Rahman</small></td><td>01 Mar 2026</td><td><span class="system-badge signed">Signed</span></td><td><button class="system-button" type="button" disabled>Preview</button></td></tr>
+              <tr><td><strong>ES-2026-004</strong><small>Purchase order</small></td><td>PO-2026-014</td><td>Procurement<small>Accounts</small></td><td>28 Feb 2026</td><td><span class="system-badge">Draft</span></td><td><button class="system-button" type="button" disabled>Preview</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

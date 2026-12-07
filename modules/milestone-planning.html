@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milestone Planning | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --primary:#fff;
+  --red:#F3000E;
+  --dark-red:#600D07;
+  --text:#242424;
+  --muted:#777;
+  --border:#e9e9e9;
+  --bg:#f7f7f8;
+  --green:#16834a;
+  --orange:#c47b12;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.header h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--dark-red);border-color:var(--dark-red);color:#fff}
+.btn.danger{color:var(--red);border-color:#ffd5d7}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:13px}
+.stat small{color:var(--muted);font-size:11px}
+.panel{padding:19px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;outline:none;font-size:13px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{resize:vertical;min-height:75px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#fffafa}
+.name-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.name-cell small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#f1f1f1;color:#555}
+.badge.planned{background:#eee;color:#666}
+.badge.inprogress{background:#fff0e0;color:#a56400}
+.badge.onhold{background:#ffe9e9;color:var(--red)}
+.badge.ready{background:#fff4d9;color:#9a6b00}
+.badge.completed{background:#e5f5ec;color:var(--green)}
+.progress-line{width:100px;height:6px;background:#eee;border-radius:10px;overflow:hidden;margin-bottom:5px}
+.progress-line span{height:100%;display:block;background:var(--red);border-radius:10px}
+.progress-label{font-size:11px;color:#666}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.project-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.progress-card{border:1px solid var(--border);border-radius:8px;padding:14px}
+.progress-card h3{font-size:13px;margin:0 0 5px}
+.progress-card p{font-size:11px;color:var(--muted);margin:0 0 12px}
+.progress-card .progress-line{width:100%;height:7px}
+.progress-meta{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:23px;color:#777}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.approval-flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.approval-step{padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:11px;color:#777}
+.approval-step.done{border-color:#b5dfc6;background:#effaf3;color:var(--green)}
+.approval-step.pending{border-color:#f0d7a4;background:#fff9e9;color:#956400}
+.template-list{display:flex;gap:7px;flex-wrap:wrap}
+.template-chip{background:#fff5f5;border:1px solid #ffd9db;color:var(--dark-red);border-radius:20px;padding:6px 10px;font-size:11px}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;font-size:12px;color:#765315;line-height:1.5}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.project-progress{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.page{padding:15px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.filters,.form-grid,.project-progress{grid-template-columns:1fr}.full{grid-column:auto}.header h1{font-size:21px}.panel{padding:13px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Milestone Planning</h1>
+      <div class="subtitle">Plan construction milestones by project, tower and floor.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn primary" onclick="openCreate()"><i data-lucide="plus"></i> Add Milestone</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Total Milestones <span class="stat-icon"><i data-lucide="layers"></i></span></div><strong id="totalCount">0</strong><small>Across all projects</small></div>
+    <div class="stat"><div class="stat-top">In Progress <span class="stat-icon"><i data-lucide="activity"></i></span></div><strong id="activeCount">0</strong><small>Currently underway</small></div>
+    <div class="stat"><div class="stat-top">Ready for Approval <span class="stat-icon"><i data-lucide="clipboard-check"></i></span></div><strong id="approvalCount">0</strong><small>Awaiting approval gate</small></div>
+    <div class="stat"><div class="stat-top">Completed <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="completedCount">0</strong><small>All approvals completed</small></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Project Progress Overview</h2>
+      <span class="subtitle">Average milestone progress</span>
+    </div>
+    <div class="project-progress" id="projectProgress"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Milestone Register</h2>
+      <span class="subtitle" id="recordCount">0 records</span>
+    </div>
+    <div class="filters">
+      <div class="field"><label>Search</label><input id="searchInput" placeholder="Search milestone, project, tower..." oninput="render()"></div>
+      <div class="field"><label>Project</label><select id="projectFilter" onchange="render()"><option value="">All Projects</option></select></div>
+      <div class="field"><label>Status</label><select id="statusFilter" onchange="render()"><option value="">All Statuses</option><option>Planned</option><option>In Progress</option><option>On Hold</option><option>Ready for Approval</option><option>Completed</option></select></div>
+      <div class="field"><label>Milestone</label><select id="typeFilter" onchange="render()"><option value="">All Milestones</option></select></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Milestone</th><th>Project / Tower</th><th>Floor</th><th>Timeline</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="milestoneTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Default Construction Template</h2>
+      <span class="subtitle">Available when creating a milestone</span>
+    </div>
+    <div class="template-list" id="templateList"></div>
+    <p class="help" style="margin-bottom:0">The default template follows the project workflow: Piling → Structure → Brickwork → Plaster → MEP → Finishing. You can add custom milestones for individual projects.</p>
+  </section>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="formTitle">Add Milestone</h2><button class="close" onclick="closeModal('formModal')">&times;</button></div>
+    <form id="milestoneForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field full"><label>Project *</label><select id="projectId" required onchange="updateProjectOptions()"><option value="">Select Project</option></select></div>
+        <div class="field"><label>Milestone Name *</label><input id="milestoneName" list="milestoneSuggestions" placeholder="e.g. Piling" required><datalist id="milestoneSuggestions"><option value="Piling"><option value="Structure"><option value="Brickwork"><option value="Plaster"><option value="MEP"><option value="Finishing"></datalist></div>
+        <div class="field"><label>Sequence</label><input type="number" id="sequence" min="1" value="1"></div>
+        <div class="field"><label>Tower / Block</label><select id="tower"><option value="">Project-wide / Not applicable</option></select></div>
+        <div class="field"><label>Floor</label><input id="floor" placeholder="e.g. Ground, 5th Floor, Roof"></div>
+        <div class="field"><label>Planned Start *</label><input type="date" id="plannedStart" required></div>
+        <div class="field"><label>Planned End *</label><input type="date" id="plannedEnd" required></div>
+        <div class="field"><label>Actual Start</label><input type="date" id="actualStart"></div>
+        <div class="field"><label>Actual End</label><input type="date" id="actualEnd"></div>
+        <div class="field"><label>Weight (%)</label><input type="number" id="weight" min="0" max="100" value="10"></div>
+        <div class="field"><label>Progress (%)</label><input type="number" id="progress" min="0" max="100" value="0"></div>
+        <div class="field"><label>Assigned Engineer</label><input id="engineer" placeholder="Engineer name"></div>
+        <div class="field"><label>Contractor</label><input id="contractor" placeholder="Contractor name"></div>
+        <div class="field full"><label>Dependencies</label><select id="dependency"><option value="">No dependency</option></select><div class="help">Select a previous milestone that must be completed first.</div></div>
+        <div class="field full"><label>Evidence / Photo Reference</label><input id="evidence" placeholder="Enter photo filename or document reference"><div class="help">Demo only: this stores a reference/filename, not an actual uploaded photo.</div></div>
+        <div class="field full"><label>Notes</label><textarea id="notes" placeholder="Scope, instructions or milestone notes"></textarea></div>
+      </div>
+      <div class="notice" style="margin-top:15px">A milestone reaching 100% progress will move to <b>Ready for Approval</b>. It cannot be marked Completed until Engineer, PM and Management approvals are all recorded.</div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal('formModal')">Cancel</button><button class="btn primary" type="submit">Save Milestone</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Milestone Details</h2><button class="close" onclick="closeModal('detailModal')">&times;</button></div>
+    <div id="detailContent"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+  </div>
+</div>
+
+<script>
+const KEYS = {
+  projects: "estateERP_projects",
+  milestones: "estateERP_milestones",
+  audit: "estateERP_auditTrail"
+};
+
+const DEFAULT_TEMPLATES = ["Piling","Structure","Brickwork","Plaster","MEP","Finishing"];
+
+function read(key, fallback=[]) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function write(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+function uid() {
+  return "MS-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7);
+}
+function escapeHTML(value="") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
+}
+function projects() {
+  const data = read(KEYS.projects, []);
+  return Array.isArray(data) ? data : [];
+}
+function milestones() {
+  const data = read(KEYS.milestones, []);
+  return Array.isArray(data) ? data : [];
+}
+function projectIdOf(project) {
+  return String(project.id ?? project._id ?? project.projectId ?? "");
+}
+function projectName(project) {
+  return project.name || project.projectName || project.title || "Unnamed Project";
+}
+function projectCode(project) {
+  return project.code || project.projectCode || "";
+}
+function projectTowers(project) {
+  return Array.isArray(project.towers) ? project.towers : [];
+}
+function towerName(tower) {
+  return typeof tower === "string" ? tower : (tower.name || tower.title || tower.code || "");
+}
+function statusClass(status) {
+  return ({
+    "Planned":"planned",
+    "In Progress":"inprogress",
+    "On Hold":"onhold",
+    "Ready for Approval":"ready",
+    "Completed":"completed"
+  })[status] || "planned";
+}
+function audit(action, record, description) {
+  const logs = read(KEYS.audit, []);
+  const entry = {
+    id:uid(),
+    module:"Milestone Planning",
+    action,
+    recordId:record.id,
+    reference:record.name,
+    description,
+    createdAt:new Date().toISOString(),
+    createdBy:"Demo User"
+  };
+  logs.unshift(entry);
+  write(KEYS.audit, logs);
+}
+function getProject(id) {
+  return projects().find(p => projectIdOf(p) === String(id));
+}
+function getDependencyName(id) {
+  const item = milestones().find(m => m.id === id);
+  return item ? item.name : "";
+}
+
+function init() {
+  populateProjects();
+  renderTemplates();
+  render();
+  lucide.createIcons();
+}
+function populateProjects() {
+  const list = projects();
+  const filter = document.getElementById("projectFilter");
+  const select = document.getElementById("projectId");
+  const currentFilter = filter.value;
+  filter.innerHTML = '<option value="">All Projects</option>';
+  select.innerHTML = '<option value="">Select Project</option>';
+  list.forEach(project => {
+    const id = projectIdOf(project);
+    const label = projectName(project) + (projectCode(project) ? " ("+projectCode(project)+")" : "");
+    filter.insertAdjacentHTML("beforeend", `<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`);
+    select.insertAdjacentHTML("beforeend", `<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`);
+  });
+  filter.value = currentFilter;
+}
+function renderTemplates() {
+  document.getElementById("templateList").innerHTML = DEFAULT_TEMPLATES
+    .map((name,index)=>`<span class="template-chip">${index+1}. ${name}</span>`).join("");
+  const typeFilter = document.getElementById("typeFilter");
+  const names = [...new Set([...DEFAULT_TEMPLATES,...milestones().map(m=>m.name).filter(Boolean)])];
+  typeFilter.innerHTML = '<option value="">All Milestones</option>' + names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
+}
+function render() {
+  const all = milestones();
+  const search = document.getElementById("searchInput").value.toLowerCase().trim();
+  const projectFilter = document.getElementById("projectFilter").value;
+  const statusFilter = document.getElementById("statusFilter").value;
+  const typeFilter = document.getElementById("typeFilter").value;
+
+  document.getElementById("totalCount").textContent = all.length;
+  document.getElementById("activeCount").textContent = all.filter(m=>m.status==="In Progress").length;
+  document.getElementById("approvalCount").textContent = all.filter(m=>m.status==="Ready for Approval").length;
+  document.getElementById("completedCount").textContent = all.filter(m=>m.status==="Completed").length;
+
+  const filtered = all.filter(m => {
+    const haystack = [m.name,m.projectName,m.tower,m.floor,m.engineer,m.contractor].join(" ").toLowerCase();
+    return (!search || haystack.includes(search)) &&
+      (!projectFilter || String(m.projectId)===projectFilter) &&
+      (!statusFilter || m.status===statusFilter) &&
+      (!typeFilter || m.name===typeFilter);
+  }).sort((a,b)=>(Number(a.sequence)||0)-(Number(b.sequence)||0));
+
+  document.getElementById("recordCount").textContent = filtered.length+" records";
+  const tbody = document.getElementById("milestoneTable");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty">No milestones found. Add a milestone to start planning.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(m => `
+      <tr>
+        <td class="name-cell"><strong>${escapeHTML(m.name)}</strong><small>${escapeHTML(m.id)}</small></td>
+        <td>${escapeHTML(m.projectName)}<br><small style="color:#888">${escapeHTML(m.tower || "Project-wide")}</small></td>
+        <td>${escapeHTML(m.floor || "—")}</td>
+        <td>${formatDate(m.plannedStart)}<br><small style="color:#888">to ${formatDate(m.plannedEnd)}</small></td>
+        <td><div class="progress-line"><span style="width:${safeProgress(m.progress)}%"></span></div><div class="progress-label">${safeProgress(m.progress)}%</div></td>
+        <td><span class="badge ${statusClass(m.status)}">${escapeHTML(m.status)}</span></td>
+        <td><div class="actions">
+          <button class="icon-btn" title="View" onclick="viewDetails('${m.id}')"><i data-lucide="eye"></i></button>
+          <button class="icon-btn" title="Edit" onclick="editMilestone('${m.id}')"><i data-lucide="pencil"></i></button>
+          <button class="icon-btn" title="Delete" onclick="deleteMilestone('${m.id}')"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`).join("");
+  }
+  renderProjectProgress(all);
+  lucide.createIcons();
+}
+function safeProgress(value) {
+  return Math.min(100,Math.max(0,Number(value)||0));
+}
+function formatDate(value) {
+  if (!value) return "—";
+  const d = new Date(value+"T00:00:00");
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function renderProjectProgress(all) {
+  const list = projects();
+  const container = document.getElementById("projectProgress");
+  if (!list.length) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No projects found. Create a project first in Project Setup.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(p=>{
+    const id = projectIdOf(p);
+    const items = all.filter(m=>String(m.projectId)===id);
+    const avg = items.length ? Math.round(items.reduce((sum,m)=>sum+safeProgress(m.progress),0)/items.length) : 0;
+    const completed = items.filter(m=>m.status==="Completed").length;
+    return `<div class="progress-card">
+      <h3>${escapeHTML(projectName(p))}</h3>
+      <p>${escapeHTML(projectCode(p) || "Project")} · ${items.length} milestones</p>
+      <div class="progress-line"><span style="width:${avg}%"></span></div>
+      <div class="progress-meta"><span>${completed} completed</span><strong>${avg}%</strong></div>
+    </div>`;
+  }).join("");
+}
+
+function openCreate() {
+  if (!projects().length) {
+    alert("Please create a project in Project Setup first.");
+    return;
+  }
+  document.getElementById("milestoneForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Add Milestone";
+  document.getElementById("sequence").value = milestones().length+1;
+  document.getElementById("progress").value = 0;
+  document.getElementById("weight").value = 10;
+  populateProjects();
+  updateProjectOptions();
+  document.getElementById("formModal").classList.add("show");
+}
+function updateProjectOptions() {
+  const id = document.getElementById("projectId").value;
+  const project = getProject(id);
+  const towerSelect = document.getElementById("tower");
+  const current = towerSelect.value;
+  towerSelect.innerHTML = '<option value="">Project-wide / Not applicable</option>';
+  if (project) {
+    projectTowers(project).forEach(t=>{
+      const name = towerName(t);
+      if(name) towerSelect.insertAdjacentHTML("beforeend",`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`);
+    });
+  }
+  if ([...towerSelect.options].some(o=>o.value===current)) towerSelect.value=current;
+
+  const dependency = document.getElementById("dependency");
+  const editingId = document.getElementById("editId").value;
+  const options = milestones().filter(m=>String(m.projectId)===id && m.id!==editingId);
+  dependency.innerHTML = '<option value="">No dependency</option>' + options.map(m=>
+    `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)}${m.tower ? " — "+escapeHTML(m.tower):""}</option>`
+  ).join("");
+}
+function editMilestone(id) {
+  const m = milestones().find(x=>x.id===id);
+  if (!m) return;
+  document.getElementById("milestoneForm").reset();
+  document.getElementById("editId").value = m.id;
+  document.getElementById("formTitle").textContent = "Edit Milestone";
+  populateProjects();
+  document.getElementById("projectId").value = m.projectId;
+  updateProjectOptions();
+  const fields = {
+    milestoneName:m.name,sequence:m.sequence,tower:m.tower,floor:m.floor,
+    plannedStart:m.plannedStart,plannedEnd:m.plannedEnd,
+    actualStart:m.actualStart,actualEnd:m.actualEnd,
+    weight:m.weight,progress:m.progress,engineer:m.engineer,
+    contractor:m.contractor,dependency:m.dependency,evidence:m.evidence,notes:m.notes
+  };
+  Object.entries(fields).forEach(([key,value])=>{
+    const el = document.getElementById(key);
+    if(el) el.value = value ?? "";
+  });
+  document.getElementById("formModal").classList.add("show");
+}
+document.getElementById("milestoneForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id = document.getElementById("editId").value;
+  const project = getProject(document.getElementById("projectId").value);
+  if (!project) return alert("Please select a valid project.");
+
+  const plannedStart = document.getElementById("plannedStart").value;
+  const plannedEnd = document.getElementById("plannedEnd").value;
+  const actualStart = document.getElementById("actualStart").value;
+  const actualEnd = document.getElementById("actualEnd").value;
+  if (plannedEnd < plannedStart) return alert("Planned end date cannot be before planned start date.");
+  if (actualStart && actualEnd && actualEnd < actualStart) return alert("Actual end date cannot be before actual start date.");
+
+  const list = milestones();
+  const old = list.find(m=>m.id===id);
+  const progress = safeProgress(document.getElementById("progress").value);
+  const progressChanged = !!old && progress !== safeProgress(old.progress);
+  const dependencyId = document.getElementById("dependency").value;
+  if (dependencyId) {
+    const dependency = list.find(m=>m.id===dependencyId);
+    if (dependency && dependency.status!=="Completed" && progress>0) {
+      if (!confirm("The selected dependency is not completed. Save this milestone anyway?")) return;
+    }
+  }
+
+  let status = old?.status || "Planned";
+  if (progress >= 100 && status !== "Completed") status = "Ready for Approval";
+  else if (progress > 0 && status === "Planned") status = "In Progress";
+  else if (progress === 0 && status === "In Progress") status = "Planned";
+  else if (progress < 100 && status === "Ready for Approval") status = progress > 0 ? "In Progress" : "Planned";
+  if (old?.status==="Completed") status="Completed";
+  const approvals = progressChanged
+    ? { engineer: null, pm: null, management: null }
+    : old?.approvals || { engineer: null, pm: null, management: null };
+
+  const record = {
+    ...(old || {}),
+    id: old?.id || uid(),
+    projectId: projectIdOf(project),
+    projectName: projectName(project),
+    projectCode: projectCode(project),
+    name: document.getElementById("milestoneName").value.trim(),
+    sequence:Number(document.getElementById("sequence").value)||1,
+    tower:document.getElementById("tower").value,
+    floor:document.getElementById("floor").value.trim(),
+    plannedStart,plannedEnd,actualStart,actualEnd,
+    weight:Math.min(100,Math.max(0,Number(document.getElementById("weight").value)||0)),
+    progress,
+    engineer:document.getElementById("engineer").value.trim(),
+    contractor:document.getElementById("contractor").value.trim(),
+    dependency:dependencyId,
+    evidence:document.getElementById("evidence").value.trim(),
+    notes:document.getElementById("notes").value.trim(),
+    status,
+    approvals,
+    createdAt:old?.createdAt || new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if (!record.name) return alert("Milestone name is required.");
+
+  if (old) {
+    const index = list.findIndex(m=>m.id===id);
+    list[index] = record;
+  } else {
+    list.push(record);
+  }
+  write(KEYS.milestones,list);
+  audit(old?"Updated":"Created",record,`${record.name} ${old?"updated":"created"} for ${record.projectName}`);
+  closeModal("formModal");
+  renderTemplates();
+  render();
+});
+
+function viewDetails(id) {
+  const m = milestones().find(x=>x.id===id);
+  if (!m) return;
+  const approvals = m.approvals || {};
+  const steps = [
+    ["Engineer",approvals.engineer],
+    ["PM",approvals.pm],
+    ["Management",approvals.management]
+  ];
+  const user = window.ERPApp?.getCurrentUser() || { role: "Admin", name: "Demo Admin" };
+  const approverRoles = { engineer: ["Admin", "Architect"], pm: ["Admin", "Project Manager"], management: ["Admin", "Management"] };
+  const approvalOrder = ["engineer", "pm", "management"];
+  const buttons = approvalOrder.map((stage,index)=>{
+    const approved=!!approvals[stage]?.approved;
+    const previousApproved=index===0||!!approvals[approvalOrder[index-1]]?.approved;
+    const allowed=approverRoles[stage].includes(user.role);
+    const label={engineer:"Engineer",pm:"Project Manager",management:"Management"}[stage];
+    return `<button class="btn ${approved?"":"primary"}" ${approved||!previousApproved||!allowed||m.status!=="Ready for Approval"?"disabled":""} onclick="approveMilestone('${escapeHTML(m.id)}','${stage}')">${approved?label+" Approved":"Record "+label+" Approval"}</button>`;
+  }).join("");
+  document.getElementById("detailContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><h3 style="margin:0 0 6px">${escapeHTML(m.name)}</h3><div class="subtitle">${escapeHTML(m.id)}</div></div>
+      <span class="badge ${statusClass(m.status)}">${escapeHTML(m.status)}</span>
+    </div>
+    <div class="form-grid" style="margin-top:20px">
+      ${detail("Project",m.projectName)}
+      ${detail("Tower / Block",m.tower || "Project-wide")}
+      ${detail("Floor",m.floor || "—")}
+      ${detail("Sequence",m.sequence)}
+      ${detail("Planned Start",formatDate(m.plannedStart))}
+      ${detail("Planned End",formatDate(m.plannedEnd))}
+      ${detail("Actual Start",formatDate(m.actualStart))}
+      ${detail("Actual End",formatDate(m.actualEnd))}
+      ${detail("Engineer",m.engineer || "—")}
+      ${detail("Contractor",m.contractor || "—")}
+      ${detail("Weight",m.weight+"%")}
+      ${detail("Dependency",getDependencyName(m.dependency)||"None")}
+      <div class="field full"><label>Progress — ${safeProgress(m.progress)}%</label><div class="progress-line" style="width:100%;height:9px"><span style="width:${safeProgress(m.progress)}%"></span></div></div>
+      <div class="field full"><label>Evidence Reference</label><div>${escapeHTML(m.evidence || "No evidence reference")}</div></div>
+      <div class="field full"><label>Notes</label><div>${escapeHTML(m.notes || "No notes")}</div></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+    <h3 style="font-size:14px">Approval Gate</h3>
+    <p class="help">Engineer/Architect → Project Manager → Management. Each approval is recorded against the signed-in demo user.</p>
+    <div class="approval-flow">${steps.map(([name,approval])=>`<span class="approval-step ${approval?.approved?"done":"pending"}">${name}: ${approval?.approved?"Approved":"Pending"}</span>`).join("")}</div>
+    ${m.status==="Ready for Approval"?`<div class="actions" style="margin-top:14px">${buttons}</div>`:""}
+    ${m.status==="Ready for Approval"?'<div class="notice" style="margin-top:14px">This milestone is at 100% progress and waiting for the approval workflow.</div>':""}
+    ${m.status==="Completed"?'<div class="notice" style="margin-top:14px;background:#effaf3;border-color:#b5dfc6;color:#17663a">All required approvals have been recorded.</div>':""}
+  `;
+  document.getElementById("detailModal").classList.add("show");
+}
+function approveMilestone(id,stage){
+  const list=milestones();
+  const index=list.findIndex(item=>item.id===id);
+  if(index<0)return alert("Milestone not found.");
+  const milestone=list[index];
+  if(milestone.status!=="Ready for Approval")return alert("Only milestones waiting for approval can be approved.");
+  const sequence=["engineer","pm","management"];
+  const stageIndex=sequence.indexOf(stage);
+  if(stageIndex<0)return alert("Unknown approval stage.");
+  if(stageIndex>0&&!milestone.approvals?.[sequence[stageIndex-1]]?.approved)return alert("Complete the previous approval step first.");
+  const user=window.ERPApp?.getCurrentUser()||{role:"Admin",name:"Demo Admin"};
+  const roles={engineer:["Admin","Architect"],pm:["Admin","Project Manager"],management:["Admin","Management"]};
+  if(!roles[stage].includes(user.role))return alert("Your role cannot record this approval.");
+  const approvals={engineer:null,pm:null,management:null,...milestone.approvals};
+  if(approvals[stage]?.approved)return;
+  approvals[stage]={approved:true,by:user.name,at:new Date().toISOString()};
+  milestone.approvals=approvals;
+  milestone.updatedAt=new Date().toISOString();
+  if(sequence.every(step=>approvals[step]?.approved)){
+    milestone.status="Completed";
+    milestone.actualEnd=milestone.actualEnd||new Date().toISOString().slice(0,10);
+  }
+  list[index]=milestone;
+  write(KEYS.milestones,list);
+  audit("Approval Recorded",milestone,`${stage} approval recorded by ${user.name}`);
+  const stageName={engineer:"Engineer",pm:"Project Manager",management:"Management"}[stage];
+  if(milestone.status==="Completed"){
+    window.ERPApp?.notify("Milestone approval complete",`${milestone.name} has passed all three approval stages.`,{href:"milestone-planning.html",category:"Projects"});
+  }else{
+    const nextRole=stage==="engineer"?"Project Manager":"Management";
+    window.ERPApp?.notify(`${stageName} approval recorded`,`${milestone.name} is waiting for ${nextRole} approval.`,{href:"milestone-planning.html",category:"Approvals",targetRoles:[nextRole,"Admin"]});
+  }
+  viewDetails(id);
+  render();
+}
+function detail(label,value) {
+  return `<div class="field"><label>${escapeHTML(label)}</label><div style="font-size:13px">${escapeHTML(value ?? "—")}</div></div>`;
+}
+function deleteMilestone(id) {
+  const list = milestones();
+  const item = list.find(m=>m.id===id);
+  if (!item) return;
+  if (!confirm(`Delete milestone "${item.name}"?`)) return;
+  write(KEYS.milestones,list.filter(m=>m.id!==id));
+  audit("Deleted",item,`${item.name} deleted`);
+  renderTemplates();
+  render();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+function exportCSV() {
+  const rows = milestones();
+  if (!rows.length) return alert("No milestone records to export.");
+  const headers = ["Milestone ID","Milestone","Project","Project Code","Tower","Floor","Sequence","Planned Start","Planned End","Actual Start","Actual End","Weight","Progress","Status","Engineer","Contractor","Dependency","Evidence"];
+  const data = rows.map(m=>[
+    m.id,m.name,m.projectName,m.projectCode,m.tower,m.floor,m.sequence,
+    m.plannedStart,m.plannedEnd,m.actualStart,m.actualEnd,m.weight,m.progress,
+    m.status,m.engineer,m.contractor,getDependencyName(m.dependency),m.evidence
+  ]);
+  const csv = [headers,...data].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url;a.download="milestone-planning.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
+  backdrop.addEventListener("click",e=>{
+    if(e.target===backdrop) backdrop.classList.remove("show");
+  });
+});
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

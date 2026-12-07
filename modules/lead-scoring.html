@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Scoring | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+ --primary:#F3000E;--dark-red:#600D07;--white:#fff;
+ --background:#F6F6F7;--border:#E5E5E5;--text:#252A34;
+ --muted:#858B96;--sidebar-width:260px;--navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.navbar{height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{color:var(--primary);font-size:21px;font-weight:700;letter-spacing:-.7px}
+.brand p{color:var(--muted);font-size:11px;margin-top:3px}
+.page-info h3{font-size:15px;font-weight:600}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.navbar-right{display:flex;align-items:center;gap:22px}
+.icon-button{background:transparent;border:0;color:#525966;display:flex;align-items:center;padding:5px}
+.icon-button svg{width:19px;height:19px}
+.sidebar{width:var(--sidebar-width);background:#fff;border-right:1px solid var(--border);position:fixed;top:var(--navbar-height);bottom:0;left:0;z-index:90;display:flex;flex-direction:column}
+.sidebar-content{padding:20px 14px;overflow-y:auto;flex:1}
+.sidebar-label{font-size:10px;color:#9CA3AF;font-weight:700;letter-spacing:1px;padding:14px 12px 8px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#626875;font-size:13px;margin-bottom:3px;text-decoration:none}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FFF0F0;color:var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:#FDE7E8;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.sidebar-user strong{font-size:12px;display:block}
+.sidebar-user small{font-size:10px;color:var(--muted)}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--navbar-height) + 28px) 28px 35px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:22px;font-weight:700}
+.page-heading p{color:var(--muted);font-size:12px;margin-top:6px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn:hover{opacity:.88}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat-card,.panel{background:#fff;border:1px solid var(--border)}
+.stat-card{padding:18px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:600}
+.stat-icon{width:34px;height:34px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:17px;height:17px}
+.stat-value{font-size:25px;font-weight:700;margin-top:12px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:4px}
+.panel{margin-bottom:18px}
+.panel-header{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-header h3{font-size:14px}
+.panel-header p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{padding:15px 18px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.filter-input,.filters select{border:1px solid var(--border);padding:10px 11px;background:#fff;font-size:12px;outline:none}
+.filter-input{max-width:260px;flex:1}
+.filters select{min-width:150px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;background:#FAFAFA;color:#737B87;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:13px 17px}
+td{padding:14px 17px;border-top:1px solid #F0F0F0;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#FCFCFC}
+.lead-name{font-weight:600}
+.sub-text{font-size:10px;color:var(--muted);margin-top:4px}
+.score-pill{display:inline-flex;align-items:center;justify-content:center;min-width:45px;padding:6px 8px;font-weight:700;font-size:12px}
+.score-hot{background:#FDE8E9;color:#B0000A}
+.score-warm{background:#FFF1DF;color:#A85A13}
+.score-cold{background:#EEF0F3;color:#626875}
+.status-badge{display:inline-flex;padding:5px 8px;font-size:10px;font-weight:600}
+.priority-high{background:#FDE8E9;color:#B0000A}
+.priority-medium{background:#FFF1DF;color:#A85A13}
+.priority-low{background:#EEF0F3;color:#626875}
+.progress{width:100px;height:6px;background:#ECEDEF}
+.progress span{height:100%;display:block;background:var(--primary)}
+.action-btn{border:0;background:transparent;color:#667085;padding:5px}
+.action-btn svg{width:16px;height:16px}
+.empty{text-align:center;padding:45px 20px;color:var(--muted)}
+.empty svg{width:35px;height:35px;margin-bottom:12px;color:#B9BEC7}
+.empty strong{display:block;color:var(--text);font-size:13px;margin-bottom:5px}
+.model-panel{padding:18px 20px}
+.model-panel h3{font-size:13px;margin-bottom:14px}
+.weights{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.weight{border:1px solid var(--border);padding:13px}
+.weight strong{font-size:19px;display:block;margin-top:7px}
+.weight span{font-size:10px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:650px;max-height:92vh;overflow:auto}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:16px}
+.modal-body{padding:22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:600;color:#555D69}
+.field select,.field input,.field textarea{border:1px solid var(--border);padding:10px 11px;background:#fff;color:var(--text);outline:none;font-size:12px;width:100%}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{resize:vertical;min-height:80px}
+.modal-footer{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.score-preview{background:#FAFAFA;border:1px solid var(--border);padding:15px;display:flex;align-items:center;justify-content:space-between}
+.score-preview strong{font-size:27px}
+.score-preview span{font-size:11px;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.detail-item label{font-size:10px;color:var(--muted);display:block;margin-bottom:6px}
+.detail-item p{font-size:12px;line-height:1.5}
+.detail-item.full{grid-column:1/-1}
+.component-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-size:12px}
+.component-row:last-child{border:0}
+.toast{position:fixed;right:22px;bottom:22px;background:#252A34;color:#fff;padding:13px 18px;font-size:12px;z-index:300;display:none}
+.toast.show{display:block}
+.mobile-toggle{display:none}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.weights{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.show{transform:translateX(0)}
+ .main{margin-left:0}.brand{width:auto;border:0}
+ .page-info{display:none}.mobile-toggle{display:flex!important}
+}
+@media(max-width:600px){
+ .navbar{padding:0 15px}.navbar-right{gap:10px}
+ .main{padding:calc(var(--navbar-height) + 20px) 14px 25px}
+ .page-heading{align-items:flex-start;flex-direction:column}
+ .stats{grid-template-columns:1fr 1fr;gap:9px}
+ .stat-card{padding:13px}.stat-value{font-size:21px}
+ .form-grid,.detail-grid{grid-template-columns:1fr}
+ .field.full,.detail-item.full{grid-column:auto}
+ .filters>*{width:100%;max-width:none}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+ <div class="navbar-left">
+  <button class="icon-button mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><h2>ESTATE ERP</h2><p>Real Estate Management System</p></div>
+  <div class="page-info"><h3>Lead Scoring</h3><p>CRM / Lead Qualification</p></div>
+ </div>
+ <div class="navbar-right">
+  <button class="icon-button"><i data-lucide="bell"></i></button>
+  <button class="icon-button"><i data-lucide="settings"></i></button>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="sidebar-content">
+  <div class="sidebar-label">MAIN MENU</div>
+  <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+  <div class="sidebar-label">HUMAN RESOURCES</div>
+  <a class="nav-link" href="hrms.html"><i data-lucide="users"></i> Employee Master</a>
+  <a class="nav-link" href="employee-self-service.html"><i data-lucide="user-round"></i> Employee Self Service</a>
+  <div class="sidebar-label">CRM & SALES</div>
+  <a class="nav-link" href="crm.html"><i data-lucide="target"></i> CRM Overview</a>
+  <a class="nav-link" href="crm.html?page=leads"><i data-lucide="users-round"></i> Lead Management</a>
+  <a class="nav-link" href="followups.html"><i data-lucide="calendar-clock"></i> Follow-ups</a>
+  <a class="nav-link" href="communication-log.html"><i data-lucide="messages-square"></i> Communication Log</a>
+  <a class="nav-link active" href="lead-scoring.html"><i data-lucide="chart-no-axes-column-increasing"></i> Lead Scoring</a>
+  <a class="nav-link" href="quotation-offer.html"><i data-lucide="file-text"></i> Quotations & Offers</a>
+  <a class="nav-link" href="booking.html"><i data-lucide="calendar-check"></i> Reservations</a>
+  <div class="sidebar-label">WORKPLACE</div>
+  <a class="nav-link" href="meeting-rooms.html"><i data-lucide="door-open"></i> Meeting Rooms</a>
+  <a class="nav-link" href="chat.html"><i data-lucide="message-circle"></i> Internal Chat</a>
+  <a class="nav-link" href="notices.html"><i data-lucide="megaphone"></i> Notices</a>
+ </div>
+ <div class="sidebar-user"><div class="avatar">MH</div><div><strong>Mehedi Hasan</strong><small>Administrator</small></div></div>
+</aside>
+
+<main class="main">
+ <div class="page-heading">
+  <div><h1>Lead Scoring</h1><p>Qualify leads based on budget, location, urgency and interaction history.</p></div>
+  <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+ </div>
+
+ <section class="stats">
+  <div class="stat-card"><div class="stat-top">TOTAL LEADS <span class="stat-icon"><i data-lucide="users"></i></span></div><div class="stat-value" id="totalLeads">0</div><div class="stat-note">Leads available for scoring</div></div>
+  <div class="stat-card"><div class="stat-top">HIGH PRIORITY <span class="stat-icon"><i data-lucide="flame"></i></span></div><div class="stat-value" id="highLeads">0</div><div class="stat-note">Score 75 and above</div></div>
+  <div class="stat-card"><div class="stat-top">MEDIUM PRIORITY <span class="stat-icon"><i data-lucide="trending-up"></i></span></div><div class="stat-value" id="mediumLeads">0</div><div class="stat-note">Score 45 to 74</div></div>
+  <div class="stat-card"><div class="stat-top">AVERAGE SCORE <span class="stat-icon"><i data-lucide="chart-no-axes-combined"></i></span></div><div class="stat-value" id="averageScore">0</div><div class="stat-note">Across all CRM leads</div></div>
+ </section>
+
+ <section class="panel model-panel">
+  <h3>Scoring Model & Weightage</h3>
+  <div class="weights">
+   <div class="weight"><span>Budget Fit</span><strong>30%</strong></div>
+   <div class="weight"><span>Location Match</span><strong>25%</strong></div>
+   <div class="weight"><span>Urgency</span><strong>25%</strong></div>
+   <div class="weight"><span>Interaction History</span><strong>20%</strong></div>
+  </div>
+  <p class="sub-text" style="margin-top:12px">Priority: High = 75–100 · Medium = 45–74 · Low = 0–44. Demo scoring weights are illustrative and can be adjusted later.</p>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header">
+   <div><h3>Lead Score Overview</h3><p>Review and update each lead's qualification profile</p></div>
+   <span class="sub-text" id="resultCount">0 leads</span>
+  </div>
+  <div class="filters">
+   <input class="filter-input" id="searchInput" placeholder="Search lead name or phone..." oninput="renderTable()">
+   <select id="priorityFilter" onchange="renderTable()">
+    <option value="">All Priorities</option>
+    <option value="High">High Priority</option>
+    <option value="Medium">Medium Priority</option>
+    <option value="Low">Low Priority</option>
+    <option value="Unscored">Not Scored</option>
+   </select>
+   <select id="typeFilter" onchange="renderTable()">
+    <option value="">All Lead Types</option>
+    <option value="Buyer">Buyer</option>
+    <option value="Seller">Seller</option>
+   </select>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Lead / Contact</th><th>Lead Type</th><th>Score</th><th>Priority</th><th>Score Breakdown</th><th>Interactions</th><th>Action</th></tr></thead>
+    <tbody id="leadTable"></tbody>
+   </table>
+   <div class="empty" id="emptyState" style="display:none"><i data-lucide="users"></i><strong>No leads found</strong><span>Add leads in Lead Management to start scoring.</span></div>
+  </div>
+ </section>
+</main>
+
+<div class="modal-backdrop" id="scoreModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Update Lead Score</h2><button class="icon-button" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+  <form id="scoreForm">
+   <div class="modal-body">
+    <input type="hidden" id="editingLeadId">
+    <div style="margin-bottom:18px">
+     <div class="lead-name" id="editingLeadName">Lead</div>
+     <div class="sub-text" id="editingLeadPhone"></div>
+    </div>
+    <div class="form-grid">
+     <div class="field"><label for="budgetFit">Budget Fit (30%)</label>
+      <select id="budgetFit" onchange="updatePreview()">
+       <option value="100">Strong — Budget fits</option>
+       <option value="70">Moderate — Some gap</option>
+       <option value="35">Weak — Major gap</option>
+       <option value="50">Unknown — Not assessed</option>
+      </select>
+     </div>
+     <div class="field"><label for="locationMatch">Location Match (25%)</label>
+      <select id="locationMatch" onchange="updatePreview()">
+       <option value="100">Strong — Exact match</option>
+       <option value="60">Partial — Nearby area</option>
+       <option value="0">No match</option>
+       <option value="50">Unknown — Not assessed</option>
+      </select>
+     </div>
+     <div class="field"><label for="urgency">Purchase / Sale Urgency (25%)</label>
+      <select id="urgency" onchange="updatePreview()">
+       <option value="100">Immediate</option>
+       <option value="80">Within 1–3 months</option>
+       <option value="55">Within 3–6 months</option>
+       <option value="30">More than 6 months</option>
+       <option value="40">Unknown</option>
+      </select>
+     </div>
+     <div class="field"><label>Interaction History (20%)</label>
+      <input id="interactionInfo" readonly>
+      <span class="sub-text">Automatically calculated from Communication Log and Follow-ups.</span>
+     </div>
+     <div class="field full">
+      <label for="assessmentNotes">Assessment Notes</label>
+      <textarea id="assessmentNotes" placeholder="Add reason for the selected budget, location and urgency assessment..."></textarea>
+     </div>
+     <div class="field full">
+      <div class="score-preview">
+       <div><span>Calculated Lead Score</span><p class="sub-text" id="previewPriority">Low Priority</p></div>
+       <strong id="previewScore">0/100</strong>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="modal-footer">
+    <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+    <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Score</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="detailModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Lead Score Details</h2><button class="icon-button" onclick="closeDetail()"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeDetail()">Close</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LEADS_KEY="estateERP_crmLeads";
+const SCORES_KEY="estateERP_crmLeadScores";
+const COMM_KEY="estateERP_crmCommunications";
+const FOLLOWUP_KEY="estateERP_crmFollowups";
+
+let leads=[];
+let scores={};
+let communications=[];
+let followups=[];
+
+function readArray(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return Array.isArray(value)?value:[];
+ }catch(e){return [];}
+}
+function readScores(){
+ try{
+  const value=JSON.parse(localStorage.getItem(SCORES_KEY));
+  return value && typeof value==="object" && !Array.isArray(value)?value:{};
+ }catch(e){return {};}
+}
+function saveScores(){
+ localStorage.setItem(SCORES_KEY,JSON.stringify(scores));
+}
+function refreshData(){
+ leads=readArray(LEADS_KEY);
+ scores=readScores();
+ communications=readArray(COMM_KEY);
+ followups=readArray(FOLLOWUP_KEY);
+}
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+function leadId(lead){
+ return String(lead.id??lead._id??lead.leadId??"");
+}
+function leadName(lead){
+ return lead.name||lead.fullName||lead.customerName||lead.contactName||"Unnamed Lead";
+}
+function leadPhone(lead){
+ return lead.phone||lead.mobile||lead.phoneNumber||"";
+}
+function leadType(lead){
+ const value=String(lead.type||lead.leadType||lead.customerType||"Buyer");
+ return value.toLowerCase().includes("sell")?"Seller":"Buyer";
+}
+function getPriority(score){
+ if(score>=75)return "High";
+ if(score>=45)return "Medium";
+ return "Low";
+}
+function getScoreClass(score){
+ if(score>=75)return "score-hot";
+ if(score>=45)return "score-warm";
+ return "score-cold";
+}
+function getPriorityClass(priority){
+ return priority==="High"?"priority-high":priority==="Medium"?"priority-medium":"priority-low";
+}
+function interactionStats(id){
+ const comms=communications.filter(item=>String(item.leadId??item.crmLeadId??"")===String(id));
+ const tasks=followups.filter(item=>String(item.leadId??item.crmLeadId??"")===String(id));
+ const completed=tasks.filter(item=>String(item.status||"").toLowerCase()==="completed").length;
+ const positive=comms.filter(item=>["Interested","Follow-up Required","Completed"].includes(item.outcome)).length;
+ const score=Math.min(100,comms.length*12+completed*15+positive*10);
+ return {comms:comms.length,tasks:tasks.length,completed,positive,score};
+}
+function calculateScore(profile,interaction){
+ const budget=Number(profile.budgetFit??50);
+ const location=Number(profile.locationMatch??50);
+ const urgency=Number(profile.urgency??40);
+ const history=interaction.score;
+ const total=Math.round(budget*.30+location*.25+urgency*.25+history*.20);
+ return {
+  total,
+  budget:Math.round(budget*.30),
+  location:Math.round(location*.25),
+  urgency:Math.round(urgency*.25),
+  history:Math.round(history*.20),
+  raw:{budget,location,urgency,history}
+ };
+}
+function scoreForLead(lead){
+ const id=leadId(lead);
+ const profile=scores[id];
+ if(!profile)return null;
+ return calculateScore(profile,interactionStats(id));
+}
+function showToast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2500);
+}
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("show");
+}
+function closeModal(){
+ document.getElementById("scoreModal").classList.remove("show");
+}
+function closeDetail(){
+ document.getElementById("detailModal").classList.remove("show");
+}
+function renderStats(){
+ const scored=leads.map(lead=>scoreForLead(lead)).filter(Boolean);
+ const high=scored.filter(x=>x.total>=75).length;
+ const medium=scored.filter(x=>x.total>=45&&x.total<75).length;
+ const average=scored.length?Math.round(scored.reduce((sum,x)=>sum+x.total,0)/scored.length):0;
+ document.getElementById("totalLeads").textContent=leads.length;
+ document.getElementById("highLeads").textContent=high;
+ document.getElementById("mediumLeads").textContent=medium;
+ document.getElementById("averageScore").textContent=average;
+}
+function renderTable(){
+ const query=document.getElementById("searchInput").value.toLowerCase().trim();
+ const priority=document.getElementById("priorityFilter").value;
+ const type=document.getElementById("typeFilter").value;
+ const filtered=leads.filter(lead=>{
+  const id=leadId(lead);
+  const score=scoreForLead(lead);
+  const level=score?getPriority(score.total):"Unscored";
+  const searchable=[leadName(lead),leadPhone(lead),lead.email||""].join(" ").toLowerCase();
+  return (!query||searchable.includes(query))&&
+   (!priority||priority===level)&&
+   (!type||type===leadType(lead));
+ });
+ document.getElementById("resultCount").textContent=filtered.length+" leads";
+ const tbody=document.getElementById("leadTable");
+ const empty=document.getElementById("emptyState");
+ if(!filtered.length){
+  tbody.innerHTML="";empty.style.display="block";
+ }else{
+  empty.style.display="none";
+  tbody.innerHTML=filtered.map(lead=>{
+   const id=leadId(lead);
+   const score=scoreForLead(lead);
+   const interaction=interactionStats(id);
+   const total=score?score.total:null;
+   const level=score?getPriority(total):"Unscored";
+   const breakdown=score?`${score.budget+score.location+score.urgency+score.history}/100`:"Not assessed";
+   return `<tr>
+    <td><div class="lead-name">${esc(leadName(lead))}</div><div class="sub-text">${esc(leadPhone(lead)||"No phone")}</div></td>
+    <td>${esc(leadType(lead))}</td>
+    <td>${score?`<span class="score-pill ${getScoreClass(total)}">${total}</span>`:`<span class="score-pill score-cold">—</span>`}</td>
+    <td>${score?`<span class="status-badge ${getPriorityClass(level)}">${level}</span>`:`<span class="status-badge priority-low">Unscored</span>`}</td>
+    <td><div class="progress"><span style="width:${total||0}%"></span></div><div class="sub-text">${breakdown}</div></td>
+    <td>${interaction.comms+interaction.tasks}<div class="sub-text">${interaction.comms} communications · ${interaction.completed} completed tasks</div></td>
+    <td>
+     <button class="action-btn" title="View score" onclick="viewDetails('${esc(id)}')"><i data-lucide="eye"></i></button>
+     <button class="action-btn" title="Update score" onclick="openScoreModal('${esc(id)}')"><i data-lucide="pencil"></i></button>
+    </td>
+   </tr>`;
+  }).join("");
+ }
+ if(window.lucide)lucide.createIcons();
+}
+function renderAll(){
+ refreshData();
+ renderStats();
+ renderTable();
+}
+function openScoreModal(id){
+ refreshData();
+ const lead=leads.find(item=>leadId(item)===String(id));
+ if(!lead)return;
+ const profile=scores[id]||{};
+ const interaction=interactionStats(id);
+ document.getElementById("editingLeadId").value=id;
+ document.getElementById("editingLeadName").textContent=leadName(lead);
+ document.getElementById("editingLeadPhone").textContent=leadPhone(lead);
+ document.getElementById("budgetFit").value=String(profile.budgetFit??50);
+ document.getElementById("locationMatch").value=String(profile.locationMatch??50);
+ document.getElementById("urgency").value=String(profile.urgency??40);
+ document.getElementById("assessmentNotes").value=profile.notes||"";
+ document.getElementById("interactionInfo").value=
+  `${interaction.comms} communications · ${interaction.completed} completed follow-ups`;
+ updatePreview();
+ document.getElementById("scoreModal").classList.add("show");
+}
+function updatePreview(){
+ const id=document.getElementById("editingLeadId").value;
+ const interaction=interactionStats(id);
+ const profile={
+  budgetFit:Number(document.getElementById("budgetFit").value),
+  locationMatch:Number(document.getElementById("locationMatch").value),
+  urgency:Number(document.getElementById("urgency").value)
+ };
+ const result=calculateScore(profile,interaction);
+ document.getElementById("previewScore").textContent=result.total+"/100";
+ document.getElementById("previewPriority").textContent=getPriority(result.total)+" Priority";
+}
+document.getElementById("scoreForm").addEventListener("submit",function(event){
+ event.preventDefault();
+ const id=document.getElementById("editingLeadId").value;
+ const lead=leads.find(item=>leadId(item)===String(id));
+ if(!lead){showToast("Lead not found. Refresh and try again.");return;}
+ const profile={
+  leadId:id,
+  budgetFit:Number(document.getElementById("budgetFit").value),
+  locationMatch:Number(document.getElementById("locationMatch").value),
+  urgency:Number(document.getElementById("urgency").value),
+  notes:document.getElementById("assessmentNotes").value.trim(),
+  updatedAt:new Date().toISOString()
+ };
+ const result=calculateScore(profile,interactionStats(id));
+ profile.score=result.total;
+ profile.priority=getPriority(result.total);
+ scores[id]=profile;
+ saveScores();
+
+ // Add score summary to the lead record for future CRM analytics.
+ // Existing lead fields are preserved.
+ const latestLeads=readArray(LEADS_KEY);
+ const updated=latestLeads.map(item=>{
+  if(String(item.id??item._id??item.leadId??"")!==String(id))return item;
+  return {...item,score:result.total,scoreBand:profile.priority};
+ });
+ localStorage.setItem(LEADS_KEY,JSON.stringify(updated));
+
+ closeModal();
+ renderAll();
+ showToast("Lead score updated successfully.");
+});
+function viewDetails(id){
+ refreshData();
+ const lead=leads.find(item=>leadId(item)===String(id));
+ if(!lead)return;
+ const profile=scores[id];
+ if(!profile){
+  showToast("This lead has not been scored yet.");
+  openScoreModal(id);
+  return;
+ }
+ const interaction=interactionStats(id);
+ const result=calculateScore(profile,interaction);
+ const rows=[
+  ["Budget Fit",result.budget,30],
+  ["Location Match",result.location,25],
+  ["Urgency",result.urgency,25],
+  ["Interaction History",result.history,20]
+ ];
+ document.getElementById("detailContent").innerHTML=`
+  <div class="score-preview" style="margin-bottom:20px">
+   <div><div class="lead-name">${esc(leadName(lead))}</div><span>${esc(leadPhone(lead))}</span></div>
+   <div style="text-align:right"><strong>${result.total}/100</strong><div class="sub-text">${getPriority(result.total)} Priority</div></div>
+  </div>
+  <div class="detail-grid">
+   <div class="detail-item"><label>LEAD TYPE</label><p>${esc(leadType(lead))}</p></div>
+   <div class="detail-item"><label>LAST ASSESSED</label><p>${new Date(profile.updatedAt).toLocaleString()}</p></div>
+   <div class="detail-item full"><label>SCORING BREAKDOWN</label>
+    ${rows.map(row=>`<div class="component-row"><span>${row[0]} (${row[2]}%)</span><strong>${row[1]} / ${row[2]}</strong></div>`).join("")}
+   </div>
+   <div class="detail-item"><label>COMMUNICATIONS</label><p>${interaction.comms}</p></div>
+   <div class="detail-item"><label>COMPLETED FOLLOW-UPS</label><p>${interaction.completed}</p></div>
+   <div class="detail-item full"><label>ASSESSMENT NOTES</label><p>${esc(profile.notes||"No notes added.")}</p></div>
+  </div>`;
+ document.getElementById("detailModal").classList.add("show");
+ if(window.lucide)lucide.createIcons();
+}
+function exportCSV(){
+ refreshData();
+ if(!leads.length){showToast("No CRM leads to export.");return;}
+ const headers=["Lead ID","Lead Name","Phone","Type","Score","Priority","Budget Fit","Location Match","Urgency","Interaction Score","Communications","Follow-ups Completed","Assessment Notes"];
+ const rows=leads.map(lead=>{
+  const id=leadId(lead),profile=scores[id]||{},result=scoreForLead(lead),interaction=interactionStats(id);
+  return [
+   id,leadName(lead),leadPhone(lead),leadType(lead),
+   result?result.total:"Not scored",
+   result?getPriority(result.total):"Unscored",
+   profile.budgetFit??"",profile.locationMatch??"",profile.urgency??"",
+   interaction.score,interaction.comms,interaction.completed,profile.notes||""
+  ];
+ });
+ const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download="estate-erp-lead-scoring.csv";link.click();
+ URL.revokeObjectURL(url);
+ showToast("Lead scoring CSV exported.");
+}
+document.addEventListener("click",event=>{
+ const sidebar=document.getElementById("sidebar");
+ const toggle=document.querySelector(".mobile-toggle");
+ if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){
+  sidebar.classList.remove("show");
+ }
+});
+renderAll();
+if(window.lucide)lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

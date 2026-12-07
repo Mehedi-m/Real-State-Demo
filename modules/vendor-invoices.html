@@ -1,0 +1,843 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor Invoices | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;--dark:#600D07;--white:#fff;
+  --bg:#f6f7f9;--text:#242424;--muted:#737373;
+  --border:#e7e7e7;--green:#16834b;--amber:#b7791f;--blue:#2563eb;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-label{color:var(--muted);font-size:12px;margin-bottom:9px}
+.stat-value{font-size:25px;font-weight:750;overflow-wrap:anywhere}
+.stat-foot{color:var(--muted);font-size:11px;margin-top:5px}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:15px}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:10px 11px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:75px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:12px 10px;background:#fafafa;white-space:nowrap}
+td{padding:13px 10px;border-top:1px solid #eee;vertical-align:middle}
+.main-text{font-weight:650}
+.sub-text{font-size:11px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap;background:#f1f1f1;color:#555}
+.badge.draft{background:#f0f0f0;color:#555}
+.badge.submitted{background:#eaf1ff;color:#2455a6}
+.badge.verified{background:#e7f7ed;color:#147442}
+.badge.hold{background:#fff4df;color:#94620d}
+.badge.rejected{background:#ffe9e9;color:#b42318}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:6px;padding:7px;color:#555;display:inline-flex}
+.row-actions{display:flex;gap:6px}
+.empty{padding:35px 15px;text-align:center;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);display:none;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:min(850px,100%);max-height:92vh;overflow-y:auto}
+.modal.large{width:min(1100px,100%)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:transparent;color:#666;font-size:23px;line-height:1}
+.modal-body{padding:22px}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field label{display:block;font-size:12px;font-weight:650;margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.section-title{font-size:13px;font-weight:750;margin:22px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info-box{background:#fafafa;border:1px solid var(--border);padding:12px;border-radius:7px}
+.info-box small{display:block;color:var(--muted);margin-bottom:6px}
+.info-box strong{font-size:13px;overflow-wrap:anywhere}
+.notice{background:#fff8e9;border:1px solid #f2dfb4;color:#765313;padding:11px 13px;border-radius:7px;font-size:12px;margin-bottom:14px}
+.items-table{min-width:780px}
+.items-table input{min-width:75px;padding:7px}
+.items-table td{padding:8px}
+.total-box{margin:15px 0 0 auto;width:min(350px,100%);border:1px solid var(--border);border-radius:8px;padding:13px}
+.total-line{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
+.total-line.grand{font-size:17px;font-weight:750;border-top:1px solid var(--border);padding-top:11px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.timeline{border-left:2px solid #eee;margin:8px 0 8px 6px;padding-left:17px}
+.timeline-item{position:relative;padding:0 0 15px}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;background:var(--primary);border-radius:50%}
+.timeline-item small{color:var(--muted)}
+.file-label{display:block;border:1px dashed #ccc;padding:12px;border-radius:7px;color:var(--muted);cursor:pointer}
+.file-label input{display:none}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.page{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}
+.filters,.form-grid,.info-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+}
+@media print{body{background:#fff}.no-print{display:none!important}.page{padding:0}.panel{border:0}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+<div class="topbar">
+  <div>
+    <h1>Vendor Invoices</h1>
+    <p class="subtitle">Capture supplier invoices, calculate taxes and track net payable.</p>
+  </div>
+  <div class="actions no-print">
+    <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+    <button class="btn primary" id="createBtn"><i data-lucide="plus"></i> Capture Invoice</button>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat"><div class="stat-label">Total Invoices</div><div class="stat-value" id="totalInvoices">0</div><div class="stat-foot">All captured invoices</div></div>
+  <div class="stat"><div class="stat-label">Pending Verification</div><div class="stat-value" id="pendingInvoices">0</div><div class="stat-foot">Draft and submitted</div></div>
+  <div class="stat"><div class="stat-label">Total Net Payable</div><div class="stat-value" id="netPayable">৳0</div><div class="stat-foot">Excluding rejected invoices</div></div>
+  <div class="stat"><div class="stat-label">Verified Invoices</div><div class="stat-value" id="verifiedInvoices">0</div><div class="stat-foot">Ready for payment workflow</div></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Vendor Invoice Register</h2>
+    <span class="muted" id="recordCount">0 records</span>
+  </div>
+  <div class="filters no-print">
+    <input id="searchInput" placeholder="Search invoice, vendor, PO or GRN...">
+    <select id="statusFilter">
+      <option value="">All Statuses</option>
+      <option>Draft</option>
+      <option>Submitted</option>
+      <option>Verified</option>
+      <option>On Hold</option>
+      <option>Rejected</option>
+    </select>
+    <select id="vendorFilter"><option value="">All Vendors</option></select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Invoice Number</th><th>Vendor</th><th>PO / GRN</th>
+        <th>Invoice Date</th><th>Due Date</th><th>Net Payable</th><th>Status</th><th class="no-print">Actions</th>
+      </tr></thead>
+      <tbody id="invoiceTable"></tbody>
+    </table>
+  </div>
+  <div id="emptyState" class="empty hidden">
+    <i data-lucide="file-text" width="30" height="30"></i>
+    No vendor invoices found.
+  </div>
+</section>
+</div>
+
+<!-- CREATE INVOICE -->
+<div class="modal-backdrop" id="createModal">
+<div class="modal large">
+  <div class="modal-head"><h2>Capture Vendor Invoice</h2><button class="close" data-close="createModal">&times;</button></div>
+  <form id="createForm">
+    <div class="modal-body">
+      <div class="notice">
+        Link the invoice to its Purchase Order and Goods Receipt Note. Invoice quantities cannot exceed accepted GRN quantities already available for billing.
+      </div>
+
+      <div class="section-title">Source Documents</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Purchase Order *</label>
+          <select id="poSelect" required><option value="">Select Purchase Order</option></select>
+        </div>
+        <div class="field">
+          <label>Goods Receipt Note *</label>
+          <select id="grnSelect" required disabled><option value="">Select GRN</option></select>
+        </div>
+      </div>
+      <div id="sourcePreview" class="hidden">
+        <div class="info-grid" id="sourceInfo"></div>
+        <div class="section-title">Invoice Items</div>
+        <div class="table-wrap">
+          <table class="items-table">
+            <thead><tr>
+              <th>Item</th><th>Accepted GRN Qty</th><th>Previously Billed</th>
+              <th>Available</th><th>Invoice Qty</th><th>Unit Rate</th><th>Amount</th>
+            </tr></thead>
+            <tbody id="invoiceItems"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title">Vendor Invoice Details</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Invoice Number *</label>
+          <input id="invoiceNumber" required placeholder="Vendor invoice number">
+        </div>
+        <div class="field">
+          <label>Invoice Date *</label>
+          <input type="date" id="invoiceDate" required>
+        </div>
+        <div class="field">
+          <label>Due Date</label>
+          <input type="date" id="dueDate">
+        </div>
+        <div class="field">
+          <label>Vendor Reference / Challan</label>
+          <input id="vendorReference" placeholder="Reference number">
+        </div>
+        <div class="field full">
+          <label>Invoice Attachment (filename only)</label>
+          <label class="file-label">
+            <span id="attachmentName">Choose invoice file</span>
+            <input type="file" id="attachment">
+          </label>
+        </div>
+      </div>
+
+      <div class="section-title">Tax & Deduction Calculation</div>
+      <div class="notice">Enter the applicable VAT, AIT and TDS rates. This demo calculates the amounts from the invoice subtotal. Confirm applicable rates and tax bases with your Accounts team before production use.</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>VAT (%)</label>
+          <input type="number" id="vatRate" min="0" max="100" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label>AIT (%)</label>
+          <input type="number" id="aitRate" min="0" max="100" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label>TDS (%)</label>
+          <input type="number" id="tdsRate" min="0" max="100" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label>Other Adjustment (+ / -)</label>
+          <input type="number" id="adjustment" step="0.01" value="0">
+        </div>
+        <div class="field full">
+          <label>Tax / Deduction Notes</label>
+          <textarea id="taxNotes" placeholder="Tax references, exemptions or deduction explanation"></textarea>
+        </div>
+      </div>
+
+      <div class="total-box" style="width:min(420px,100%)">
+        <div class="total-line"><span>Invoice Subtotal</span><strong id="calcSubtotal">৳0</strong></div>
+        <div class="total-line"><span>VAT Amount (+)</span><strong id="calcVAT">৳0</strong></div>
+        <div class="total-line"><span>AIT Deduction (-)</span><strong id="calcAIT">৳0</strong></div>
+        <div class="total-line"><span>TDS Deduction (-)</span><strong id="calcTDS">৳0</strong></div>
+        <div class="total-line"><span>Other Adjustment</span><strong id="calcAdjustment">৳0</strong></div>
+        <div class="total-line grand"><span>Net Payable</span><strong id="calcNet">৳0</strong></div>
+      </div>
+
+      <div class="section-title">Additional Information</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Remarks</label>
+          <textarea id="remarks" placeholder="Invoice remarks or verification instructions"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="createModal">Cancel</button>
+      <button type="submit" class="btn primary">Save Invoice</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- DETAIL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal large">
+  <div class="modal-head"><h2>Vendor Invoice Details</h2><button class="close" data-close="detailModal">&times;</button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-foot no-print" id="detailActions"></div>
+</div>
+</div>
+
+<!-- STATUS -->
+<div class="modal-backdrop" id="statusModal">
+<div class="modal">
+  <div class="modal-head"><h2>Update Invoice Status</h2><button class="close" data-close="statusModal">&times;</button></div>
+  <form id="statusForm">
+    <div class="modal-body">
+      <input type="hidden" id="statusInvoiceId">
+      <div class="field">
+        <label>Status *</label>
+        <select id="newStatus" required>
+          <option>Draft</option><option>Submitted</option><option>Verified</option><option>On Hold</option><option>Rejected</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label>Remarks *</label>
+        <textarea id="statusRemarks" required placeholder="Reason for this status update"></textarea>
+      </div>
+      <div class="notice" style="margin-top:14px">Verification is simulated in this browser demo. A verified invoice becomes eligible for the Payment Request workflow; no payment is made here.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="statusModal">Cancel</button>
+      <button type="submit" class="btn primary">Update Status</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const KEYS={
+  pos:"estateERP_purchaseOrders",
+  grns:"estateERP_goodsReceipts",
+  invoices:"estateERP_vendorInvoices"
+};
+const $=id=>document.getElementById(id);
+const read=key=>{
+  try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[];}
+  catch{return [];}
+};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=()=> "INV-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idOf=o=>String(o?.id??o?._id??"");
+const pos=()=>read(KEYS.pos);
+const grns=()=>read(KEYS.grns);
+const invoices=()=>read(KEYS.invoices);
+
+let selectedPO=null;
+let selectedGRN=null;
+let activeDetailId=null;
+
+function poItems(po){return Array.isArray(po?.items)?po.items:[];}
+function grnItems(grn){return Array.isArray(grn?.items)?grn.items:[];}
+
+function getInvoiceLines(invoice){
+  return Array.isArray(invoice.items)?invoice.items:[];
+}
+
+function alreadyBilled(grnId,item){
+  const targetId=String(item.itemId||"");
+  const targetName=String(item.itemName||"").toLowerCase();
+  return invoices().filter(inv=>
+    String(inv.grnId)===String(grnId)&&inv.status!=="Rejected"
+  ).reduce((sum,inv)=>{
+    return sum+getInvoiceLines(inv).filter(line=>{
+      if(targetId&&line.itemId)return String(line.itemId)===targetId;
+      return String(line.itemName||"").toLowerCase()===targetName;
+    }).reduce((s,line)=>s+Number(line.invoiceQty||0),0);
+  },0);
+}
+
+function getAvailableGRNs(poId){
+  return grns().filter(g=>{
+    if(String(g.poId)!==String(poId)||g.status==="Cancelled")return false;
+    return grnItems(g).some(line=>
+      Number(line.acceptedQty||0)-alreadyBilled(idOf(g),line)>0
+    );
+  });
+}
+
+function nextInvoiceReference(){
+  const year=new Date().getFullYear();
+  const count=invoices().filter(i=>String(i.internalReference||"").includes(String(year))).length+1;
+  return `VIN-${year}-${String(count).padStart(4,"0")}`;
+}
+
+function showModal(id){$(id).classList.add("show");}
+function closeModal(id){$(id).classList.remove("show");}
+
+document.querySelectorAll("[data-close]").forEach(btn=>{
+  btn.addEventListener("click",()=>closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
+  backdrop.addEventListener("click",e=>{
+    if(e.target===backdrop)backdrop.classList.remove("show");
+  });
+});
+
+function statusClass(status){
+  return ({
+    Draft:"draft",Submitted:"submitted",Verified:"verified",
+    "On Hold":"hold",Rejected:"rejected"
+  })[status]||"draft";
+}
+
+function renderStats(){
+  const all=invoices();
+  const valid=all.filter(i=>i.status!=="Rejected");
+  $("totalInvoices").textContent=all.length;
+  $("pendingInvoices").textContent=all.filter(i=>["Draft","Submitted","On Hold"].includes(i.status)).length;
+  $("verifiedInvoices").textContent=all.filter(i=>i.status==="Verified").length;
+  $("netPayable").textContent=money(valid.reduce((s,i)=>s+Number(i.netPayable||0),0));
+}
+
+function populateVendorFilter(){
+  const old=$("vendorFilter").value;
+  const list=[...new Set(invoices().map(i=>i.vendorId||i.vendorName).filter(Boolean))];
+  $("vendorFilter").innerHTML='<option value="">All Vendors</option>'+
+    list.map(id=>{
+      const inv=invoices().find(i=>String(i.vendorId||i.vendorName)===String(id));
+      return `<option value="${esc(id)}">${esc(inv?.vendorName||id)}</option>`;
+    }).join("");
+  $("vendorFilter").value=old;
+}
+
+function renderTable(){
+  const search=$("searchInput").value.toLowerCase().trim();
+  const status=$("statusFilter").value;
+  const vendor=$("vendorFilter").value;
+  const list=invoices().filter(i=>{
+    const text=[i.invoiceNumber,i.internalReference,i.vendorName,i.poNumber,i.grnNumber].join(" ").toLowerCase();
+    return (!search||text.includes(search))&&(!status||i.status===status)&&
+      (!vendor||String(i.vendorId||i.vendorName)===vendor);
+  }).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+
+  $("recordCount").textContent=`${list.length} records`;
+  $("invoiceTable").innerHTML=list.map(i=>`
+    <tr>
+      <td><div class="main-text">${esc(i.invoiceNumber)}</div><div class="sub-text">${esc(i.internalReference)}</div></td>
+      <td><strong>${esc(i.vendorName)}</strong></td>
+      <td><div>${esc(i.poNumber)}</div><div class="sub-text">${esc(i.grnNumber)}</div></td>
+      <td>${esc(i.invoiceDate||"—")}</td>
+      <td>${esc(i.dueDate||"—")}</td>
+      <td><strong>${money(i.netPayable)}</strong></td>
+      <td><span class="badge ${statusClass(i.status)}">${esc(i.status)}</span></td>
+      <td class="no-print"><div class="row-actions">
+        <button class="icon-btn" title="View" onclick="VendorInvoicePage.view('${esc(i.id)}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Update status" onclick="VendorInvoicePage.changeStatus('${esc(i.id)}')"><i data-lucide="refresh-cw"></i></button>
+      </div></td>
+    </tr>`).join("");
+
+  $("emptyState").classList.toggle("hidden",list.length>0);
+  $("invoiceTable").closest(".table-wrap").classList.toggle("hidden",list.length===0);
+  lucide.createIcons();
+}
+
+function renderAll(){
+  renderStats();
+  populateVendorFilter();
+  renderTable();
+}
+
+function populatePOs(){
+  const list=pos().filter(p=>!["Cancelled"].includes(p.status));
+  $("poSelect").innerHTML='<option value="">Select Purchase Order</option>'+
+    list.map(p=>`<option value="${esc(idOf(p))}">${esc(p.poNumber)} — ${esc(p.vendorName)}</option>`).join("");
+  if(!list.length)$("poSelect").innerHTML='<option value="">No purchase orders found</option>';
+}
+
+function populateGRNs(poId){
+  const list=getAvailableGRNs(poId);
+  $("grnSelect").disabled=!poId;
+  $("grnSelect").innerHTML='<option value="">Select Goods Receipt Note</option>'+
+    list.map(g=>`<option value="${esc(idOf(g))}">${esc(g.grnNumber)} — ${esc(g.receiptDate)}</option>`).join("");
+  if(!list.length)$("grnSelect").innerHTML='<option value="">No unbilled accepted GRN quantities</option>';
+}
+
+function openCreate(){
+  selectedPO=null;selectedGRN=null;
+  $("createForm").reset();
+  $("invoiceDate").value=today();
+  $("internalReference").value=nextInvoiceReference();
+  $("sourcePreview").classList.add("hidden");
+  $("grnSelect").disabled=true;
+  $("grnSelect").innerHTML='<option value="">Select GRN</option>';
+  $("attachmentName").textContent="Choose invoice file";
+  populatePOs();
+  calculate();
+  showModal("createModal");
+}
+
+function showPO(poId){
+  selectedPO=pos().find(p=>idOf(p)===String(poId))||null;
+  selectedGRN=null;
+  $("sourcePreview").classList.add("hidden");
+  $("grnSelect").value="";
+  populateGRNs(poId);
+}
+
+function showGRN(grnId){
+  selectedGRN=grns().find(g=>idOf(g)===String(grnId))||null;
+  if(!selectedPO||!selectedGRN){
+    $("sourcePreview").classList.add("hidden");
+    return;
+  }
+
+  const po=selectedPO;
+  const grn=selectedGRN;
+  $("sourceInfo").innerHTML=[
+    ["Vendor",grn.vendorName],
+    ["Purchase Order",grn.poNumber],
+    ["GRN Number",grn.grnNumber],
+    ["Project",grn.projectName||"—"],
+    ["Receipt Date",grn.receiptDate],
+    ["Receiving Store",grn.warehouseName||"—"]
+  ].map(([k,v])=>`<div class="info-box"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("");
+
+  $("invoiceItems").innerHTML=grnItems(grn).filter(line=>Number(line.acceptedQty||0)>0).map((line,index)=>{
+    const billed=alreadyBilled(idOf(grn),line);
+    const available=Math.max(0,Number(line.acceptedQty||0)-billed);
+    const poLine=poItems(po).find(p=>{
+      if(line.itemId&&p.itemId)return String(p.itemId)===String(line.itemId);
+      return String(p.itemName||"").toLowerCase()===String(line.itemName||"").toLowerCase();
+    });
+    const rate=Number(line.rate||poLine?.rate||0);
+    return `<tr data-index="${index}" data-itemid="${esc(line.itemId||"")}" data-name="${esc(line.itemName)}" data-available="${available}" data-unit="${esc(line.unit||"")}" data-code="${esc(line.itemCode||"")}" data-budgethead="${esc(line.budgetHead||poLine?.budgetHead||"")}">
+      <td><strong>${esc(line.itemName)}</strong><div class="sub-text">${esc(line.itemCode||"")}</div></td>
+      <td>${Number(line.acceptedQty)}</td>
+      <td>${billed}</td>
+      <td class="available">${available}</td>
+      <td><input class="invoice-qty" type="number" min="0" max="${available}" step="0.01" value="${available>0?available:0}" ${available<=0?"disabled":""}></td>
+      <td><input class="invoice-rate" type="number" min="0" step="0.01" value="${rate}"></td>
+      <td class="line-amount">${money(available*rate)}</td>
+    </tr>`;
+  }).join("");
+
+  $("invoiceItems").querySelectorAll("input").forEach(input=>input.addEventListener("input",calculate));
+  $("sourcePreview").classList.remove("hidden");
+  calculate();
+}
+
+function getLineData(){
+  const lines=[];
+  $("invoiceItems").querySelectorAll("tr").forEach(row=>{
+    const qty=Number(row.querySelector(".invoice-qty").value||0);
+    const rate=Number(row.querySelector(".invoice-rate").value||0);
+    if(qty<=0)return;
+    lines.push({
+      itemId:row.dataset.itemid,
+      itemName:row.dataset.name,
+      itemCode:row.dataset.code,
+      unit:row.dataset.unit,
+      budgetHead:row.dataset.budgethead,
+      availableQty:Number(row.dataset.available),
+      invoiceQty:qty,
+      rate,
+      amount:qty*rate
+    });
+  });
+  return lines;
+}
+
+function calculate(){
+  let subtotal=0;
+  $("invoiceItems").querySelectorAll("tr").forEach(row=>{
+    const qty=Number(row.querySelector(".invoice-qty").value||0);
+    const rate=Number(row.querySelector(".invoice-rate").value||0);
+    const amount=qty*rate;
+    subtotal+=amount;
+    row.querySelector(".line-amount").textContent=money(amount);
+    row.classList.toggle("invalid",qty>Number(row.dataset.available));
+  });
+
+  const vatRate=Number($("vatRate").value||0);
+  const aitRate=Number($("aitRate").value||0);
+  const tdsRate=Number($("tdsRate").value||0);
+  const adjustment=Number($("adjustment").value||0);
+  const vat=subtotal*vatRate/100;
+  const ait=subtotal*aitRate/100;
+  const tds=subtotal*tdsRate/100;
+  const net=subtotal+vat-ait-tds+adjustment;
+
+  $("calcSubtotal").textContent=money(subtotal);
+  $("calcVAT").textContent=money(vat);
+  $("calcAIT").textContent=money(ait);
+  $("calcTDS").textContent=money(tds);
+  $("calcAdjustment").textContent=money(adjustment);
+  $("calcNet").textContent=money(net);
+  return {subtotal,vatRate,aitRate,tdsRate,vat,ait,tds,adjustment,net};
+}
+
+$("poSelect").addEventListener("change",e=>showPO(e.target.value));
+$("grnSelect").addEventListener("change",e=>showGRN(e.target.value));
+["vatRate","aitRate","tdsRate","adjustment"].forEach(id=>$(id).addEventListener("input",calculate));
+
+$("attachment").addEventListener("change",e=>{
+  $("attachmentName").textContent=e.target.files[0]?.name||"Choose invoice file";
+});
+
+$("createForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!selectedPO||!selectedGRN)return alert("Select a Purchase Order and GRN.");
+  if(String(selectedGRN.poId)!==idOf(selectedPO))return alert("Selected GRN does not belong to this PO.");
+  if(!$("invoiceNumber").value.trim())return alert("Enter vendor invoice number.");
+  if(!$("invoiceDate").value)return alert("Select invoice date.");
+
+  const lines=getLineData();
+  if(!lines.length)return alert("Enter invoice quantity for at least one item.");
+
+  for(const line of lines){
+    if(line.invoiceQty>line.availableQty+0.000001)
+      return alert(`Invoice quantity exceeds available accepted quantity for ${line.itemName}.`);
+  }
+
+  const calc=calculate();
+  if(calc.net<0)return alert("Net payable cannot be negative.");
+
+  // Recheck billed quantities before saving.
+  const latestGRN=grns().find(g=>idOf(g)===idOf(selectedGRN));
+  if(!latestGRN)return alert("GRN no longer exists. Refresh and try again.");
+
+  for(const line of lines){
+    const source=grnItems(latestGRN).find(x=>{
+      if(line.itemId&&x.itemId)return String(x.itemId)===line.itemId;
+      return String(x.itemName||"").toLowerCase()===line.itemName.toLowerCase();
+    });
+    if(!source)return alert(`GRN item not found: ${line.itemName}`);
+    const latestAvailable=Number(source.acceptedQty||0)-alreadyBilled(idOf(latestGRN),source);
+    if(line.invoiceQty>latestAvailable+0.000001)
+      return alert(`Only ${latestAvailable} accepted quantity remains available for billing: ${line.itemName}.`);
+  }
+
+  const now=new Date().toISOString();
+  const invoice={
+    id:uid(),
+    internalReference:nextInvoiceReference(),
+    invoiceNumber:$("invoiceNumber").value.trim(),
+    vendorReference:$("vendorReference").value.trim(),
+    poId:idOf(selectedPO),
+    poNumber:selectedPO.poNumber,
+    grnId:idOf(selectedGRN),
+    grnNumber:selectedGRN.grnNumber,
+    prId:selectedPO.prId||"",
+    prNumber:selectedPO.prNumber||"",
+    rfqId:selectedPO.rfqId||"",
+    vendorId:selectedPO.vendorId||"",
+    vendorName:selectedPO.vendorName||selectedGRN.vendorName||"",
+    projectName:selectedPO.projectName||"",
+    tower:selectedPO.tower||selectedGRN.tower||"",
+    phase:selectedPO.phase||selectedGRN.phase||"",
+    budgetHead:[...new Set(lines.map(line=>line.budgetHead).filter(Boolean))].length===1?lines.find(line=>line.budgetHead)?.budgetHead:"",
+    invoiceDate:$("invoiceDate").value,
+    dueDate:$("dueDate").value,
+    attachmentName:$("attachment").files[0]?.name||"",
+    items:lines,
+    subtotal:calc.subtotal,
+    vatRate:calc.vatRate,
+    vatAmount:calc.vat,
+    aitRate:calc.aitRate,
+    aitAmount:calc.ait,
+    tdsRate:calc.tdsRate,
+    tdsAmount:calc.tds,
+    adjustment:calc.adjustment,
+    netPayable:calc.net,
+    taxNotes:$("taxNotes").value.trim(),
+    remarks:$("remarks").value.trim(),
+    status:"Draft",
+    createdAt:now,
+    updatedAt:now,
+    createdBy:"Demo User",
+    history:[{
+      action:"Invoice Captured",
+      status:"Draft",
+      remarks:"Vendor invoice captured and linked to PO and GRN.",
+      by:"Demo User",
+      at:now
+    }]
+  };
+
+  const all=invoices();
+  all.push(invoice);
+  write(KEYS.invoices,all);
+  closeModal("createModal");
+  renderAll();
+  alert(`Invoice ${invoice.invoiceNumber} captured successfully.`);
+});
+
+function viewInvoice(id){
+  const i=invoices().find(x=>idOf(x)===String(id));
+  if(!i)return;
+  activeDetailId=id;
+
+  $("detailContent").innerHTML=`
+    <div class="topbar">
+      <div><h1 style="font-size:22px">VENDOR INVOICE</h1><p class="subtitle">${esc(i.invoiceNumber)} · ${esc(i.internalReference)}</p></div>
+      <span class="badge ${statusClass(i.status)}">${esc(i.status)}</span>
+    </div>
+    <div class="info-grid">
+      <div class="info-box"><small>Vendor</small><strong>${esc(i.vendorName)}</strong></div>
+      <div class="info-box"><small>PO Reference</small><strong>${esc(i.poNumber)}</strong></div>
+      <div class="info-box"><small>GRN Reference</small><strong>${esc(i.grnNumber)}</strong></div>
+      <div class="info-box"><small>Project</small><strong>${esc(i.projectName||"—")}</strong></div>
+      <div class="info-box"><small>Invoice Date</small><strong>${esc(i.invoiceDate||"—")}</strong></div>
+      <div class="info-box"><small>Due Date</small><strong>${esc(i.dueDate||"—")}</strong></div>
+      <div class="info-box"><small>Vendor Reference</small><strong>${esc(i.vendorReference||"—")}</strong></div>
+      <div class="info-box"><small>Attachment Filename</small><strong>${esc(i.attachmentName||"No attachment")}</strong></div>
+    </div>
+    <div class="section-title">Invoice Items</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Code</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>${getLineDataFor(i).map(line=>`
+        <tr><td><strong>${esc(line.itemName)}</strong></td><td>${esc(line.itemCode||"—")}</td>
+        <td>${esc(line.unit||"—")}</td><td>${line.invoiceQty}</td><td>${money(line.rate)}</td><td>${money(line.amount)}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="section-title">Tax & Net Payable Calculation</div>
+    <div class="total-box">
+      <div class="total-line"><span>Subtotal</span><strong>${money(i.subtotal)}</strong></div>
+      <div class="total-line"><span>VAT (${Number(i.vatRate||0)}%)</span><strong>${money(i.vatAmount)}</strong></div>
+      <div class="total-line"><span>AIT (${Number(i.aitRate||0)}%)</span><strong>− ${money(i.aitAmount)}</strong></div>
+      <div class="total-line"><span>TDS (${Number(i.tdsRate||0)}%)</span><strong>− ${money(i.tdsAmount)}</strong></div>
+      <div class="total-line"><span>Other Adjustment</span><strong>${money(i.adjustment)}</strong></div>
+      <div class="total-line grand"><span>Net Payable</span><strong>${money(i.netPayable)}</strong></div>
+    </div>
+    <div class="section-title">Notes</div>
+    <p><strong>Tax Notes:</strong><br>${esc(i.taxNotes||"—")}</p>
+    <p><strong>Remarks:</strong><br>${esc(i.remarks||"—")}</p>
+    <div class="section-title">Activity History</div>
+    <div class="timeline">${(i.history||[]).slice().reverse().map(h=>`
+      <div class="timeline-item"><strong>${esc(h.action)}</strong><div>${esc(h.remarks||"")}</div><small>${esc(h.by||"")} · ${h.at?new Date(h.at).toLocaleString():""}</small></div>`).join("")}</div>
+    <div class="notice">Invoice status: ${esc(i.status)}. This invoice has not been paid by this module.</div>
+  `;
+  $("detailActions").innerHTML=`
+    <button class="btn" data-close="detailModal">Close</button>
+    <button class="btn" onclick="VendorInvoicePage.print('${esc(i.id)}')"><i data-lucide="printer"></i> Print</button>`;
+  showModal("detailModal");
+  lucide.createIcons();
+}
+
+function getLineDataFor(invoice){
+  return Array.isArray(invoice.items)?invoice.items:[];
+}
+
+function changeStatus(id){
+  const invoice=invoices().find(i=>idOf(i)===String(id));
+  if(!invoice)return;
+  $("statusInvoiceId").value=id;
+  $("newStatus").value=invoice.status||"Draft";
+  $("statusRemarks").value="";
+  showModal("statusModal");
+}
+
+$("statusForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("statusInvoiceId").value;
+  const next=$("newStatus").value;
+  const remarks=$("statusRemarks").value.trim();
+  if(!remarks)return alert("Enter status remarks.");
+
+  const all=invoices();
+  const index=all.findIndex(i=>idOf(i)===id);
+  if(index<0)return;
+
+  const current=all[index];
+  const now=new Date().toISOString();
+  all[index]={
+    ...current,
+    status:next,
+    updatedAt:now,
+    history:[...(current.history||[]),{
+      action:"Invoice Status Updated",
+      status:next,
+      remarks,
+      by:"Demo User",
+      at:now
+    }]
+  };
+  write(KEYS.invoices,all);
+  closeModal("statusModal");
+  renderAll();
+  if(activeDetailId===id)viewInvoice(id);
+});
+
+function printInvoice(id){
+  const i=invoices().find(x=>idOf(x)===String(id));
+  if(!i)return;
+  const w=window.open("","_blank","width=950,height=750");
+  if(!w)return alert("Please allow pop-ups to print the invoice.");
+
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(i.invoiceNumber)}</title>
+  <style>
+  body{font-family:Arial,sans-serif;color:#222;padding:35px;font-size:13px}
+  h1{font-size:24px;color:#600D07;margin-bottom:5px}
+  h2{font-size:15px;margin-top:25px;border-bottom:1px solid #ddd;padding-bottom:8px}
+  .muted{color:#666}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+  .cell{border:1px solid #ddd;padding:10px}.cell small{display:block;color:#666;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#f5f5f5}
+  .total{margin:15px 0 0 auto;width:280px}.total p{display:flex;justify-content:space-between}
+  </style>  </head><body>
+  <h1>VENDOR INVOICE RECORD</h1><div class="muted">${esc(i.internalReference)}</div>
+  <div class="grid">
+    <div class="cell"><small>Invoice Number</small><strong>${esc(i.invoiceNumber)}</strong></div>
+    <div class="cell"><small>Vendor</small><strong>${esc(i.vendorName)}</strong></div>
+    <div class="cell"><small>Invoice Date</small><strong>${esc(i.invoiceDate)}</strong></div>
+    <div class="cell"><small>PO Reference</small><strong>${esc(i.poNumber)}</strong></div>
+    <div class="cell"><small>GRN Reference</small><strong>${esc(i.grnNumber)}</strong></div>
+    <div class="cell"><small>Due Date</small><strong>${esc(i.dueDate||"—")}</strong></div>
+  </div>
+  <h2>Invoice Items</h2>
+  <table><thead><tr><th>Item</th><th>Code</th><th>Unit</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+  <tbody>${getLineDataFor(i).map(l=>`<tr><td>${esc(l.itemName)}</td><td>${esc(l.itemCode||"—")}</td><td>${esc(l.unit||"—")}</td><td>${l.invoiceQty}</td><td>${money(l.rate)}</td><td>${money(l.amount)}</td></tr>`).join("")}</tbody></table>
+  <div class="total">
+    <p>Subtotal: <strong>${money(i.subtotal)}</strong></p>
+    <p>VAT: <strong>${money(i.vatAmount)}</strong></p>
+    <p>AIT: <strong>− ${money(i.aitAmount)}</strong></p>
+    <p>TDS: <strong>− ${money(i.tdsAmount)}</strong></p>
+    <p>Adjustment: <strong>${money(i.adjustment)}</strong></p>
+    <h3>Net Payable: ${money(i.netPayable)}</h3>
+  </div>
+  <p><strong>Tax Notes:</strong> ${esc(i.taxNotes||"—")}</p>
+  <p><strong>Remarks:</strong> ${esc(i.remarks||"—")}</p>
+  <script>window.onload=()=>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function exportCSV(){
+  const all=invoices();
+  if(!all.length)return alert("No invoices to export.");
+  const headers=["Internal Reference","Invoice Number","Vendor","PO Number","GRN Number","Invoice Date","Due Date","Subtotal","VAT","AIT","TDS","Net Payable","Status"];
+  const rows=all.map(i=>[
+    i.internalReference,i.invoiceNumber,i.vendorName,i.poNumber,i.grnNumber,
+    i.invoiceDate,i.dueDate,i.subtotal,i.vatAmount,i.aitAmount,i.tdsAmount,i.netPayable,i.status
+  ]);
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="vendor-invoices.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("createBtn").addEventListener("click",openCreate);
+$("exportBtn").addEventListener("click",exportCSV);
+["searchInput","statusFilter","vendorFilter"].forEach(id=>{
+  $(id).addEventListener("input",renderTable);
+  $(id).addEventListener("change",renderTable);
+});
+
+window.VendorInvoicePage={
+  view:viewInvoice,
+  changeStatus,
+  print:printInvoice
+};
+
+renderAll();
+lucide.createIcons();
+})();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

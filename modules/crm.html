@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM & Lead Management | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#fff;
+  --bg:#F6F6F7;
+  --border:#E5E5E5;
+  --text:#252A34;
+  --muted:#858B96;
+  --green:#168653;
+  --orange:#D97706;
+  --blue:#2563EB;
+  --sidebar:250px;
+  --nav:68px;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+button{border:0}
+.topbar{height:var(--nav);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{width:220px;border-right:1px solid var(--border);height:100%;display:flex;align-items:center}
+.brand h2{font-size:21px;color:var(--primary);letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.top-left,.top-right{display:flex;align-items:center;gap:18px}
+.top-title{font-weight:600;font-size:15px}
+.user-chip{display:flex;align-items:center;gap:9px}
+.avatar{width:34px;height:34px;background:#FCE7E8;color:var(--dark-red);display:grid;place-items:center;font-weight:700;border-radius:50%!important}
+.user-chip small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.menu-btn{display:none;background:none;font-size:22px}
+.sidebar{position:fixed;top:var(--nav);bottom:0;left:0;width:var(--sidebar);background:#fff;border-right:1px solid var(--border);padding:22px 14px;overflow-y:auto;z-index:15}
+.side-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:1px;padding:0 12px;margin:10px 0}
+.side-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#59616D;font-size:13px;margin:3px 0}
+.side-link:hover,.side-link.active{background:#FFF0F0;color:var(--primary);font-weight:600}
+.side-link i{width:17px;height:17px}
+.main{margin-left:var(--sidebar);padding:calc(var(--nav) + 26px) 28px 40px;min-height:100vh}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-head h1{font-size:23px;font-weight:700}
+.page-head p{color:var(--muted);font-size:12px;margin-top:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;font-size:12px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.dark{background:var(--dark-red);border-color:var(--dark-red);color:#fff}
+.btn.danger{color:var(--primary);border-color:#F8BFC2}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border)}
+.stat{padding:18px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:13px}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-head h3{font-size:14px}
+.panel-head p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.field{height:38px;border:1px solid var(--border);background:#fff;padding:0 11px;outline:none;color:var(--text);font-size:12px;min-width:130px}
+.field:focus,textarea:focus{border-color:var(--primary)}
+.search{position:relative;flex:1;min-width:180px}
+.search input{width:100%;padding-left:34px}
+.search i{position:absolute;left:11px;top:11px;color:var(--muted);width:15px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;background:#FAFAFA;color:#777F8B;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:12px 11px;border-bottom:1px solid var(--border)}
+td{padding:13px 11px;border-bottom:1px solid #EEE;font-size:12px}
+tbody tr:hover{background:#FFF9F9}
+.name-cell{font-weight:600}
+.sub{font-size:10px;color:var(--muted);margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;font-size:10px;font-weight:600;background:#F1F2F4;color:#626A75}
+.badge.red{background:#FDE8E9;color:#C4000B}
+.badge.green{background:#E5F5EC;color:#147A48}
+.badge.orange{background:#FFF3DB;color:#A65D00}
+.badge.blue{background:#E8F0FF;color:#2459B3}
+.badge.dark{background:#F1E8E7;color:var(--dark-red)}
+.pipeline{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.stage-col{background:#F8F8F9;border:1px solid var(--border);min-height:180px;padding:10px}
+.stage-title{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:10px}
+.stage-count{background:#E9EAED;padding:3px 7px;font-size:10px}
+.lead-card{background:#fff;border:1px solid var(--border);padding:11px;margin-bottom:8px;cursor:pointer}
+.lead-card:hover{border-color:#F5A5A9}
+.lead-card strong{font-size:11px;display:block}
+.lead-card small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.lead-card .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#15151580;z-index:50;align-items:center;justify-content:center;padding:15px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:680px;max-height:92vh;overflow-y:auto}
+.modal.large{max-width:850px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:16px}
+.close{background:none;color:#777;font-size:23px}
+.modal-body{padding:20px 22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);padding:10px;font-size:12px;outline:none;background:#fff}
+.form-group textarea{min-height:78px;resize:vertical}
+.form-group.full{grid-column:1/-1}
+.required{color:var(--primary)}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.detail-item{border-bottom:1px solid #EEE;padding:10px 0}
+.detail-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.detail-item strong{font-size:12px}
+.timeline{border-left:2px solid #F4C6C8;margin:15px 0 0 7px;padding-left:18px}
+.timeline-item{position:relative;padding:0 0 17px}
+.timeline-item:before{content:"";position:absolute;width:9px;height:9px;background:var(--primary);left:-23.5px;top:2px;border-radius:50%!important}
+.timeline-item strong{font-size:11px}
+.timeline-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.toast{position:fixed;right:22px;bottom:22px;background:#242424;color:#fff;padding:13px 18px;font-size:12px;z-index:90;display:none}
+.toast.show{display:block}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 13px;background:none;color:var(--muted);font-size:12px;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--primary);border-color:var(--primary);font-weight:700}
+.notice{background:#FFF8E9;border:1px solid #F4E0B7;padding:12px;font-size:11px;color:#815B18;margin-bottom:16px;line-height:1.6}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .menu-btn{display:block}.brand{width:auto;border:0}.brand h2{font-size:18px}
+ .top-title{display:none}.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;padding:calc(var(--nav) + 20px) 14px 30px}
+ .page-head{flex-direction:column}.actions{width:100%}.actions .btn{flex:1}
+ .stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}
+ .form-grid,.detail-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}
+ .topbar{padding:0 14px}
+}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.user-chip>div:last-child{display:none}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <button class="menu-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+    <div class="brand"><div><h2>Estate ERP</h2><small>REAL ESTATE MANAGEMENT</small></div></div>
+    <div class="top-title">CRM & Lead Management</div>
+  </div>
+  <div class="top-right">
+    <div class="user-chip">
+      <div class="avatar">MH</div>
+      <div><strong style="font-size:12px">Mehedi Hasan</strong><small>Sales Manager</small></div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-label">MAIN MENU</div>
+  <a class="side-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+  <a class="side-link" href="hrms.html"><i data-lucide="users"></i> HRMS</a>
+  <div class="side-label">CRM MANAGEMENT</div>
+  <a class="side-link" href="crm.html"><i data-lucide="chart-no-axes-combined"></i> Overview</a>
+  <a class="side-link active" href="crm.html?page=leads"><i data-lucide="user-round-search"></i> Lead Management</a>
+  <a class="side-link" href="crm.html?page=customers"><i data-lucide="contact-round"></i> Customers</a>
+  <a class="side-link" href="followups.html"><i data-lucide="calendar-clock"></i> Follow-ups</a>
+  <a class="side-link" href="communication-log.html"><i data-lucide="messages-square"></i> Communication Log</a>
+  <a class="side-link" href="crm-analytics.html"><i data-lucide="chart-pie"></i> CRM Analytics</a>
+  <a class="side-link" href="quotation-offer.html"><i data-lucide="file-text"></i> Quotations & Offers</a>
+  <a class="side-link" href="booking.html"><i data-lucide="bookmark-check"></i> Reservations</a>
+  <div class="side-label">OTHER MODULES</div>
+  <a class="side-link" href="attendance.html"><i data-lucide="calendar-check"></i> Attendance</a>
+</aside>
+
+<main class="main">
+  <div class="page-head">
+    <div>
+      <h1 id="pageTitle">CRM Overview</h1>
+      <p id="pageSubtitle">Manage buyer and seller relationships, leads and sales opportunities.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportLeads()"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn primary" onclick="openLeadModal()"><i data-lucide="plus"></i> Add New Lead</button>
+    </div>
+  </div>
+
+  <section id="overviewPage">
+    <div class="stats">
+      <div class="stat"><div class="stat-top">Total Leads <span class="stat-icon"><i data-lucide="users"></i></span></div><strong id="statTotal">0</strong><small>All buyer and seller leads</small></div>
+      <div class="stat"><div class="stat-top">New Leads <span class="stat-icon"><i data-lucide="user-plus"></i></span></div><strong id="statNew">0</strong><small>Awaiting first contact</small></div>
+      <div class="stat"><div class="stat-top">Active Opportunities <span class="stat-icon"><i data-lucide="trending-up"></i></span></div><strong id="statActive">0</strong><small>Contacted to negotiation</small></div>
+      <div class="stat"><div class="stat-top">Converted Leads <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="statWon">0</strong><small>Sold or booked</small></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Lead Pipeline</h3><p>Current distribution of leads by sales stage</p></div><a class="btn small" href="crm.html?page=leads">View All Leads <i data-lucide="arrow-right"></i></a></div>
+      <div class="pipeline" id="overviewPipeline"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Recent Leads</h3><p>Latest leads added to your CRM</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Lead</th><th>Type</th><th>Source</th><th>Project</th><th>Stage</th><th>Assigned Agent</th></tr></thead>
+        <tbody id="recentLeads"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="leadsPage" style="display:none">
+    <div class="stats">
+      <div class="stat"><div class="stat-top">Total Leads</div><strong id="leadTotal">0</strong></div>
+      <div class="stat"><div class="stat-top">Buyer Leads</div><strong id="buyerTotal">0</strong></div>
+      <div class="stat"><div class="stat-top">Seller Leads</div><strong id="sellerTotal">0</strong></div>
+      <div class="stat"><div class="stat-top">Unassigned</div><strong id="unassignedTotal">0</strong></div>
+    </div>
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="list" onclick="switchLeadTab('list')">Lead List</button>
+        <button class="tab" data-tab="pipeline" onclick="switchLeadTab('pipeline')">Pipeline Board</button>
+      </div>
+      <div id="leadListView">
+        <div class="filters">
+          <div class="search"><i data-lucide="search"></i><input class="field" id="leadSearch" placeholder="Search name, phone, email..." oninput="renderLeads()"></div>
+          <select class="field" id="filterType" onchange="renderLeads()"><option value="">All Types</option><option>Buyer</option><option>Seller</option></select>
+          <select class="field" id="filterStage" onchange="renderLeads()"><option value="">All Stages</option></select>
+          <select class="field" id="filterSource" onchange="renderLeads()"><option value="">All Sources</option><option>Website</option><option>Facebook</option><option>Referral</option><option>Walk-in</option><option>Property Portal</option><option>Import</option><option>Other</option></select>
+          <select class="field" id="filterAgent" onchange="renderLeads()"><option value="">All Agents</option></select>
+          <button class="btn small" onclick="resetFilters()">Reset</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Lead Information</th><th>Type</th><th>Source</th><th>Project</th><th>Stage</th><th>Assigned To</th><th>Next Follow-up</th><th>Actions</th></tr></thead>
+          <tbody id="leadTable"></tbody>
+        </table></div>
+        <div id="leadCount" class="sub" style="padding-top:12px"></div>
+      </div>
+      <div id="leadPipelineView" style="display:none"><div class="pipeline" id="leadPipeline"></div></div>
+    </div>
+  </section>
+
+  <section id="placeholderPage" style="display:none">
+    <div class="panel">
+      <div class="notice">This section is part of the CRM workflow. We are building the CRM features in the order defined in the project work plan. Lead Management is available now; this section will be connected to the same lead and customer records in the next steps.</div>
+      <h3 id="placeholderTitle">Coming next</h3>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px">This section has not been implemented yet. Its navigation is ready for the next development step.</p>
+    </div>
+  </section>
+</main>
+
+<!-- LEAD FORM -->
+<div class="modal-backdrop" id="leadModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="leadModalTitle">Add New Lead</h3><button class="close" onclick="closeModal('leadModal')">&times;</button></div>
+    <form id="leadForm">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Lead Type <span class="required">*</span></label><select id="leadType" required><option value="Buyer">Buyer</option><option value="Seller">Seller</option></select></div>
+          <div class="form-group"><label>Full Name <span class="required">*</span></label><input id="leadName" required placeholder="Enter full name"></div>
+          <div class="form-group"><label>Phone Number <span class="required">*</span></label><input id="leadPhone" required placeholder="01XXXXXXXXX"></div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="leadEmail" placeholder="name@example.com"></div>
+          <div class="form-group"><label>Lead Source <span class="required">*</span></label><select id="leadSource" required><option>Website</option><option>Facebook</option><option>Referral</option><option>Walk-in</option><option>Property Portal</option><option>Import</option><option>Other</option></select></div>
+          <div class="form-group"><label>Project / Area</label><select id="leadProject"><option value="">Select project</option><option>Green Valley Residence</option><option>Lake View Heights</option><option>Urban Square</option><option>Sunrise Garden</option><option>Other / Not specified</option></select></div>
+          <div class="form-group"><label>Assign Agent</label><select id="leadAgent"><option value="">Unassigned</option></select></div>
+          <div class="form-group"><label>Initial Stage</label><select id="leadStage"><option>New</option><option>Contacted</option><option>Visit Scheduled</option><option>Negotiation</option></select></div>
+          <div class="form-group"><label>Estimated Budget (BDT)</label><input type="number" id="leadBudget" min="0" placeholder="e.g. 8000000"></div>
+          <div class="form-group"><label>Next Follow-up Date</label><input type="date" id="leadFollowup"></div>
+          <div class="form-group full"><label>Notes</label><textarea id="leadNotes" placeholder="Requirements, preferred location, seller property details..."></textarea></div>
+        </div>
+        <p id="duplicateWarning" style="display:none;color:var(--primary);font-size:11px;margin-top:12px"></p>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('leadModal')">Cancel</button><button class="btn primary" type="submit">Save Lead</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- LEAD DETAILS -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal large">
+    <div class="modal-head"><h3>Lead Details</h3><button class="close" onclick="closeModal('detailModal')">&times;</button></div>
+    <div class="modal-body" id="leadDetails"></div>
+    <div class="modal-foot" id="detailActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CRM LEAD MANAGEMENT
+   Storage: estateERP_crmLeads
+   Connected later: Customers, Follow-ups, Quotations,
+   Reservations, Legal Verification and CRM Analytics.
+========================================================= */
+
+const STORAGE_KEY = "estateERP_crmLeads";
+const STAGES = ["New","Contacted","Visit Scheduled","Negotiation","Booking","Sold","Lost"];
+const AGENTS = ["Mehedi Hasan","Rahim Ahmed","Nusrat Jahan","Sabbir Hossain","Tanvir Islam"];
+const SOURCES = ["Website","Facebook","Referral","Walk-in","Property Portal","Import","Other"];
+
+let leads = [];
+let editingLeadId = null;
+let selectedLeadId = null;
+
+function uid(){return "LD-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateTime(){return new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}
+function escapeHTML(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function money(value){
+  return value ? "৳ "+Number(value).toLocaleString("en-BD") : "—";
+}
+function saveLeads(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(leads));
+}
+function loadLeads(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(Array.isArray(saved)){leads=saved;return}
+  }catch(e){}
+  leads=[
+    {id:"LD-1001",type:"Buyer",name:"Arif Hossain",phone:"01712345678",email:"arif@example.com",source:"Website",project:"Green Valley Residence",agent:"Mehedi Hasan",stage:"New",budget:8500000,followup:today(),notes:"Looking for a 3-bedroom apartment.",createdAt:dateTime(),history:[{stage:"New",date:dateTime(),note:"Lead created"}]},
+    {id:"LD-1002",type:"Buyer",name:"Samia Rahman",phone:"01812345678",email:"samia@example.com",source:"Facebook",project:"Lake View Heights",agent:"Nusrat Jahan",stage:"Contacted",budget:6500000,followup:today(),notes:"Interested in lake-facing units.",createdAt:dateTime(),history:[{stage:"New",date:dateTime(),note:"Lead created"},{stage:"Contacted",date:dateTime(),note:"Initial phone call completed"}]},
+    {id:"LD-1003",type:"Seller",name:"Kamal Uddin",phone:"01912345678",email:"kamal@example.com",source:"Referral",project:"Dhaka - Uttara",agent:"Rahim Ahmed",stage:"Negotiation",budget:12000000,followup:"",notes:"Wants to list a residential property. Ownership documents to be collected.",createdAt:dateTime(),history:[{stage:"New",date:dateTime(),note:"Seller lead created"},{stage:"Contacted",date:dateTime(),note:"Seller contacted"},{stage:"Negotiation",date:dateTime(),note:"Discussing listing terms"}]},
+    {id:"LD-1004",type:"Buyer",name:"Farzana Akter",phone:"01612345678",email:"farzana@example.com",source:"Walk-in",project:"Urban Square",agent:"Sabbir Hossain",stage:"Visit Scheduled",budget:9500000,followup:today(),notes:"Site visit requested.",createdAt:dateTime(),history:[{stage:"New",date:dateTime(),note:"Walk-in inquiry"},{stage:"Contacted",date:dateTime(),note:"Contacted at office"},{stage:"Visit Scheduled",date:dateTime(),note:"Site visit arranged"}]},
+    {id:"LD-1005",type:"Buyer",name:"Tanvir Ahmed",phone:"01512345678",email:"",source:"Property Portal",project:"Sunrise Garden",agent:"Tanvir Islam",stage:"Booking",budget:7200000,followup:"",notes:"Reservation discussion in progress.",createdAt:dateTime(),history:[{stage:"New",date:dateTime(),note:"Portal inquiry"},{stage:"Contacted",date:dateTime(),note:"Contacted"},{stage:"Visit Scheduled",date:dateTime(),note:"Visited site"},{stage:"Negotiation",date:dateTime(),note:"Price negotiated"},{stage:"Booking",date:dateTime(),note:"Moved to booking stage"}]}
+  ];
+  saveLeads();
+}
+
+function init(){
+  loadLeads();
+  const params=new URLSearchParams(location.search);
+  const page=params.get("page")||"overview";
+  showPage(page);
+  populateFilters();
+  renderAll();
+  document.getElementById("leadType").addEventListener("change",checkDuplicate);
+  document.getElementById("leadPhone").addEventListener("input",checkDuplicate);
+  document.getElementById("leadEmail").addEventListener("input",checkDuplicate);
+  document.getElementById("leadForm").addEventListener("submit",submitLead);
+  if(window.lucide)lucide.createIcons();
+}
+
+function showPage(page){
+  const overview=page==="overview";
+  const leadPage=page==="leads";
+  document.getElementById("overviewPage").style.display=overview?"block":"none";
+  document.getElementById("leadsPage").style.display=leadPage?"block":"none";
+  document.getElementById("placeholderPage").style.display=(!overview&&!leadPage)?"block":"none";
+  const titles={
+    overview:["CRM Overview","Manage buyer and seller relationships, leads and sales opportunities."],
+    leads:["Lead Management","Capture, assign and manage buyer and seller leads through the sales pipeline."],
+    customers:["Customers","Central customer profiles and relationship history."],
+    followups:["Follow-ups","Schedule reminders and track next actions for every lead."],
+    communications:["Communication Log","Track calls, WhatsApp notes, emails and meeting records."],
+    quotations:["Quotations & Offers","Prepare quotations, manage offers and track discount approvals."],
+    reservations:["Reservations","Manage reservation fees, unit locks and expiry rules."]
+  };
+  const title=titles[page]||titles.overview;
+  document.getElementById("pageTitle").textContent=title[0];
+  document.getElementById("pageSubtitle").textContent=title[1];
+  document.getElementById("placeholderTitle").textContent=title[0]+" — Coming Next";
+  document.querySelectorAll(".side-link").forEach(a=>a.classList.remove("active"));
+  const current=document.querySelector(`.side-link[href="crm.html${page==="overview"?"":"?page="+page}"]`);
+  if(current)current.classList.add("active");
+}
+
+function renderAll(){
+  renderStats();
+  renderOverviewPipeline();
+  renderRecentLeads();
+  renderLeadStats();
+  renderLeads();
+  renderLeadPipeline();
+  if(window.lucide)lucide.createIcons();
+}
+function renderStats(){
+  document.getElementById("statTotal").textContent=leads.length;
+  document.getElementById("statNew").textContent=leads.filter(l=>l.stage==="New").length;
+  document.getElementById("statActive").textContent=leads.filter(l=>["Contacted","Visit Scheduled","Negotiation"].includes(l.stage)).length;
+  document.getElementById("statWon").textContent=leads.filter(l=>["Booking","Sold"].includes(l.stage)).length;
+}
+function renderLeadStats(){
+  document.getElementById("leadTotal").textContent=leads.length;
+  document.getElementById("buyerTotal").textContent=leads.filter(l=>l.type==="Buyer").length;
+  document.getElementById("sellerTotal").textContent=leads.filter(l=>l.type==="Seller").length;
+  document.getElementById("unassignedTotal").textContent=leads.filter(l=>!l.agent).length;
+}
+function stageClass(stage){
+  if(stage==="Sold")return "green";
+  if(stage==="Lost")return "red";
+  if(stage==="Booking")return "dark";
+  if(stage==="Negotiation")return "orange";
+  if(stage==="Contacted"||stage==="Visit Scheduled")return "blue";
+  return "";
+}
+function renderOverviewPipeline(){
+  document.getElementById("overviewPipeline").innerHTML=STAGES.map(stage=>{
+    const count=leads.filter(l=>l.stage===stage).length;
+    return `<div class="stage-col"><div class="stage-title">${stage}<span class="stage-count">${count}</span></div>
+      <div style="font-size:10px;color:var(--muted)">Leads in this stage</div></div>`;
+  }).join("");
+}
+function renderRecentLeads(){
+  const recent=[...leads].sort((a,b)=>b.id.localeCompare(a.id)).slice(0,5);
+  document.getElementById("recentLeads").innerHTML=recent.length?recent.map(l=>`
+    <tr onclick="openDetails('${l.id}')" style="cursor:pointer">
+      <td><div class="name-cell">${escapeHTML(l.name)}</div><div class="sub">${escapeHTML(l.phone)}</div></td>
+      <td><span class="badge ${l.type==="Seller"?"orange":"blue"}">${l.type}</span></td>
+      <td>${escapeHTML(l.source)}</td><td>${escapeHTML(l.project||"—")}</td>
+      <td><span class="badge ${stageClass(l.stage)}">${escapeHTML(l.stage)}</span></td>
+      <td>${escapeHTML(l.agent||"Unassigned")}</td>
+    </tr>`).join(""):`<tr><td colspan="6" class="empty">No leads found.</td></tr>`;
+}
+function populateFilters(){
+  document.getElementById("filterStage").innerHTML='<option value="">All Stages</option>'+STAGES.map(s=>`<option>${s}</option>`).join("");
+  document.getElementById("filterAgent").innerHTML='<option value="">All Agents</option>'+AGENTS.map(a=>`<option>${a}</option>`).join("");
+  document.getElementById("leadAgent").innerHTML='<option value="">Unassigned</option>'+AGENTS.map(a=>`<option>${a}</option>`).join("");
+}
+function filteredLeads(){
+  const q=(document.getElementById("leadSearch").value||"").toLowerCase();
+  const type=document.getElementById("filterType").value;
+  const stage=document.getElementById("filterStage").value;
+  const source=document.getElementById("filterSource").value;
+  const agent=document.getElementById("filterAgent").value;
+  return leads.filter(l=>{
+    const matchSearch=[l.name,l.phone,l.email,l.id,l.project].join(" ").toLowerCase().includes(q);
+    return matchSearch&&(!type||l.type===type)&&(!stage||l.stage===stage)&&(!source||l.source===source)&&(!agent||l.agent===agent);
+  }).sort((a,b)=>b.id.localeCompare(a.id));
+}
+function renderLeads(){
+  const rows=filteredLeads();
+  document.getElementById("leadTable").innerHTML=rows.length?rows.map(l=>`
+    <tr>
+      <td><div class="name-cell">${escapeHTML(l.name)}</div><div class="sub">${escapeHTML(l.phone)} · ${escapeHTML(l.id)}</div></td>
+      <td><span class="badge ${l.type==="Seller"?"orange":"blue"}">${l.type}</span></td>
+      <td>${escapeHTML(l.source)}</td><td>${escapeHTML(l.project||"—")}</td>
+      <td><span class="badge ${stageClass(l.stage)}">${escapeHTML(l.stage)}</span></td>
+      <td>${escapeHTML(l.agent||"Unassigned")}</td>
+      <td>${escapeHTML(l.followup||"—")}</td>
+      <td><button class="btn small" onclick="openDetails('${l.id}')">View</button> <button class="btn small" onclick="editLead('${l.id}')">Edit</button></td>
+    </tr>`).join(""):`<tr><td colspan="8" class="empty">No matching leads found.</td></tr>`;
+  document.getElementById("leadCount").textContent=`Showing ${rows.length} of ${leads.length} leads`;
+}
+function renderLeadPipeline(){
+  document.getElementById("leadPipeline").innerHTML=STAGES.map(stage=>{
+    const items=leads.filter(l=>l.stage===stage);
+    return `<div class="stage-col"><div class="stage-title">${stage}<span class="stage-count">${items.length}</span></div>
+      ${items.map(l=>`<div class="lead-card" onclick="openDetails('${l.id}')">
+        <strong>${escapeHTML(l.name)}</strong><small>${escapeHTML(l.type)} · ${escapeHTML(l.project||"No project")}</small>
+        <div class="card-foot"><span class="sub">${escapeHTML(l.agent||"Unassigned")}</span><span class="sub">${escapeHTML(l.id)}</span></div>
+      </div>`).join("")||'<div class="sub">No leads</div>'}
+    </div>`;
+  }).join("");
+}
+function switchLeadTab(tab){
+  document.getElementById("leadListView").style.display=tab==="list"?"block":"none";
+  document.getElementById("leadPipelineView").style.display=tab==="pipeline"?"block":"none";
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+}
+function resetFilters(){
+  ["leadSearch","filterType","filterStage","filterSource","filterAgent"].forEach(id=>document.getElementById(id).value="");
+  renderLeads();
+}
+function openLeadModal(){
+  editingLeadId=null;
+  document.getElementById("leadForm").reset();
+  document.getElementById("leadModalTitle").textContent="Add New Lead";
+  document.getElementById("leadStage").value="New";
+  document.getElementById("duplicateWarning").style.display="none";
+  document.getElementById("leadModal").classList.add("show");
+}
+function editLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  editingLeadId=id;
+  document.getElementById("leadForm").reset();
+  document.getElementById("leadModalTitle").textContent="Edit Lead";
+  const fields={leadType:"type",leadName:"name",leadPhone:"phone",leadEmail:"email",leadSource:"source",leadProject:"project",leadAgent:"agent",leadStage:"stage",leadBudget:"budget",leadFollowup:"followup",leadNotes:"notes"};
+  Object.entries(fields).forEach(([input,key])=>document.getElementById(input).value=l[key]??"");
+  document.getElementById("duplicateWarning").style.display="none";
+  document.getElementById("leadModal").classList.add("show");
+}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function checkDuplicate(){
+  const phone=document.getElementById("leadPhone").value.trim();
+  const email=document.getElementById("leadEmail").value.trim().toLowerCase();
+  const warning=document.getElementById("duplicateWarning");
+  const match=leads.find(l=>l.id!==editingLeadId&&((phone&&l.phone===phone)||(email&&l.email&&l.email.toLowerCase()===email)));
+  if(match){
+    warning.textContent=`Possible duplicate found: ${match.name} (${match.id}). Check the existing lead before saving.`;
+    warning.style.display="block";
+  }else warning.style.display="none";
+}
+function submitLead(e){
+  e.preventDefault();
+  const phone=document.getElementById("leadPhone").value.trim();
+  const email=document.getElementById("leadEmail").value.trim().toLowerCase();
+  const duplicate=leads.find(l=>l.id!==editingLeadId&&((phone&&l.phone===phone)||(email&&l.email&&l.email.toLowerCase()===email)));
+  if(duplicate){
+    alert(`Duplicate lead detected. Existing record: ${duplicate.name} (${duplicate.id}).`);
+    return;
+  }
+  const stage=document.getElementById("leadStage").value;
+  const data={
+    type:document.getElementById("leadType").value,
+    name:document.getElementById("leadName").value.trim(),
+    phone,email,
+    source:document.getElementById("leadSource").value,
+    project:document.getElementById("leadProject").value,
+    agent:document.getElementById("leadAgent").value,
+    stage,
+    budget:Number(document.getElementById("leadBudget").value)||0,
+    followup:document.getElementById("leadFollowup").value,
+    notes:document.getElementById("leadNotes").value.trim()
+  };
+  if(!data.name||!data.phone){alert("Name and phone number are required.");return}
+  if(editingLeadId){
+    const l=leads.find(x=>x.id===editingLeadId);
+    if(!l)return;
+    const oldStage=l.stage;
+    Object.assign(l,data);
+    l.updatedAt=dateTime();
+    if(oldStage!==stage)l.history.push({stage,date:dateTime(),note:`Stage changed from ${oldStage} to ${stage}`});
+    showToast("Lead updated successfully");
+  }else{
+    const lead={id:uid(),...data,createdAt:dateTime(),history:[{stage,date:dateTime(),note:"Lead created"}]};
+    leads.unshift(lead);
+    showToast("New lead created successfully");
+  }
+  saveLeads();closeModal("leadModal");renderAll();
+}
+function openDetails(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  selectedLeadId=id;
+  document.getElementById("leadDetails").innerHTML=`
+    <div class="panel-head"><div><h3>${escapeHTML(l.name)}</h3><p>${escapeHTML(l.id)} · Created ${escapeHTML(l.createdAt||"")}</p></div><span class="badge ${stageClass(l.stage)}">${escapeHTML(l.stage)}</span></div>
+    <div class="detail-grid">
+      <div class="detail-item"><small>Lead Type</small><strong>${escapeHTML(l.type)}</strong></div>
+      <div class="detail-item"><small>Phone</small><strong>${escapeHTML(l.phone)}</strong></div>
+      <div class="detail-item"><small>Email</small><strong>${escapeHTML(l.email||"—")}</strong></div>
+      <div class="detail-item"><small>Lead Source</small><strong>${escapeHTML(l.source)}</strong></div>
+      <div class="detail-item"><small>Project / Area</small><strong>${escapeHTML(l.project||"—")}</strong></div>
+      <div class="detail-item"><small>Assigned Agent</small><strong>${escapeHTML(l.agent||"Unassigned")}</strong></div>
+      <div class="detail-item"><small>Estimated Budget</small><strong>${money(l.budget)}</strong></div>
+      <div class="detail-item"><small>Next Follow-up</small><strong>${escapeHTML(l.followup||"Not scheduled")}</strong></div>
+    </div>
+    <div style="margin-top:18px"><h3 style="font-size:13px;margin-bottom:8px">Notes</h3><p style="font-size:12px;color:#626A75;line-height:1.7">${escapeHTML(l.notes||"No notes added.")}</p></div>
+    <div style="margin-top:22px"><h3 style="font-size:13px">Stage History</h3><div class="timeline">${(l.history||[]).slice().reverse().map(h=>`<div class="timeline-item"><strong>${escapeHTML(h.stage)}</strong><small>${escapeHTML(h.date)} · ${escapeHTML(h.note||"")}</small></div>`).join("")}</div></div>
+    ${l.type==="Seller"?'<div class="notice" style="margin-top:15px">Seller lead handoff: after the seller listing intake feature is implemented, this record will be sent to Legal Verification for document review.</div>':""}
+  `;
+  document.getElementById("detailActions").innerHTML=`
+    <button class="btn" onclick="closeModal('detailModal')">Close</button>
+    <button class="btn" onclick="editLead('${l.id}');closeModal('detailModal')">Edit Lead</button>
+    <button class="btn primary" onclick="changeStage('${l.id}')">Change Stage</button>`;
+  document.getElementById("detailModal").classList.add("show");
+  if(window.lucide)lucide.createIcons();
+}
+function changeStage(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const next=prompt("Enter new stage:\n"+STAGES.join(" / "),l.stage);
+  if(!next)return;
+  const stage=STAGES.find(s=>s.toLowerCase()===next.trim().toLowerCase());
+  if(!stage){alert("Invalid stage. Choose: "+STAGES.join(", "));return}
+  if(stage===l.stage){showToast("Lead is already in this stage");return}
+  const previous=l.stage;l.stage=stage;
+  l.history.push({stage,date:dateTime(),note:`Stage changed from ${previous} to ${stage}`});
+  l.updatedAt=dateTime();saveLeads();openDetails(id);renderAll();showToast("Lead stage updated");
+}
+function exportLeads(){
+  if(!leads.length){showToast("No leads to export");return}
+  const headers=["Lead ID","Type","Name","Phone","Email","Source","Project","Agent","Stage","Budget","Next Follow-up","Notes"];
+  const values=leads.map(l=>[l.id,l.type,l.name,l.phone,l.email,l.source,l.project,l.agent,l.stage,l.budget,l.followup,l.notes]);
+  const csv=[headers,...values].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="estate-erp-crm-leads.csv";a.click();URL.revokeObjectURL(url);
+  showToast("Lead CSV exported");
+}
+function showToast(message){
+  const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2600);
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+document.querySelectorAll(".modal-backdrop").forEach(el=>el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.show").forEach(m=>m.classList.remove("show"))});
+
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

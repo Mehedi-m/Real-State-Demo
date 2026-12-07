@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking & Sales Management | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;
+  --dark:#600D07;
+  --bg:#f7f7f8;
+  --white:#fff;
+  --text:#252525;
+  --muted:#777;
+  --border:#e9e9e9;
+  --green:#16834a;
+  --orange:#d97706;
+  --red:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 15px;flex-shrink:0}
+.brand{font-size:20px;font-weight:800;color:var(--dark);padding:8px 10px 28px}
+.brand span{color:var(--primary)}
+.nav-label{font-size:11px;color:#999;font-weight:700;margin:18px 10px 9px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 11px;margin:3px 0;border-radius:7px;color:#555;text-decoration:none;font-size:13px}
+.nav a.active,.nav a:hover{background:#fff0f0;color:var(--primary)}
+.nav i{width:17px}
+.main{flex:1;min-width:0}
+.topbar{height:67px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.topbar small{color:var(--muted)}
+.user{font-size:13px;font-weight:700}
+.content{padding:27px;max-width:1500px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+h1{font-size:23px;margin:0 0 6px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:6px;padding:10px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-dark{background:var(--dark);color:white}
+.btn-light{background:#fff;border:1px solid var(--border);color:#444}
+.btn-danger{background:#fff0f0;color:var(--red)}
+.btn-success{background:#e8f7ee;color:var(--green)}
+.btn-sm{padding:7px 10px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:9px}
+.stat{padding:18px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:25px;font-weight:800;margin-top:9px}
+.stat-foot{font-size:11px;color:#999;margin-top:5px}
+.tabs{display:flex;gap:5px;overflow-x:auto;background:white;padding:7px;border:1px solid var(--border);border-radius:8px;margin-bottom:20px}
+.tab{border:0;background:transparent;color:#666;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.tab.active{background:#fff0f0;color:var(--primary)}
+.panel{padding:20px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.panel-title{font-size:15px;font-weight:800}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:12px;font-weight:700;color:#555}
+.field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:6px;padding:11px;background:white;font-size:12px;outline:none;color:#333}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{min-height:75px;resize:vertical}
+.full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{text-align:left;font-size:11px;color:#888;font-weight:700;padding:12px 10px;background:#fafafa;border-bottom:1px solid var(--border)}
+td{padding:13px 10px;border-bottom:1px solid #eee;font-size:12px;vertical-align:middle}
+td strong{font-size:12px}
+.muted{color:var(--muted);font-size:11px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#555;white-space:nowrap}
+.badge.green{background:#e8f7ee;color:#16834a}
+.badge.orange{background:#fff4df;color:#a16207}
+.badge.red{background:#ffebeb;color:#c62828}
+.badge.blue{background:#eaf2ff;color:#2863b5}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input,.toolbar select{padding:9px 11px;border:1px solid #ddd;border-radius:6px;background:white;font-size:12px}
+.toolbar input{min-width:190px}
+.hidden{display:none!important}
+.price-box{background:#fff8f8;border:1px solid #ffd7d7;border-radius:8px;padding:16px}
+.price-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:12px}
+.price-row.total{border-top:1px solid #f0caca;margin-top:8px;padding-top:13px;font-size:16px;font-weight:800;color:var(--dark)}
+.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f6dfad;border-radius:7px;color:#875b10;font-size:11px;line-height:1.6;margin-bottom:15px}
+.empty{text-align:center;color:#999;padding:35px;font-size:13px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal.open{display:flex}
+.modal-card{background:white;width:650px;max-width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{margin:0;font-size:17px}
+.close{border:0;background:#f3f3f3;border-radius:50%;width:30px;height:30px}
+.approval-card{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px}
+.approval-top{display:flex;justify-content:space-between;gap:10px}
+.approval-meta{font-size:11px;color:var(--muted);line-height:1.8;margin:12px 0}
+.approval-actions{display:flex;gap:8px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px}
+.step-dot{width:22px;height:22px;border-radius:50%;background:#eee;display:grid;place-items:center;font-size:10px}
+.step.done .step-dot{background:#e5f7eb;color:var(--green)}
+@media(max-width:950px){
+ .sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .sidebar{display:none}.content{padding:15px}.topbar{padding:0 15px}
+ .grid,.grid-3{grid-template-columns:1fr}.page-head{align-items:flex-start;flex-direction:column}
+ .stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">REAL<span>STATE</span> ERP</div>
+  <div class="nav-label">Main Menu</div>
+  <nav class="nav">
+    <a href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="crm.html"><i data-lucide="users"></i>CRM</a>
+    <a href="legal-verification.html"><i data-lucide="shield-check"></i>Legal Verification</a>
+    <a href="unit-inventory.html"><i data-lucide="building-2"></i>Unit Inventory</a>
+    <a href="quotation-offer.html"><i data-lucide="file-text"></i>Quotations & Offers</a>
+    <a class="active" href="unit-booking.html"><i data-lucide="calendar-check"></i>Booking & Sales</a>
+    <a href="crm-analytics.html"><i data-lucide="chart-no-axes-combined"></i>Sales Analytics</a>
+  </nav>
+  <div class="nav-label">Sales Management</div>
+  <nav class="nav">
+    <a href="customer-profile.html"><i data-lucide="contact"></i>Customer Profiles</a>
+    <a href="handover.html"><i data-lucide="key-round"></i>Handover</a>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><strong>Booking & Sales</strong><br><small>Price management · Booking · Installments</small></div>
+  <div class="user">Mehedi Hasan &nbsp; <span class="badge blue">Sales Admin</span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div>
+      <h1>Booking & Sales Management</h1>
+      <div class="subtitle">Manage price books, discounts, approvals and customer bookings.</div>
+    </div>
+    <button class="btn btn-primary" onclick="showTab('newBooking')"><i data-lucide="plus"></i> Create Booking</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total Bookings</div><div class="stat-value" id="statBookings">0</div><div class="stat-foot">All booking records</div></div>
+    <div class="stat"><div class="stat-label">Reserved / Booked</div><div class="stat-value" id="statActive">0</div><div class="stat-foot">Active unit commitments</div></div>
+    <div class="stat"><div class="stat-label">Discount Requests</div><div class="stat-value" id="statDiscounts">0</div><div class="stat-foot">Waiting for approval</div></div>
+    <div class="stat"><div class="stat-label">Total Sales Value</div><div class="stat-value" id="statSales">৳0</div><div class="stat-foot">Approved bookings</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview" onclick="showTab('overview')">Overview</button>
+    <button class="tab" data-tab="bookings" onclick="showTab('bookings')">Booking Register</button>
+    <button class="tab" data-tab="newBooking" onclick="showTab('newBooking')">New Booking</button>
+    <button class="tab" data-tab="pricebook" onclick="showTab('pricebook')">Price Book</button>
+    <button class="tab" data-tab="installments" onclick="showTab('installments')">Installment Plans</button>
+    <button class="tab" data-tab="approvals" onclick="showTab('approvals')">Discount Approvals</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="tab-overview">
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Recent Bookings</div><div class="panel-sub">Latest customer booking activities</div></div><button class="btn btn-light btn-sm" onclick="showTab('bookings')">View All</button></div>
+        <div id="recentBookings"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Pending Discount Approvals</div><div class="panel-sub">Requests requiring management action</div></div><button class="btn btn-light btn-sm" onclick="showTab('approvals')">View Queue</button></div>
+        <div id="recentApprovals"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Booking Workflow</div><div class="panel-sub">Phase 8 sales process</div></div></div>
+      <div class="step done"><span class="step-dot">1</span> Unit Inventory & Availability</div>
+      <div class="step done"><span class="step-dot">2</span> Price Book & Discount Rules</div>
+      <div class="step"><span class="step-dot">3</span> Booking Request & Discount Approval</div>
+      <div class="step"><span class="step-dot">4</span> Unit Lock & Booking Confirmation</div>
+      <div class="step"><span class="step-dot">5</span> Installment Schedule Generation</div>
+      <div class="step"><span class="step-dot">6</span> Receipt, Collection & Handover</div>
+    </div>
+  </section>
+
+  <!-- BOOKING REGISTER -->
+  <section id="tab-bookings" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Booking Register</div><div class="panel-sub">Reservations and confirmed bookings</div></div><button class="btn btn-light btn-sm" onclick="exportBookings()">Export CSV</button></div>
+      <div class="toolbar">
+        <input id="bookingSearch" placeholder="Search customer, booking or unit..." oninput="renderBookings()">
+        <select id="bookingFilter" onchange="renderBookings()"><option value="">All Statuses</option><option>Pending Discount Approval</option><option>Reserved</option><option>Booked</option><option>Cancelled</option><option>Rejected</option></select>
+      </div>
+      <div class="table-wrap" id="bookingTable"></div>
+    </div>
+  </section>
+
+  <!-- NEW BOOKING -->
+  <section id="tab-newBooking" class="hidden">
+    <form id="bookingForm" class="panel">
+      <div class="panel-head"><div><div class="panel-title">Create New Booking</div><div class="panel-sub">Select customer, unit, price and payment terms</div></div><span class="badge blue">New Entry</span></div>
+      <div class="notice">A booking with a discount requiring approval will remain pending. The unit will be locked only after discount approval and confirmation.</div>
+      <div class="grid">
+        <div class="field"><label>Customer / Buyer *</label><select id="customer" required><option value="">Select Customer</option></select></div>
+        <div class="field"><label>Lead / Quotation Reference</label><select id="quotation"><option value="">No quotation selected</option></select></div>
+        <div class="field"><label>Project *</label><select id="project" required onchange="populateUnits()"><option value="">Select Project</option></select></div>
+        <div class="field"><label>Available Unit *</label><select id="unit" required onchange="loadUnitPrice()"><option value="">Select Unit</option></select></div>
+        <div class="field"><label>Price Book *</label><select id="priceBook" required onchange="calculatePrice()"><option value="">Select Price Book</option></select></div>
+        <div class="field"><label>Installment Plan *</label><select id="installmentPlan" required onchange="calculatePrice()"><option value="">Select Plan</option></select></div>
+        <div class="field"><label>Base Price (৳)</label><input id="basePrice" type="number" readonly></div>
+        <div class="field"><label>Additional Charges (৳)</label><input id="charges" type="number" min="0" value="0" oninput="calculatePrice()"></div>
+        <div class="field"><label>Discount Type</label><select id="discountType" onchange="calculatePrice()"><option value="none">No Discount</option><option value="percent">Percentage (%)</option><option value="fixed">Fixed Amount (৳)</option></select></div>
+        <div class="field"><label>Requested Discount</label><input id="discountValue" type="number" min="0" value="0" oninput="calculatePrice()"></div>
+        <div class="field full"><label>Discount Reason</label><textarea id="discountReason" placeholder="Reason for requested discount..."></textarea></div>
+        <div class="field"><label>Booking Money (৳) *</label><input id="bookingMoney" type="number" min="0" required value="100000" oninput="calculatePrice()"></div>
+        <div class="field"><label>Booking Date *</label><input id="bookingDate" type="date" required></div>
+        <div class="field"><label>Reservation Expiry</label><input id="expiryDate" type="date"></div>
+        <div class="field"><label>Payment Method</label><select id="paymentMethod"><option>Bank Transfer</option><option>Cash</option><option>Cheque</option><option>Mobile Banking</option></select></div>
+        <div class="field"><label>Transaction Reference</label><input id="transactionRef" placeholder="Bank / transaction reference"></div>
+        <div class="field full"><label>Booking Notes</label><textarea id="bookingNotes" placeholder="Additional booking information..."></textarea></div>
+      </div>
+      <div class="panel" style="margin-top:18px;background:#fafafa">
+        <div class="panel-head"><div class="panel-title">Price Calculation</div><span class="badge blue">Live Calculation</span></div>
+        <div class="grid">
+          <div class="price-box">
+            <div class="price-row"><span>Base Price</span><strong id="calcBase">৳0</strong></div>
+            <div class="price-row"><span>Additional Charges</span><strong id="calcCharges">৳0</strong></div>
+            <div class="price-row"><span>Discount</span><strong id="calcDiscount">৳0</strong></div>
+            <div class="price-row total"><span>Net Sale Price</span><strong id="calcNet">৳0</strong></div>
+          </div>
+          <div class="price-box">
+            <div class="price-row"><span>Booking Money</span><strong id="calcBooking">৳0</strong></div>
+            <div class="price-row"><span>Remaining Balance</span><strong id="calcBalance">৳0</strong></div>
+            <div class="price-row"><span>Discount Approval</span><strong id="calcApproval">Not Required</strong></div>
+            <div class="price-row total"><span>Selected Plan</span><strong id="calcPlan">—</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions"><button type="reset" class="btn btn-light" onclick="setTimeout(resetBookingForm,0)">Reset</button><button class="btn btn-primary" type="submit">Submit Booking Request</button></div>
+    </form>
+  </section>
+
+  <!-- PRICE BOOK -->
+  <section id="tab-pricebook" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Price Book Management</div><div class="panel-sub">Configure project-wise price lists and discount limits</div></div><button class="btn btn-primary" onclick="openPriceModal()">+ Add Price Book</button></div>
+      <div class="table-wrap" id="priceBookTable"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Discount Approval Rules</div><div class="panel-sub">Illustrative approval thresholds, configurable for this demo</div></div></div>
+      <div class="grid-3">
+        <div class="field"><label>Auto Approval Limit (%)</label><input id="autoLimit" type="number" min="0" max="100" value="1"></div>
+        <div class="field"><label>Sales Manager Limit (%)</label><input id="managerLimit" type="number" min="0" max="100" value="3"></div>
+        <div class="field"><label>Director Limit (%)</label><input id="directorLimit" type="number" min="0" max="100" value="7"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="saveRules()">Save Approval Rules</button></div>
+      <div class="muted">Discount above the Director limit will be marked as requiring special management review. These are demo policy values, not prescribed by the workflow document.</div>
+    </div>
+  </section>
+
+  <!-- INSTALLMENT PLANS -->
+  <section id="tab-installments" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Installment Plan Templates</div><div class="panel-sub">Create down payment, monthly, quarterly or milestone plans</div></div><button class="btn btn-primary" onclick="openPlanModal()">+ Add Plan</button></div>
+      <div class="table-wrap" id="planTable"></div>
+    </div>
+  </section>
+
+  <!-- DISCOUNT APPROVALS -->
+  <section id="tab-approvals" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Discount Approval Queue</div><div class="panel-sub">Review and decide requested discounts</div></div><span class="badge orange" id="pendingCount">0 Pending</span></div>
+      <div id="approvalQueue"></div>
+    </div>
+  </section>
+</div>
+</main>
+</div>
+
+<!-- PRICE BOOK MODAL -->
+<div class="modal" id="priceModal"><div class="modal-card">
+  <div class="modal-head"><h3 id="priceModalTitle">Add Price Book</h3><button class="close" onclick="closeModal('priceModal')">×</button></div>
+  <form id="priceForm" class="grid">
+    <input type="hidden" id="priceEditId">
+    <div class="field"><label>Price Book Name *</label><input id="pbName" required placeholder="e.g. Standard Price 2026"></div>
+    <div class="field"><label>Project *</label><input id="pbProject" required placeholder="Project name"></div>
+    <div class="field"><label>Unit Type</label><select id="pbType"><option>All Types</option><option>Apartment</option><option>Commercial</option><option>Land</option></select></div>
+    <div class="field"><label>Default Base Price (৳)</label><input id="pbPrice" type="number" min="0" required></div>
+    <div class="field"><label>Maximum Discount (%)</label><input id="pbDiscount" type="number" min="0" max="100" value="5"></div>
+    <div class="field"><label>Valid From</label><input id="pbFrom" type="date"></div>
+    <div class="field"><label>Valid Until</label><input id="pbUntil" type="date"></div>
+    <div class="field"><label>Status</label><select id="pbStatus"><option>Active</option><option>Inactive</option></select></div>
+    <div class="field full"><label>Notes</label><textarea id="pbNotes"></textarea></div>
+    <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('priceModal')">Cancel</button><button class="btn btn-primary">Save Price Book</button></div>
+  </form>
+</div></div>
+
+<!-- INSTALLMENT PLAN MODAL -->
+<div class="modal" id="planModal"><div class="modal-card">
+  <div class="modal-head"><h3 id="planModalTitle">Add Installment Plan</h3><button class="close" onclick="closeModal('planModal')">×</button></div>
+  <form id="planForm" class="grid">
+    <input type="hidden" id="planEditId">
+    <div class="field"><label>Plan Name *</label><input id="planName" required placeholder="e.g. 24 Month Plan"></div>
+    <div class="field"><label>Plan Type</label><select id="planType"><option>Monthly</option><option>Quarterly</option><option>Milestone</option><option>Custom</option></select></div>
+    <div class="field"><label>Down Payment (%) *</label><input id="planDown" type="number" min="0" max="100" required value="20"></div>
+    <div class="field"><label>Number of Installments *</label><input id="planCount" type="number" min="1" max="120" required value="24"></div>
+    <div class="field"><label>Interval (Months)</label><input id="planInterval" type="number" min="1" value="1"></div>
+    <div class="field"><label>Plan Status</label><select id="planStatus"><option>Active</option><option>Inactive</option></select></div>
+    <div class="field full"><label>Notes</label><textarea id="planNotes"></textarea></div>
+    <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('planModal')">Cancel</button><button class="btn btn-primary">Save Installment Plan</button></div>
+  </form>
+</div></div>
+
+<!-- DETAILS MODAL -->
+<div class="modal" id="detailsModal"><div class="modal-card">
+  <div class="modal-head"><h3>Booking Details</h3><button class="close" onclick="closeModal('detailsModal')">×</button></div>
+  <div id="bookingDetails"></div>
+</div></div>
+
+<script>
+const KEY={
+ units:"estateERP_units",
+ leads:"estateERP_crmLeads",
+ quotes:"estateERP_crmQuotes",
+ bookings:"estateERP_bookings",
+ prices:"estateERP_priceBooks",
+ plans:"estateERP_installmentPlans",
+ discounts:"estateERP_discountRequests",
+ rules:"estateERP_discountRules"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{
+ try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}
+};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=prefix=>prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+const money=value=>"৳"+Number(value||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateNow=()=>new Date().toISOString().slice(0,10);
+const units=()=>read(KEY.units,[]);
+const leads=()=>read(KEY.leads,[]);
+const quotes=()=>read(KEY.quotes,[]);
+const bookings=()=>read(KEY.bookings,[]);
+const prices=()=>read(KEY.prices,[]);
+const plans=()=>read(KEY.plans,[]);
+const discounts=()=>read(KEY.discounts,[]);
+const rules=()=>read(KEY.rules,{auto:1,manager:3,director:7});
+const getUnitId=u=>String(u.id??u._id??u.unitId??"");
+const unitName=u=>u.unitNumber??u.unit??u.name??u.title??getUnitId(u);
+const projectName=u=>u.project??u.projectName??u.projectTitle??"General Project";
+const unitStatus=u=>String(u.status??"Available").toLowerCase();
+const isAvailable=u=>["available","vacant","open"].includes(unitStatus(u));
+const getLeadName=l=>l.name??l.fullName??l.customerName??l.leadName??"Unnamed Customer";
+const getLeadId=l=>String(l.id??l._id??l.leadId??"");
+const getPriceId=p=>String(p.id);
+const getPlanId=p=>String(p.id);
+const fmtStatus=s=>{
+ const v=String(s||"").toLowerCase();
+ if(v.includes("approv")||v==="reserved"||v==="booked"||v==="paid")return "green";
+ if(v.includes("pending")||v.includes("review"))return "orange";
+ if(v.includes("reject")||v.includes("cancel"))return "red";
+ return "blue";
+};
+function badge(s){return `<span class="badge ${fmtStatus(s)}">${esc(s)}</span>`}
+function showTab(tab){
+ document.querySelectorAll("[id^='tab-']").forEach(el=>el.classList.add("hidden"));
+ $("tab-"+tab).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
+ renderAll();
+}
+function closeModal(id){$(id).classList.remove("open")}
+function openModal(id){$(id).classList.add("open")}
+function init(){
+ if(localStorage.getItem(KEY.prices)===null){
+  write(KEY.prices,[
+   {id:uid("PB"),name:"Standard Residential Price 2026",project:"Green Valley Residency",unitType:"Apartment",basePrice:8500000,maxDiscount:5,validFrom:"2026-01-01",validUntil:"2026-12-31",status:"Active"},
+   {id:uid("PB"),name:"Premium Commercial Price",project:"Green Valley Residency",unitType:"Commercial",basePrice:12500000,maxDiscount:3,validFrom:"2026-01-01",validUntil:"2026-12-31",status:"Active"}
+  ]);
+ }
+ if(localStorage.getItem(KEY.plans)===null){
+  write(KEY.plans,[
+   {id:uid("IP"),name:"20% Down + 24 Monthly",type:"Monthly",down:20,count:24,interval:1,status:"Active"},
+   {id:uid("IP"),name:"30% Down + 8 Quarterly",type:"Quarterly",down:30,count:8,interval:3,status:"Active"},
+   {id:uid("IP"),name:"Milestone Payment Plan",type:"Milestone",down:25,count:5,interval:3,status:"Active"}
+  ]);
+ }
+ if(localStorage.getItem(KEY.rules)===null)write(KEY.rules,{auto:1,manager:3,director:7});
+ $("bookingDate").value=dateNow();
+ populateFormOptions();
+ window.ERPAccounting.syncBookings();
+ renderAll();
+}
+function populateFormOptions(){
+ const customerOptions=leads().map(l=>`<option value="${esc(getLeadId(l))}">${esc(getLeadName(l))} · ${esc(l.phone??l.mobile??"")}</option>`).join("");
+ $("customer").innerHTML='<option value="">Select Customer</option>'+customerOptions;
+ const quoteOptions=quotes().map(q=>`<option value="${esc(q.id??q._id??"")}">${esc(q.reference??q.id??"Quotation")} · ${esc(q.leadName??"")}</option>`).join("");
+ $("quotation").innerHTML='<option value="">No quotation selected</option>'+quoteOptions;
+ const projects=[...new Set(units().map(projectName))];
+ $("project").innerHTML='<option value="">Select Project</option>'+projects.map(p=>`<option>${esc(p)}</option>`).join("");
+ $("priceBook").innerHTML='<option value="">Select Price Book</option>'+prices().filter(p=>p.status==="Active").map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+ $("installmentPlan").innerHTML='<option value="">Select Plan</option>'+plans().filter(p=>p.status==="Active").map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+}
+function populateUnits(){
+ const project=$("project").value;
+ const used=bookings().filter(b=>!["Cancelled","Rejected","Expired"].includes(b.status)).map(b=>String(b.unitId));
+ const list=units().filter(u=>projectName(u)===project&&isAvailable(u)&&!used.includes(getUnitId(u)));
+ $("unit").innerHTML='<option value="">Select Unit</option>'+list.map(u=>`<option value="${esc(getUnitId(u))}">${esc(unitName(u))} · ${esc(u.type??u.unitType??"Unit")} · ${money(u.basePrice??u.price??u.totalPrice??0)}</option>`).join("");
+ $("basePrice").value="";
+ calculatePrice();
+}
+function getSelectedUnit(){return units().find(u=>getUnitId(u)===$("unit").value)}
+function getSelectedPrice(){return prices().find(p=>p.id===$("priceBook").value)}
+function getSelectedPlan(){return plans().find(p=>p.id===$("installmentPlan").value)}
+function loadUnitPrice(){
+ const u=getSelectedUnit(),p=getSelectedPrice();
+ $("basePrice").value=u?Number(u.basePrice??u.price??u.totalPrice??p?.basePrice??0):"";
+ calculatePrice();
+}
+function calculatePrice(){
+ const base=Number($("basePrice").value||0),charges=Math.max(0,Number($("charges").value||0));
+ const type=$("discountType").value,value=Math.max(0,Number($("discountValue").value||0));
+ let discount=type==="percent"?(base+charges)*value/100:type==="fixed"?value:0;
+ discount=Math.min(discount,base+charges);
+ const net=base+charges-discount,booking=Math.max(0,Number($("bookingMoney").value||0));
+ const pct=base+charges?discount/(base+charges)*100:0;
+ const r=rules();
+ let approval=pct<=Number(r.auto)?"Auto approval":pct<=Number(r.manager)?"Sales Manager":pct<=Number(r.director)?"Director":"Special Management";
+ $("calcBase").textContent=money(base);
+ $("calcCharges").textContent=money(charges);
+ $("calcDiscount").textContent=money(discount);
+ $("calcNet").textContent=money(net);
+ $("calcBooking").textContent=money(booking);
+ $("calcBalance").textContent=money(Math.max(0,net-booking));
+ $("calcApproval").textContent=approval;
+ $("calcPlan").textContent=getSelectedPlan()?.name??"—";
+ return {base,charges,discount,net,booking,pct,approval};
+}
+function getApprovalStatus(pct){
+ const r=rules();
+ if(pct<=Number(r.auto))return "Approved";
+ if(pct<=Number(r.manager))return "Pending Sales Manager";
+ if(pct<=Number(r.director))return "Pending Director";
+ return "Pending Special Management";
+}
+function generateSchedule(net,bookingMoney,plan){
+ const down=Math.min(net,net*Number(plan.down||0)/100);
+ const first=Math.max(bookingMoney,down);
+ const remaining=Math.max(0,net-first);
+ const count=Math.max(1,Number(plan.count||1));
+ const each=remaining/count;
+ const schedule=[];
+ schedule.push({id:uid("INS"),title:"Booking / Down Payment",dueDate:dateNow(),amount:Math.round(first*100)/100,status:bookingMoney>=first?"Paid":"Pending",paidAmount:bookingMoney,paidDate:bookingMoney>=first?dateNow():null});
+ for(let i=0;i<count;i++){
+  const due=new Date();
+  due.setMonth(due.getMonth()+Number(plan.interval||1)*(i+1));
+  schedule.push({id:uid("INS"),title:`Installment ${i+1}`,dueDate:due.toISOString().slice(0,10),amount:i===count-1?Math.round((remaining-each*(count-1))*100)/100:Math.round(each*100)/100,status:"Pending",paidAmount:0});
+ }
+ return schedule;
+}
+$("bookingForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const calc=calculatePrice(),u=getSelectedUnit(),lead=leads().find(l=>getLeadId(l)===$("customer").value),plan=getSelectedPlan(),price=getSelectedPrice();
+ if(!lead||!u||!plan||!price){alert("Please select customer, available unit, price book and installment plan.");return}
+ if(!isAvailable(u)){alert("This unit is no longer available.");return}
+ const already=bookings().some(b=>String(b.unitId)===getUnitId(u)&&!["Cancelled","Rejected","Expired"].includes(b.status));
+ if(already){alert("This unit already has an active booking or reservation.");return}
+ if(calc.booking>calc.net){alert("Booking money cannot exceed the net sale price.");return}
+ if(calc.discount>0&&!$("discountReason").value.trim()){alert("Please provide a reason for the discount.");return}
+ if(calc.discount>Number(price.maxDiscount||0)/100*(calc.base+calc.charges)+0.01){
+  if(!confirm("Requested discount exceeds this price book's maximum discount. Submit for special management review?"))return;
+ }
+ const discountStatus=getApprovalStatus(calc.pct);
+ const bookingId=uid("BK");
+ const record={
+  id:bookingId,reference:"BK-"+new Date().getFullYear()+"-"+String(bookings().length+1).padStart(4,"0"),
+  recordType:"Booking",customerId:getLeadId(lead),customerName:getLeadName(lead),
+  leadId:getLeadId(lead),leadName:getLeadName(lead),leadPhone:lead.phone??lead.mobile??"",
+  unitId:getUnitId(u),unitName:unitName(u),project:projectName(u),
+  priceBookId:price.id,priceBookName:price.name,installmentPlanId:plan.id,installmentPlanName:plan.name,
+  basePrice:calc.base,additionalCharges:calc.charges,discount:calc.discount,discountPercent:calc.pct,
+  discountReason:$("discountReason").value,discountApproval:discountStatus,
+  net:calc.net,totalPrice:calc.net,bookingMoney:calc.booking,
+  paymentStatus:"Unpaid",paymentMethod:$("paymentMethod").value,transactionRef:$("transactionRef").value,
+  bookingDate:$("bookingDate").value,expiryDate:$("expiryDate").value,
+  status:discountStatus==="Approved"?"Booked":"Pending Discount Approval",
+  notes:$("bookingNotes").value,documents:{nid:false,photo:false,nominee:false,agreement:false},
+  installmentSchedule:discountStatus==="Approved"?generateSchedule(calc.net,calc.booking,plan):[],
+  activity:[{action:"Booking request created",actor:"Sales Admin",date:new Date().toISOString()}],
+  createdAt:new Date().toISOString()
+ };
+ const all=bookings();all.unshift(record);write(KEY.bookings,all);
+ const ds=discounts();
+ if(calc.discount>0){
+  ds.unshift({id:uid("DR"),bookingId,bookingReference:record.reference,customerName:record.customerName,unitName:record.unitName,project:record.project,basePrice:calc.base,discount:calc.discount,discountPercent:calc.pct,reason:record.discountReason,status:discountStatus,requestedBy:"Sales Admin",createdAt:new Date().toISOString()});
+  write(KEY.discounts,ds);
+ }
+ if(discountStatus==="Approved"){
+  lockUnit(record);
+  window.ERPAccounting.recognizeBooking(record,record.installmentSchedule);
+ }
+ alert(discountStatus==="Approved"?"Booking confirmed and installment schedule generated.":"Booking request submitted. Discount approval is pending.");
+ $("bookingForm").reset();$("bookingDate").value=dateNow();resetBookingForm();populateFormOptions();renderAll();showTab("bookings");
+});
+function lockUnit(b){
+ const list=units();
+ const i=list.findIndex(u=>getUnitId(u)===String(b.unitId));
+ if(i<0)return;
+ list[i]={...list[i],status:"Booked",bookingId:b.id,bookingReference:b.reference,lockedAt:new Date().toISOString()};
+ write(KEY.units,list);
+}
+function unlockUnit(b){
+ const list=units();
+ const i=list.findIndex(u=>getUnitId(u)===String(b.unitId));
+ if(i<0)return;
+ if(list[i].bookingId===b.id||list[i].bookingReference===b.reference){
+  list[i]={...list[i],status:"Available"};
+  delete list[i].bookingId;delete list[i].bookingReference;delete list[i].lockedAt;
+  write(KEY.units,list);
+ }
+}
+function resetBookingForm(){
+ $("basePrice").value="";$("project").value="";$("unit").innerHTML='<option value="">Select Unit</option>';
+ $("calcBase").textContent=money(0);calculatePrice();
+}
+function renderAll(){
+ populateFormOptions();renderStats();renderRecent();renderBookings();renderPriceBooks();renderPlans();renderApprovals();loadRules();
+}
+function renderStats(){
+ const b=bookings(),active=b.filter(x=>["Booked","Reserved"].includes(x.status));
+ const pending=discounts().filter(x=>String(x.status).startsWith("Pending"));
+ const sales=b.filter(x=>["Booked","Reserved"].includes(x.status)).reduce((s,x)=>s+Number(x.net||x.totalPrice||0),0);
+ $("statBookings").textContent=b.length;
+ $("statActive").textContent=active.length;
+ $("statDiscounts").textContent=pending.length;
+ $("statSales").textContent=money(sales);
+}
+function renderRecent(){
+ const recent=bookings().slice(0,5);
+ $("recentBookings").innerHTML=recent.length?`<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Unit</th><th>Net Price</th><th>Status</th></tr></thead><tbody>${recent.map(b=>`<tr><td><strong>${esc(b.customerName??b.leadName)}</strong><div class="muted">${esc(b.reference??b.id)}</div></td><td>${esc(b.unitName??b.unitId)}</td><td>${money(b.net??b.totalPrice)}</td><td>${badge(b.status)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No booking records yet.</div>';
+ const pending=discounts().filter(x=>String(x.status).startsWith("Pending")).slice(0,4);
+ $("recentApprovals").innerHTML=pending.length?pending.map(d=>`<div class="approval-card"><div class="approval-top"><strong>${esc(d.customerName)}</strong>${badge(d.status)}</div><div class="approval-meta">${esc(d.unitName)} · ${money(d.discount)} discount · ${Number(d.discountPercent).toFixed(2)}%</div></div>`).join(""):'<div class="empty">No pending approvals.</div>';
+}
+function renderBookings(){
+ const q=($("bookingSearch")?.value||"").toLowerCase(),status=$("bookingFilter")?.value||"";
+ const list=bookings().filter(b=>{
+  const text=[b.reference,b.customerName,b.leadName,b.unitName,b.project].join(" ").toLowerCase();
+  return (!q||text.includes(q))&&(!status||b.status===status);
+ });
+ $("bookingTable").innerHTML=list.length?`<table><thead><tr><th>Booking Ref</th><th>Customer</th><th>Project / Unit</th><th>Net Price</th><th>Discount</th><th>Status</th><th>Action</th></tr></thead><tbody>${list.map(b=>`<tr><td><strong>${esc(b.reference??b.id)}</strong><div class="muted">${esc(b.bookingDate??"")}</div></td><td>${esc(b.customerName??b.leadName)}</td><td>${esc(b.project??"")}<div class="muted">${esc(b.unitName??b.unitId)}</div></td><td>${money(b.net??b.totalPrice)}</td><td>${money(b.discount)}</td><td>${badge(b.status)}</td><td><button class="btn btn-light btn-sm" onclick="viewBooking('${esc(b.id)}')">View</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No matching bookings found.</div>';
+}
+function renderPriceBooks(){
+ const list=prices();
+ $("priceBookTable").innerHTML=list.length?`<table><thead><tr><th>Price Book</th><th>Project</th><th>Unit Type</th><th>Base Price</th><th>Max Discount</th><th>Validity</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.project)}</td><td>${esc(p.unitType)}</td><td>${money(p.basePrice)}</td><td>${p.maxDiscount}%</td><td>${esc(p.validFrom||"—")} to ${esc(p.validUntil||"—")}</td><td>${badge(p.status)}</td><td><button class="btn btn-light btn-sm" onclick="editPrice('${esc(p.id)}')">Edit</button> <button class="btn btn-danger btn-sm" onclick="deletePrice('${esc(p.id)}')">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No price books created.</div>';
+}
+function openPriceModal(){
+ $("priceForm").reset();$("priceEditId").value="";$("priceModalTitle").textContent="Add Price Book";openModal("priceModal");
+}
+function editPrice(id){
+ const p=prices().find(x=>x.id===id);if(!p)return;
+ $("priceEditId").value=p.id;$("pbName").value=p.name;$("pbProject").value=p.project;$("pbType").value=p.unitType;
+ $("pbPrice").value=p.basePrice;$("pbDiscount").value=p.maxDiscount;$("pbFrom").value=p.validFrom||"";
+ $("pbUntil").value=p.validUntil||"";$("pbStatus").value=p.status;$("pbNotes").value=p.notes||"";
+ $("priceModalTitle").textContent="Edit Price Book";openModal("priceModal");
+}
+$("priceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const id=$("priceEditId").value;
+ const item={id:id||uid("PB"),name:$("pbName").value.trim(),project:$("pbProject").value.trim(),unitType:$("pbType").value,basePrice:Number($("pbPrice").value),maxDiscount:Number($("pbDiscount").value),validFrom:$("pbFrom").value,validUntil:$("pbUntil").value,status:$("pbStatus").value,notes:$("pbNotes").value};
+ if(item.maxDiscount<0||item.maxDiscount>100){alert("Maximum discount must be between 0 and 100.");return}
+ const list=prices(),index=list.findIndex(x=>x.id===id);
+ if(index>=0)list[index]=item;else list.unshift(item);
+ write(KEY.prices,list);closeModal("priceModal");renderAll();
+});
+function deletePrice(id){
+ if(!confirm("Delete this price book?"))return;
+ write(KEY.prices,prices().filter(x=>x.id!==id));renderAll();
+}
+function renderPlans(){
+ const list=plans();
+ $("planTable").innerHTML=list.length?`<table><thead><tr><th>Plan</th><th>Type</th><th>Down Payment</th><th>Installments</th><th>Interval</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.type)}</td><td>${p.down}%</td><td>${p.count}</td><td>${p.interval} month(s)</td><td>${badge(p.status)}</td><td><button class="btn btn-light btn-sm" onclick="editPlan('${esc(p.id)}')">Edit</button> <button class="btn btn-danger btn-sm" onclick="deletePlan('${esc(p.id)}')">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No installment plans created.</div>';
+}
+function openPlanModal(){
+ $("planForm").reset();$("planEditId").value="";$("planModalTitle").textContent="Add Installment Plan";openModal("planModal");
+}
+function editPlan(id){
+ const p=plans().find(x=>x.id===id);if(!p)return;
+ $("planEditId").value=p.id;$("planName").value=p.name;$("planType").value=p.type;$("planDown").value=p.down;
+ $("planCount").value=p.count;$("planInterval").value=p.interval;$("planStatus").value=p.status;$("planNotes").value=p.notes||"";
+ $("planModalTitle").textContent="Edit Installment Plan";openModal("planModal");
+}
+$("planForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const id=$("planEditId").value,down=Number($("planDown").value),count=Number($("planCount").value);
+ if(down<0||down>100||count<1){alert("Please enter valid down payment and installment count.");return}
+ const item={id:id||uid("IP"),name:$("planName").value.trim(),type:$("planType").value,down,count,interval:Math.max(1,Number($("planInterval").value||1)),status:$("planStatus").value,notes:$("planNotes").value};
+ const list=plans(),index=list.findIndex(x=>x.id===id);if(index>=0)list[index]=item;else list.unshift(item);
+ write(KEY.plans,list);closeModal("planModal");renderAll();
+});
+function deletePlan(id){
+ if(!confirm("Delete this installment plan?"))return;
+ write(KEY.plans,plans().filter(x=>x.id!==id));renderAll();
+}
+function loadRules(){
+ const r=rules();$("autoLimit").value=r.auto;$("managerLimit").value=r.manager;$("directorLimit").value=r.director;
+}
+function saveRules(){
+ const auto=Number($("autoLimit").value),manager=Number($("managerLimit").value),director=Number($("directorLimit").value);
+ if(auto<0||manager<auto||director<manager||director>100){alert("Set valid ascending discount approval limits.");return}
+ write(KEY.rules,{auto,manager,director});alert("Discount approval rules saved.");renderAll();
+}
+function renderApprovals(){
+ const list=discounts().filter(d=>String(d.status).startsWith("Pending"));
+ $("pendingCount").textContent=list.length+" Pending";
+ $("approvalQueue").innerHTML=list.length?list.map(d=>{
+  const level=d.status.replace("Pending ","");
+  return `<div class="approval-card">
+   <div class="approval-top"><div><strong>${esc(d.bookingReference)} · ${esc(d.customerName)}</strong><div class="muted">${esc(d.project)} / ${esc(d.unitName)}</div></div>${badge(d.status)}</div>
+   <div class="grid-3 approval-meta">
+    <div>Base Price<br><strong>${money(d.basePrice)}</strong></div>
+    <div>Requested Discount<br><strong style="color:var(--red)">${money(d.discount)}</strong></div>
+    <div>Discount Rate<br><strong>${Number(d.discountPercent).toFixed(2)}%</strong></div>
+   </div>
+   <div class="approval-meta"><strong>Reason:</strong> ${esc(d.reason||"No reason supplied")}<br><strong>Requested by:</strong> ${esc(d.requestedBy)} · ${new Date(d.createdAt).toLocaleDateString()}</div>
+   <div class="approval-actions"><button class="btn btn-success btn-sm" onclick="decideDiscount('${esc(d.id)}','approve')">Approve ${esc(level)}</button><button class="btn btn-danger btn-sm" onclick="decideDiscount('${esc(d.id)}','reject')">Reject</button></div>
+  </div>`;
+ }).join(""):'<div class="empty">There are no pending discount requests.</div>';
+}
+function decideDiscount(id,decision){
+ const list=discounts(),d=list.find(x=>x.id===id);if(!d)return;
+ let note="";
+ if(decision==="reject"){
+  note=prompt("Enter rejection reason:");
+  if(note===null)return;
+  if(!note.trim()){alert("Rejection reason is required.");return}
+  d.status="Rejected";d.rejectionReason=note;
+ }else{
+  if(!confirm("Approve this discount request?"))return;
+  d.status="Approved";d.approvedBy="Demo Management";d.approvedAt=new Date().toISOString();
+ }
+ write(KEY.discounts,list);
+ const all=bookings(),b=all.find(x=>x.id===d.bookingId);
+ if(b){
+  b.discountApproval=d.status;
+  b.activity=b.activity||[];
+  b.activity.push({action:"Discount "+d.status,actor:decision==="approve"?"Demo Management":"Demo Management",date:new Date().toISOString(),note});
+  if(decision==="approve"){
+   b.status="Booked";
+   const plan=plans().find(p=>p.id===b.installmentPlanId);
+   b.installmentSchedule=generateSchedule(Number(b.net),Number(b.bookingMoney),plan||{down:20,count:24,interval:1});
+   lockUnit(b);
+  }else{
+   b.status="Rejected";
+   unlockUnit(b);
+  }
+  write(KEY.bookings,all);
+  if(decision==="approve")window.ERPAccounting.recognizeBooking(b,b.installmentSchedule||[]);
+ }
+ renderAll();
+}
+function viewBooking(id){
+ const b=bookings().find(x=>x.id===id);if(!b)return;
+ const schedule=b.installmentSchedule||[];
+ const activity=b.activity||[];
+ $("bookingDetails").innerHTML=`
+ <div class="grid">
+  <div><div class="muted">Booking Reference</div><strong>${esc(b.reference??b.id)}</strong></div>
+  <div><div class="muted">Status</div>${badge(b.status)}</div>
+  <div><div class="muted">Customer</div><strong>${esc(b.customerName??b.leadName)}</strong></div>
+  <div><div class="muted">Project / Unit</div><strong>${esc(b.project)} / ${esc(b.unitName??b.unitId)}</strong></div>
+  <div><div class="muted">Base Price</div><strong>${money(b.basePrice)}</strong></div>
+  <div><div class="muted">Discount</div><strong>${money(b.discount)} (${Number(b.discountPercent||0).toFixed(2)}%)</strong></div>
+  <div><div class="muted">Net Sale Price</div><strong>${money(b.net??b.totalPrice)}</strong></div>
+  <div><div class="muted">Booking Money</div><strong>${money(b.bookingMoney)}</strong></div>
+  <div><div class="muted">Price Book</div><strong>${esc(b.priceBookName||"—")}</strong></div>
+  <div><div class="muted">Installment Plan</div><strong>${esc(b.installmentPlanName||"—")}</strong></div>
+ </div>
+ <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+ <div class="panel-title">Installment Schedule</div>
+ ${schedule.length?`<div class="table-wrap"><table><thead><tr><th>Payment</th><th>Due Date</th><th>Amount</th><th>Paid</th><th>Status</th></tr></thead><tbody>${schedule.map(s=>`<tr><td>${esc(s.title)}</td><td>${esc(s.dueDate)}</td><td>${money(s.amount)}</td><td>${money(s.paidAmount)}</td><td>${badge(s.status)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Installment schedule will be generated after discount approval.</div>'}
+ <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+ <div class="panel-title">Booking Documents</div>
+ <div class="grid-3" style="margin-top:12px">${Object.entries(b.documents||{}).map(([k,v])=>`<label style="font-size:12px"><input type="checkbox" ${v?"checked":""} onchange="toggleDocument('${esc(b.id)}','${esc(k)}',this.checked)"> ${esc(k.toUpperCase())}</label>`).join("")}</div>
+ <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+ <div class="panel-title">Activity History</div>
+ ${activity.map(a=>`<div class="approval-meta">• ${esc(a.action)} — ${esc(a.actor)} · ${new Date(a.date).toLocaleString()}</div>`).join("")}
+ <div class="form-actions">
+ ${["Booked","Reserved"].includes(b.status)?`<button class="btn btn-danger" onclick="cancelBooking('${esc(b.id)}')">Cancel Booking</button>`:""}
+ <button class="btn btn-light" onclick="printBooking('${esc(b.id)}')">Print Summary</button>
+ </div>`;
+ openModal("detailsModal");
+}
+function toggleDocument(id,key,value){
+ const list=bookings(),b=list.find(x=>x.id===id);if(!b)return;
+ b.documents=b.documents||{};b.documents[key]=value;write(KEY.bookings,list);
+}
+function cancelBooking(id){
+ if(!confirm("Cancel this booking and release the unit?"))return;
+ const list=bookings(),b=list.find(x=>x.id===id);if(!b)return;
+ b.status="Cancelled";b.activity=b.activity||[];
+ b.activity.push({action:"Booking cancelled",actor:"Sales Admin",date:new Date().toISOString()});
+ unlockUnit(b);write(KEY.bookings,list);closeModal("detailsModal");renderAll();
+}
+
+function exportBookings(){
+ const rows=[["Reference","Customer","Project","Unit","Base Price","Discount","Net Price","Status"]];
+ bookings().forEach(b=>rows.push([b.reference,b.customerName,b.project,b.unitName,b.basePrice,b.discount,b.net,b.status]));
+ downloadCSV(rows,"booking-register.csv");
+}
+function downloadCSV(rows,name){
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+init();
+if(window.lucide)lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

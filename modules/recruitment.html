@@ -1,0 +1,1026 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruitment Management | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+ --primary:#F3000E;--dark-red:#600D07;--white:#fff;
+ --background:#F6F6F7;--border:#E5E5E5;--text:#252A34;
+ --muted:#858B96;--sidebar-width:260px;--navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:13px}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* NAVBAR */
+.navbar{height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left,.navbar-right{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--primary);letter-spacing:-.7px}
+.brand p{font-size:11px;color:var(--muted);margin-top:3px}
+.page-info h3{font-size:15px}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.icon-button,.mobile-toggle{border:0;background:transparent;color:#555;padding:7px;position:relative}
+.icon-button svg,.mobile-toggle svg{width:18px;height:18px}
+.notification-dot{position:absolute;right:5px;top:5px;width:6px;height:6px;background:var(--primary);border-radius:50%!important}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:#FFF1F1;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.profile-details h4{font-size:11px}
+.profile-details p{font-size:10px;color:var(--muted);margin-top:3px}
+.profile-chevron{width:14px;color:var(--muted)}
+.mobile-toggle{display:none}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:var(--navbar-height);bottom:0;left:0;width:var(--sidebar-width);background:#fff;border-right:1px solid var(--border);z-index:90;display:flex;flex-direction:column;transition:transform .25s ease}
+.sidebar-content{flex:1;overflow-y:auto;padding:16px 12px}
+.sidebar-content::-webkit-scrollbar{width:4px}
+.sidebar-content::-webkit-scrollbar-thumb{background:#DADCE0}
+.dashboard-link{display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:20px;font-size:12px;font-weight:600;color:#555D68}
+.dashboard-link:hover,.dashboard-link.active{background:#FFF1F1;color:var(--primary)}
+.sidebar svg{width:17px;height:17px;stroke-width:1.8}
+.menu-label{font-size:10px;letter-spacing:1px;color:#A0A5AD;padding:0 13px;margin:18px 0 9px}
+.menu-group{margin-bottom:3px}
+.menu-heading{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 13px;cursor:pointer;font-size:12px;font-weight:600;color:#555D68}
+.menu-heading::-webkit-details-marker{display:none}
+.menu-heading:hover{background:#F8F8F8;color:var(--primary)}
+.menu-heading .arrow{margin-left:auto;width:14px;transition:transform .2s}
+.menu-group[open] .arrow{transform:rotate(180deg)}
+.submenu{margin:3px 0 9px 21px;padding-left:12px;border-left:1px solid var(--border)}
+.submenu a{display:block;padding:10px 12px;margin:2px 0;font-size:11px;color:#777E88}
+.submenu a:hover{background:#FFF1F1;color:var(--primary)}
+.submenu a.active{color:var(--primary);background:#FFF1F1;border-left:2px solid var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px 14px;display:flex;align-items:center;gap:10px}
+.user-info{flex:1}
+.user-info h4{font-size:11px}
+.user-info p{font-size:10px;color:var(--muted);margin-top:3px}
+.sidebar-user button{border:0;background:transparent;color:var(--muted)}
+
+/* MAIN */
+.main-content{margin-left:var(--sidebar-width);padding:95px 28px 35px;min-height:100vh}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;margin-bottom:19px}
+.breadcrumb a:hover{color:var(--primary)}
+.breadcrumb svg{width:12px;height:12px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:21px;letter-spacing:-.5px}
+.page-heading p{font-size:11px;color:var(--muted);margin-top:6px}
+.button-row{display:flex;gap:8px;flex-wrap:wrap}
+.primary-button,.secondary-button,.danger-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;font-size:11px;font-weight:600;border:1px solid transparent}
+.primary-button{background:var(--primary);color:#fff}
+.primary-button:hover{background:var(--dark-red)}
+.secondary-button{background:#fff;border-color:var(--border);color:#555D68}
+.secondary-button:hover{border-color:var(--primary);color:var(--primary)}
+.danger-button{background:#FFF1F1;border-color:#FFD5D5;color:var(--primary)}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid var(--border);padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.stat-icon{width:32px;height:32px;background:#FFF1F1;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:16px}
+.stat-number{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:7px}
+
+/* PANELS */
+.panel{background:#fff;border:1px solid var(--border);margin-bottom:18px}
+.panel-header{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-header h2{font-size:13px}
+.panel-header p{font-size:10px;color:var(--muted);margin-top:4px}
+.panel-body{padding:18px 19px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar input,.toolbar select{height:36px;border:1px solid var(--border);padding:0 10px;font-size:11px;background:#fff;outline:none}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--primary)}
+.search-input{min-width:200px}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(6,minmax(125px,1fr));gap:9px;overflow-x:auto;padding-bottom:5px}
+.stage-card{background:#FAFAFA;border:1px solid var(--border);padding:12px;min-height:84px}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.stage-name{font-size:10px;color:#656D78;font-weight:600}
+.stage-count{font-size:19px;font-weight:700;margin-top:12px}
+.stage-card.active{border-bottom:2px solid var(--primary)}
+.stage-card.active .stage-count{color:var(--primary)}
+
+/* TABLE */
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+thead{background:#FAFAFA}
+th{font-size:10px;color:#777E88;font-weight:600;text-align:left;padding:13px 15px;border-bottom:1px solid var(--border)}
+td{font-size:11px;padding:13px 15px;border-bottom:1px solid #EEE}
+tbody tr:hover{background:#FCFCFC}
+.person-cell{display:flex;align-items:center;gap:9px}
+.person-avatar{width:32px;height:32px;display:grid;place-items:center;background:#FFF1F1;color:var(--dark-red);font-size:10px;font-weight:700}
+.person-name{font-weight:600}
+.sub-text{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.status-pill{display:inline-block;padding:5px 8px;font-size:9px;font-weight:600}
+.status-new{background:#F1F2F4;color:#68707B}
+.status-shortlisted{background:#EEF3FF;color:#3566A8}
+.status-interview{background:#FFF5E8;color:#A66A13}
+.status-selected{background:#F1EDFF;color:#7050A8}
+.status-offered{background:#EAF2FF;color:#3566A8}
+.status-hired{background:#EAF7EF;color:#21834B}
+.status-rejected{background:#FFF1F1;color:#C33B42}
+.status-on-hold{background:#F1F2F4;color:#68707B}
+.action-button{border:0;background:transparent;color:#777;padding:5px}
+.action-button:hover{color:var(--primary)}
+.empty-state{text-align:center;padding:35px;color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:18px;padding:0 19px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab-button{border:0;background:transparent;padding:13px 2px;font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.tab-button.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,20,20,.48);z-index:150;align-items:center;justify-content:center;padding:18px}
+.modal-overlay.show{display:flex}
+.modal{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--border)}
+.modal-header,.modal-footer{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.modal-header h2{font-size:14px}
+.modal-footer{justify-content:flex-end;border-top:1px solid var(--border);border-bottom:0;gap:8px}
+.modal-body{padding:20px}
+.close-button{border:0;background:transparent;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:10px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%;min-height:37px;border:1px solid var(--border);padding:9px 10px;font:inherit;font-size:11px;background:#fff;outline:0}
+.form-group textarea{resize:vertical;min-height:75px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.required{color:var(--primary)}
+.form-help{font-size:9px;color:var(--muted);line-height:1.5}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.detail-item{padding:12px;background:#FAFAFA;border:1px solid var(--border)}
+.detail-item span{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
+.detail-item strong{font-size:11px}
+.detail-item.full{grid-column:1/-1}
+.note-box{padding:12px;background:#FFF8F8;border-left:2px solid var(--primary);font-size:10px;line-height:1.6;color:#666}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%)}
+ .sidebar.show{transform:translateX(0)}
+ .main-content{margin-left:0}
+ .mobile-toggle{display:block}
+ .brand{width:auto;border:0;padding-right:10px}
+ .page-info{display:none}
+}
+@media(max-width:650px){
+ .navbar{padding:0 13px}.brand h2{font-size:17px}
+ .navbar-right{gap:9px}.profile-details,.profile-chevron{display:none}
+ .main-content{padding:90px 14px 25px}
+ .page-heading{align-items:flex-start;flex-direction:column}
+ .stats-grid{gap:9px}.stat-card{padding:12px}.stat-number{font-size:19px}
+ .panel-header{align-items:flex-start;flex-direction:column}
+ .toolbar{width:100%}.toolbar input,.toolbar select{flex:1;min-width:0}
+ .form-grid,.detail-grid{grid-template-columns:1fr}
+ .form-group.full,.detail-item.full{grid-column:auto}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+ <div class="navbar-left">
+  <button class="mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><h2>ESTATE ERP</h2><p>Company Workspace</p></div>
+  <div class="page-info"><h3>Recruitment Management</h3><p>HRMS / Recruitment</p></div>
+ </div>
+ <div class="navbar-right">
+  <button class="icon-button"><i data-lucide="search"></i></button>
+  <button class="icon-button"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+  <div class="profile">
+   <div class="avatar">M</div>
+   <div class="profile-details"><h4>Mehedi Hasan</h4><p>Super Admin</p></div>
+   <i data-lucide="chevron-down" class="profile-chevron"></i>
+  </div>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="sidebar-content">
+  <a href="../index.html" class="dashboard-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+  <div class="menu-label">WORKSPACE</div>
+
+  <details class="menu-group" open>
+   <summary class="menu-heading"><i data-lucide="users"></i>HRMS<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu">
+    <a href="hrms.html">Overview</a>
+    <a href="hrms.html?page=employees">Employees</a>
+    <a href="attendance.html">Attendance</a>
+    <a href="leave.html">Leave Management</a>
+    <a href="payroll.html">Payroll</a>
+    <a href="recruitment.html" class="active">Recruitment</a>
+    <a href="onboarding.html">Onboarding</a>
+    <a href="performance.html">Performance & KPI</a>
+    <a href="employee-self-service.html">Employee Self Service</a>
+    <a href="petty-cash-voucher.html">Petty Cash Voucher</a>
+    <a href="hrms.html?page=meetings">Meeting Rooms</a>
+    <a href="chat-notice.html">Chat & Notices</a>
+   </div>
+  </details>
+
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="contact-round"></i>CRM<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="crm.html">Overview</a><a href="crm.html?page=leads">Lead Management</a><a href="crm.html?page=customers">Customers</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="scale"></i>Legal<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="legal-verification.html">Legal Verification</a><a href="document-checklist.html">Document Checklist</a><a href="approvals.html">Approvals</a><a href="risk-management.html">Risk Management</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="shopping-cart"></i>Procurement<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="procurement.html">Overview</a><a href="procurement.html?page=vendors">Vendor Management</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="calculator"></i>Accounting<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="accounting.html">Overview</a><a href="accounting.html?page=journals">Journal Entries</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="building-2"></i>Projects<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="projects.html">Overview</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="boxes"></i>Inventory<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="inventory.html">Overview</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="handshake"></i>Sales<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="sales.html">Overview</a></div>
+  </details>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="chart-no-axes-combined"></i>Analytics<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="analytics.html">Overview</a></div>
+  </details>
+  <div class="menu-label">SYSTEM</div>
+  <details class="menu-group">
+   <summary class="menu-heading"><i data-lucide="settings"></i>Settings<i data-lucide="chevron-down" class="arrow"></i></summary>
+   <div class="submenu"><a href="settings.html?page=users">User Management</a><a href="settings.html?page=roles">Roles & Permissions</a></div>
+  </details>
+ </div>
+ <div class="sidebar-user">
+  <div class="avatar">M</div><div class="user-info"><h4>Mehedi Hasan</h4><p>Super Admin</p></div>
+  <button><i data-lucide="more-horizontal"></i></button>
+ </div>
+</aside>
+
+<main class="main-content">
+ <div class="breadcrumb">
+  <a href="hrms.html">HRMS</a><i data-lucide="chevron-right"></i><span>Recruitment</span>
+ </div>
+
+ <div class="page-heading">
+  <div><h1>Recruitment Management</h1><p>Manage job openings, candidates, interviews, offers and employee joining.</p></div>
+  <div class="button-row">
+   <button class="secondary-button" id="exportCandidates"><i data-lucide="download"></i>Export Candidates</button>
+   <button class="primary-button" id="addJobBtn"><i data-lucide="plus"></i>Post a Job</button>
+  </div>
+ </div>
+
+ <section class="stats-grid">
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-label">Open Positions</span><span class="stat-icon"><i data-lucide="briefcase-business"></i></span></div>
+   <div class="stat-number" id="openJobs">0</div><div class="stat-note">Currently accepting applications</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-label">Total Candidates</span><span class="stat-icon"><i data-lucide="users"></i></span></div>
+   <div class="stat-number" id="totalCandidates">0</div><div class="stat-note">All recruitment applications</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-label">Interviews Scheduled</span><span class="stat-icon"><i data-lucide="calendar-clock"></i></span></div>
+   <div class="stat-number" id="scheduledInterviews">0</div><div class="stat-note">Upcoming interview appointments</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-label">Offers Pending</span><span class="stat-icon"><i data-lucide="file-check"></i></span></div>
+   <div class="stat-number" id="pendingOffers">0</div><div class="stat-note">Awaiting candidate response</div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header">
+   <div><h2>Recruitment Pipeline</h2><p>Track candidates through each stage of the hiring process.</p></div>
+  </div>
+  <div class="panel-body">
+   <div class="pipeline" id="pipeline"></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="tabs">
+   <button class="tab-button active" data-tab="candidates">Candidates</button>
+   <button class="tab-button" data-tab="jobs">Job Openings</button>
+   <button class="tab-button" data-tab="interviews">Interviews</button>
+   <button class="tab-button" data-tab="offers">Offers</button>
+  </div>
+
+  <div class="tab-content active" id="tab-candidates">
+   <div class="panel-header">
+    <div><h2>Candidate Directory</h2><p id="candidateCount">0 candidates</p></div>
+    <div class="toolbar">
+     <input class="search-input" id="candidateSearch" placeholder="Search candidate...">
+     <select id="candidateJobFilter"><option value="">All Jobs</option></select>
+     <select id="candidateStatusFilter">
+      <option value="">All Stages</option>
+      <option>New</option><option>Shortlisted</option><option>Interview</option>
+      <option>Selected</option><option>Offered</option><option>Hired</option>
+      <option>Rejected</option><option>On Hold</option>
+     </select>
+     <button class="primary-button" id="addCandidateBtn"><i data-lucide="user-plus"></i>Add Candidate</button>
+    </div>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>CANDIDATE</th><th>POSITION</th><th>APPLIED DATE</th><th>EXPERIENCE</th><th>EXPECTED SALARY</th><th>STAGE</th><th>ACTIONS</th></tr></thead>
+     <tbody id="candidateTable"></tbody>
+    </table>
+   </div>
+  </div>
+
+  <div class="tab-content" id="tab-jobs">
+   <div class="panel-header">
+    <div><h2>Job Openings</h2><p>Manage recruitment requirements and vacancies.</p></div>
+    <button class="primary-button" id="addJobBtn2"><i data-lucide="plus"></i>Create Job</button>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>JOB TITLE</th><th>DEPARTMENT</th><th>TYPE</th><th>OPENINGS</th><th>APPLICANTS</th><th>DEADLINE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+     <tbody id="jobTable"></tbody>
+    </table>
+   </div>
+  </div>
+
+  <div class="tab-content" id="tab-interviews">
+   <div class="panel-header">
+    <div><h2>Interview Schedule</h2><p>Review upcoming and completed interviews.</p></div>
+    <button class="primary-button" id="scheduleInterviewBtn"><i data-lucide="calendar-plus"></i>Schedule Interview</button>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>CANDIDATE</th><th>POSITION</th><th>INTERVIEW DATE</th><th>TIME</th><th>INTERVIEWER</th><th>TYPE</th><th>RESULT</th><th>ACTIONS</th></tr></thead>
+     <tbody id="interviewTable"></tbody>
+    </table>
+   </div>
+  </div>
+
+  <div class="tab-content" id="tab-offers">
+   <div class="panel-header">
+    <div><h2>Offer Management</h2><p>Prepare offers and manage candidate responses.</p></div>
+    <button class="primary-button" id="createOfferBtn"><i data-lucide="file-plus"></i>Create Offer</button>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>CANDIDATE</th><th>POSITION</th><th>OFFER SALARY</th><th>ISSUED DATE</th><th>JOINING DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+     <tbody id="offerTable"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+</main>
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="jobModal">
+ <div class="modal">
+  <div class="modal-header"><h2 id="jobModalTitle">Create Job Opening</h2><button class="close-button" data-close="jobModal"><i data-lucide="x"></i></button></div>
+  <form id="jobForm">
+   <div class="modal-body">
+    <input type="hidden" id="jobId">
+    <div class="form-grid">
+     <div class="form-group full"><label>Job Title <span class="required">*</span></label><input id="jobTitle" required placeholder="e.g. Sales Executive"></div>
+     <div class="form-group"><label>Department <span class="required">*</span></label><input id="jobDepartment" required placeholder="e.g. Sales"></div>
+     <div class="form-group"><label>Employment Type</label><select id="jobType"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+     <div class="form-group"><label>Number of Openings</label><input type="number" id="jobOpenings" min="1" value="1" required></div>
+     <div class="form-group"><label>Application Deadline</label><input type="date" id="jobDeadline"></div>
+     <div class="form-group"><label>Minimum Salary (৳)</label><input type="number" id="jobMinSalary" min="0"></div>
+     <div class="form-group"><label>Maximum Salary (৳)</label><input type="number" id="jobMaxSalary" min="0"></div>
+     <div class="form-group"><label>Location</label><input id="jobLocation" placeholder="e.g. Dhaka"></div>
+     <div class="form-group"><label>Job Status</label><select id="jobStatus"><option>Open</option><option>Paused</option><option>Closed</option></select></div>
+     <div class="form-group full"><label>Job Description</label><textarea id="jobDescription" placeholder="Describe responsibilities and requirements..."></textarea></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="secondary-button" data-close="jobModal">Cancel</button><button type="submit" class="primary-button">Save Job</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- CANDIDATE MODAL -->
+<div class="modal-overlay" id="candidateModal">
+ <div class="modal">
+  <div class="modal-header"><h2 id="candidateModalTitle">Add Candidate</h2><button class="close-button" data-close="candidateModal"><i data-lucide="x"></i></button></div>
+  <form id="candidateForm">
+   <div class="modal-body">
+    <input type="hidden" id="candidateId">
+    <div class="form-grid">
+     <div class="form-group"><label>Full Name <span class="required">*</span></label><input id="candidateName" required></div>
+     <div class="form-group"><label>Email Address <span class="required">*</span></label><input type="email" id="candidateEmail" required></div>
+     <div class="form-group"><label>Phone Number <span class="required">*</span></label><input id="candidatePhone" required placeholder="01XXXXXXXXX"></div>
+     <div class="form-group"><label>Applied Position <span class="required">*</span></label><select id="candidateJob" required></select></div>
+     <div class="form-group"><label>Experience (Years)</label><input type="number" id="candidateExperience" min="0" step=".5" value="0"></div>
+     <div class="form-group"><label>Expected Salary (৳)</label><input type="number" id="candidateSalary" min="0"></div>
+     <div class="form-group"><label>Application Source</label><select id="candidateSource"><option>Website</option><option>Referral</option><option>Job Portal</option><option>Social Media</option><option>Walk-in</option><option>Other</option></select></div>
+     <div class="form-group"><label>Current Stage</label><select id="candidateStage"><option>New</option><option>Shortlisted</option><option>Interview</option><option>Selected</option><option>Offered</option><option>Hired</option><option>Rejected</option><option>On Hold</option></select></div>
+     <div class="form-group full"><label>Candidate Notes</label><textarea id="candidateNotes" placeholder="Skills, qualifications, remarks..."></textarea></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="secondary-button" data-close="candidateModal">Cancel</button><button type="submit" class="primary-button">Save Candidate</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- INTERVIEW MODAL -->
+<div class="modal-overlay" id="interviewModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Schedule Interview</h2><button class="close-button" data-close="interviewModal"><i data-lucide="x"></i></button></div>
+  <form id="interviewForm">
+   <div class="modal-body">
+    <input type="hidden" id="interviewId">
+    <div class="form-grid">
+     <div class="form-group full"><label>Candidate <span class="required">*</span></label><select id="interviewCandidate" required></select></div>
+     <div class="form-group"><label>Interview Date <span class="required">*</span></label><input type="date" id="interviewDate" required></div>
+     <div class="form-group"><label>Interview Time <span class="required">*</span></label><input type="time" id="interviewTime" required></div>
+     <div class="form-group"><label>Interviewer</label><input id="interviewer" placeholder="Interviewer name"></div>
+     <div class="form-group"><label>Interview Type</label><select id="interviewType"><option>In-person</option><option>Online</option><option>Phone</option></select></div>
+     <div class="form-group"><label>Interview Round</label><select id="interviewRound"><option>Initial Screening</option><option>Technical</option><option>HR</option><option>Final</option></select></div>
+     <div class="form-group"><label>Result</label><select id="interviewResult"><option>Scheduled</option><option>Passed</option><option>Failed</option><option>Rescheduled</option><option>Did Not Attend</option></select></div>
+     <div class="form-group full"><label>Feedback / Notes</label><textarea id="interviewFeedback"></textarea></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="secondary-button" data-close="interviewModal">Cancel</button><button type="submit" class="primary-button">Save Interview</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- OFFER MODAL -->
+<div class="modal-overlay" id="offerModal">
+ <div class="modal">
+  <div class="modal-header"><h2 id="offerModalTitle">Create Job Offer</h2><button class="close-button" data-close="offerModal"><i data-lucide="x"></i></button></div>
+  <form id="offerForm">
+   <div class="modal-body">
+    <input type="hidden" id="offerId">
+    <div class="form-grid">
+     <div class="form-group full"><label>Candidate <span class="required">*</span></label><select id="offerCandidate" required></select></div>
+     <div class="form-group"><label>Offered Designation <span class="required">*</span></label><input id="offerDesignation" required></div>
+     <div class="form-group"><label>Department</label><input id="offerDepartment"></div>
+     <div class="form-group"><label>Monthly Salary (৳) <span class="required">*</span></label><input type="number" id="offerSalary" min="0" required></div>
+     <div class="form-group"><label>Contract Type</label><select id="offerContract"><option>Permanent</option><option>Probation</option><option>Contract</option><option>Internship</option></select></div>
+     <div class="form-group"><label>Offer Issue Date</label><input type="date" id="offerDate" required></div>
+     <div class="form-group"><label>Proposed Joining Date</label><input type="date" id="offerJoining" required></div>
+     <div class="form-group"><label>Offer Status</label><select id="offerStatus"><option>Pending</option><option>Accepted</option><option>Declined</option><option>Expired</option></select></div>
+     <div class="form-group full"><label>Offer Notes</label><textarea id="offerNotes"></textarea></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="secondary-button" data-close="offerModal">Cancel</button><button type="submit" class="primary-button">Save Offer</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- CANDIDATE DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Candidate Profile</h2><button class="close-button" data-close="detailModal"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="candidateDetails"></div>
+  <div class="modal-footer"><button class="secondary-button" data-close="detailModal">Close</button></div>
+ </div>
+</div>
+
+<script>
+const JOB_KEY='estateERP_jobs';
+const CANDIDATE_KEY='estateERP_candidates';
+const INTERVIEW_KEY='estateERP_interviews';
+const OFFER_KEY='estateERP_offers';
+const EMPLOYEE_KEY='estateERP_employees';
+
+const $=id=>document.getElementById(id);
+let jobs=[],candidates=[],interviews=[],offers=[],employees=[];
+
+const today=new Date().toISOString().slice(0,10);
+
+function read(key,fallback=[]){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch(error){return fallback}
+}
+function saveAll(){
+ localStorage.setItem(JOB_KEY,JSON.stringify(jobs));
+ localStorage.setItem(CANDIDATE_KEY,JSON.stringify(candidates));
+ localStorage.setItem(INTERVIEW_KEY,JSON.stringify(interviews));
+ localStorage.setItem(OFFER_KEY,JSON.stringify(offers));
+}
+function money(value){
+ return '৳'+Number(value||0).toLocaleString('en-BD',{maximumFractionDigits:0});
+}
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+}
+function uid(prefix){
+ return prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+}
+function initials(name){
+ return String(name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+}
+function jobById(id){return jobs.find(job=>job.id===id)}
+function candidateById(id){return candidates.find(c=>c.id===id)}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+
+function loadData(){
+ jobs=read(JOB_KEY);
+ candidates=read(CANDIDATE_KEY);
+ interviews=read(INTERVIEW_KEY);
+ offers=read(OFFER_KEY);
+ employees=read(EMPLOYEE_KEY);
+
+ if(!jobs.length&&!localStorage.getItem(JOB_KEY)){
+  jobs=[
+   {id:'JOB-001',title:'Sales Executive',department:'Sales',type:'Full-time',openings:3,deadline:'2027-01-15',minSalary:25000,maxSalary:35000,location:'Dhaka',status:'Open',description:'Manage client relationships and sales activities.',createdAt:today},
+   {id:'JOB-002',title:'HR Executive',department:'Human Resources',type:'Full-time',openings:1,deadline:'2027-01-20',minSalary:30000,maxSalary:42000,location:'Dhaka',status:'Open',description:'Support HR operations and recruitment activities.',createdAt:today},
+   {id:'JOB-003',title:'Junior Accountant',department:'Accounts',type:'Full-time',openings:1,deadline:'2027-01-25',minSalary:28000,maxSalary:38000,location:'Dhaka',status:'Open',description:'Assist with financial records and reporting.',createdAt:today}
+  ];
+ }
+ if(!candidates.length&&!localStorage.getItem(CANDIDATE_KEY)){
+  candidates=[
+   {id:'CAN-001',name:'Farhan Ahmed',email:'farhan@example.com',phone:'01710000011',jobId:'JOB-001',experience:2,salary:32000,source:'Website',stage:'Interview',notes:'Experience in property sales.',appliedDate:today},
+   {id:'CAN-002',name:'Maliha Rahman',email:'maliha@example.com',phone:'01710000012',jobId:'JOB-002',experience:3,salary:38000,source:'Referral',stage:'Shortlisted',notes:'HR operations experience.',appliedDate:today},
+   {id:'CAN-003',name:'Sakib Hossain',email:'sakib@example.com',phone:'01710000013',jobId:'JOB-003',experience:1,salary:30000,source:'Job Portal',stage:'New',notes:'Accounting graduate.',appliedDate:today}
+  ];
+ }
+ if(!interviews.length&&!localStorage.getItem(INTERVIEW_KEY)){
+  interviews=[
+   {id:'INT-001',candidateId:'CAN-001',date:today,time:'11:00',interviewer:'HR Manager',type:'Online',round:'Initial Screening',result:'Scheduled',feedback:''}
+  ];
+ }
+ if(!offers.length&&!localStorage.getItem(OFFER_KEY)) offers=[];
+ saveAll();
+}
+
+function populateSelects(){
+ const jobOptions='<option value="">Select position</option>'+jobs.filter(j=>j.status==='Open').map(j=>`<option value="${esc(j.id)}">${esc(j.title)} — ${esc(j.department)}</option>`).join('');
+ $('candidateJob').innerHTML=jobOptions;
+ $('candidateJobFilter').innerHTML='<option value="">All Jobs</option>'+jobs.map(j=>`<option value="${esc(j.id)}">${esc(j.title)}</option>`).join('');
+
+ const eligible=candidates.filter(c=>!['Hired','Rejected'].includes(c.stage));
+ const candidateOptions='<option value="">Select candidate</option>'+eligible.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} — ${esc(jobById(c.jobId)?.title||'Position')}</option>`).join('');
+ $('interviewCandidate').innerHTML=candidateOptions;
+
+ const offerEligible=candidates.filter(c=>!['Hired','Rejected'].includes(c.stage));
+ $('offerCandidate').innerHTML='<option value="">Select candidate</option>'+offerEligible.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} — ${esc(jobById(c.jobId)?.title||'Position')}</option>`).join('');
+}
+
+const stages=['New','Shortlisted','Interview','Selected','Offered','Hired'];
+function renderPipeline(){
+ $('pipeline').innerHTML=stages.map(stage=>{
+  const count=candidates.filter(c=>c.stage===stage).length;
+  return `<div class="stage-card ${stage==='Interview'?'active':''}">
+   <div class="stage-top"><span class="stage-name">${stage}</span><i data-lucide="${stage==='Hired'?'user-check':stage==='Offered'?'file-check':stage==='Interview'?'calendar-clock':'users'}" style="width:14px;color:#999"></i></div>
+   <div class="stage-count">${count}</div>
+  </div>`;
+ }).join('');
+}
+
+function renderStats(){
+ $('openJobs').textContent=jobs.filter(j=>j.status==='Open').length;
+ $('totalCandidates').textContent=candidates.length;
+ $('scheduledInterviews').textContent=interviews.filter(i=>i.result==='Scheduled'&&i.date>=today).length;
+ $('pendingOffers').textContent=offers.filter(o=>o.status==='Pending').length;
+}
+
+function renderCandidates(){
+ const query=$('candidateSearch').value.toLowerCase();
+ const jobFilter=$('candidateJobFilter').value;
+ const stageFilter=$('candidateStatusFilter').value;
+
+ const list=candidates.filter(c=>{
+  const job=jobById(c.jobId);
+  return (!jobFilter||c.jobId===jobFilter)&&(!stageFilter||c.stage===stageFilter)&&
+   `${c.name} ${c.email} ${c.phone} ${job?.title||''}`.toLowerCase().includes(query);
+ });
+ $('candidateCount').textContent=`${list.length} candidates`;
+
+ $('candidateTable').innerHTML=list.length?list.map(c=>{
+  const job=jobById(c.jobId);
+  return `<tr>
+   <td><div class="person-cell"><div class="person-avatar">${esc(initials(c.name))}</div><div><span class="person-name">${esc(c.name)}</span><span class="sub-text">${esc(c.email)}</span></div></div></td>
+   <td>${esc(job?.title||'Position removed')}</td>
+   <td>${esc(c.appliedDate||'-')}</td>
+   <td>${Number(c.experience)||0} years</td>
+   <td>${money(c.salary)}</td>
+   <td><span class="status-pill status-${c.stage.toLowerCase().replace(/\s+/g,'-')}">${esc(c.stage)}</span></td>
+   <td>
+    <button class="action-button" title="View candidate" onclick="viewCandidate('${c.id}')"><i data-lucide="eye"></i></button>
+    <button class="action-button" title="Edit candidate" onclick="editCandidate('${c.id}')"><i data-lucide="pencil"></i></button>
+    <button class="action-button" title="Change stage" onclick="changeStage('${c.id}')"><i data-lucide="workflow"></i></button>
+   </td>
+  </tr>`;
+ }).join(''):`<tr><td colspan="7" class="empty-state">No candidates found. Add a candidate to start the recruitment pipeline.</td></tr>`;
+}
+
+function renderJobs(){
+ $('jobTable').innerHTML=jobs.length?jobs.map(j=>{
+  const count=candidates.filter(c=>c.jobId===j.id).length;
+  return `<tr>
+   <td><strong>${esc(j.title)}</strong><span class="sub-text">${esc(j.location||'-')}</span></td>
+   <td>${esc(j.department)}</td><td>${esc(j.type)}</td><td>${j.openings}</td><td>${count}</td>
+   <td>${esc(j.deadline||'-')}</td>
+   <td><span class="status-pill ${j.status==='Open'?'status-hired':j.status==='Paused'?'status-pending':'status-rejected'}">${esc(j.status)}</span></td>
+   <td><button class="action-button" title="Edit job" onclick="editJob('${j.id}')"><i data-lucide="pencil"></i></button>
+   <button class="action-button" title="Change status" onclick="toggleJobStatus('${j.id}')"><i data-lucide="power"></i></button></td>
+  </tr>`;
+ }).join(''):`<tr><td colspan="8" class="empty-state">No job openings have been created.</td></tr>`;
+}
+
+function renderInterviews(){
+ const list=[...interviews].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('interviewTable').innerHTML=list.length?list.map(i=>{
+  const c=candidateById(i.candidateId),job=c?jobById(c.jobId):null;
+  return `<tr>
+   <td><strong>${esc(c?.name||'Candidate removed')}</strong><span class="sub-text">${esc(c?.email||'')}</span></td>
+   <td>${esc(job?.title||'-')}</td><td>${esc(i.date)}</td><td>${esc(i.time)}</td>
+   <td>${esc(i.interviewer||'-')}</td><td>${esc(i.type)}</td>
+   <td><span class="status-pill ${i.result==='Passed'?'status-hired':i.result==='Failed'?'status-rejected':'status-interview'}">${esc(i.result)}</span></td>
+   <td><button class="action-button" title="Edit interview" onclick="editInterview('${i.id}')"><i data-lucide="pencil"></i></button>
+   <button class="action-button" title="Delete interview" onclick="deleteInterview('${i.id}')"><i data-lucide="trash-2"></i></button></td>
+  </tr>`;
+ }).join(''):`<tr><td colspan="8" class="empty-state">No interviews scheduled.</td></tr>`;
+}
+
+function renderOffers(){
+ $('offerTable').innerHTML=offers.length?offers.map(o=>{
+  const c=candidateById(o.candidateId);
+  return `<tr>
+   <td><strong>${esc(c?.name||'Candidate removed')}</strong><span class="sub-text">${esc(c?.email||'')}</span></td>
+   <td>${esc(o.designation)}</td><td><strong>${money(o.salary)}</strong></td>
+   <td>${esc(o.offerDate)}</td><td>${esc(o.joiningDate)}</td>
+   <td><span class="status-pill ${o.status==='Accepted'?'status-hired':o.status==='Pending'?'status-offered':'status-rejected'}">${esc(o.status)}</span></td>
+   <td>
+    <button class="action-button" title="Edit offer" onclick="editOffer('${o.id}')"><i data-lucide="pencil"></i></button>
+    ${o.status==='Pending'?`<button class="action-button" title="Accept offer" onclick="respondOffer('${o.id}','Accepted')"><i data-lucide="check"></i></button><button class="action-button" title="Decline offer" onclick="respondOffer('${o.id}','Declined')"><i data-lucide="x"></i></button>`:''}
+    ${o.status==='Accepted'&&!o.hired?`<button class="action-button" title="Complete joining" onclick="completeJoining('${o.id}')"><i data-lucide="user-check"></i></button>`:''}
+   </td>
+  </tr>`;
+ }).join(''):`<tr><td colspan="7" class="empty-state">No job offers created yet.</td></tr>`;
+}
+
+function render(){
+ populateSelects();
+ renderStats();
+ renderPipeline();
+ renderCandidates();
+ renderJobs();
+ renderInterviews();
+ renderOffers();
+ lucide.createIcons();
+}
+
+/* TABS */
+document.querySelectorAll('[data-tab]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.tab-button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  button.classList.add('active');
+  $('tab-'+button.dataset.tab).classList.add('active');
+ });
+});
+
+/* JOBS */
+function resetJobForm(){
+ $('jobForm').reset();$('jobId').value='';$('jobOpenings').value=1;
+ $('jobModalTitle').textContent='Create Job Opening';
+}
+function openJobModal(){resetJobForm();openModal('jobModal')}
+function editJob(id){
+ const j=jobById(id);if(!j)return;
+ $('jobId').value=j.id;$('jobTitle').value=j.title;$('jobDepartment').value=j.department;
+ $('jobType').value=j.type;$('jobOpenings').value=j.openings;$('jobDeadline').value=j.deadline||'';
+ $('jobMinSalary').value=j.minSalary||'';$('jobMaxSalary').value=j.maxSalary||'';
+ $('jobLocation').value=j.location||'';$('jobStatus').value=j.status;
+ $('jobDescription').value=j.description||'';
+ $('jobModalTitle').textContent='Edit Job Opening';openModal('jobModal');
+}
+function saveJob(event){
+ event.preventDefault();
+ const id=$('jobId').value;
+ const record={
+  id:id||uid('JOB'),title:$('jobTitle').value.trim(),department:$('jobDepartment').value.trim(),
+  type:$('jobType').value,openings:Number($('jobOpenings').value),
+  deadline:$('jobDeadline').value,minSalary:Number($('jobMinSalary').value)||0,
+  maxSalary:Number($('jobMaxSalary').value)||0,location:$('jobLocation').value.trim(),
+  status:$('jobStatus').value,description:$('jobDescription').value.trim()
+ };
+ if(record.maxSalary&&record.minSalary>record.maxSalary){alert('Maximum salary cannot be lower than minimum salary.');return}
+ if(id){jobs=jobs.map(j=>j.id===id?{...j,...record}:j)}
+ else{record.createdAt=today;jobs.unshift(record)}
+ saveAll();closeModal('jobModal');render();
+}
+function toggleJobStatus(id){
+ const job=jobById(id);if(!job)return;
+ job.status=job.status==='Open'?'Closed':job.status==='Closed'?'Open':'Open';
+ saveAll();render();
+}
+
+/* CANDIDATES */
+function resetCandidateForm(){
+ $('candidateForm').reset();$('candidateId').value='';
+ $('candidateStage').value='New';$('candidateExperience').value=0;
+ $('candidateModalTitle').textContent='Add Candidate';
+}
+function openCandidateModal(){resetCandidateForm();populateSelects();openModal('candidateModal')}
+function editCandidate(id){
+ const c=candidateById(id);if(!c)return;
+ $('candidateId').value=c.id;$('candidateName').value=c.name;$('candidateEmail').value=c.email;
+ $('candidatePhone').value=c.phone;$('candidateJob').value=c.jobId;
+ $('candidateExperience').value=c.experience||0;$('candidateSalary').value=c.salary||'';
+ $('candidateSource').value=c.source||'Website';$('candidateStage').value=c.stage;
+ $('candidateNotes').value=c.notes||'';
+ $('candidateModalTitle').textContent='Edit Candidate';openModal('candidateModal');
+}
+function saveCandidate(event){
+ event.preventDefault();
+ const id=$('candidateId').value;
+ const email=$('candidateEmail').value.trim().toLowerCase();
+ if(candidates.some(c=>c.email.toLowerCase()===email&&c.id!==id)){
+  alert('A candidate with this email address already exists.');return;
+ }
+ const record={
+  id:id||uid('CAN'),name:$('candidateName').value.trim(),email,
+  phone:$('candidatePhone').value.trim(),jobId:$('candidateJob').value,
+  experience:Number($('candidateExperience').value)||0,salary:Number($('candidateSalary').value)||0,
+  source:$('candidateSource').value,stage:$('candidateStage').value,
+  notes:$('candidateNotes').value.trim()
+ };
+ if(id){candidates=candidates.map(c=>c.id===id?{...c,...record}:c)}
+ else{record.appliedDate=today;candidates.unshift(record)}
+ saveAll();closeModal('candidateModal');render();
+}
+function changeStage(id){
+ const c=candidateById(id);if(!c)return;
+ const stages=['New','Shortlisted','Interview','Selected','Offered','Hired','Rejected','On Hold'];
+ const next=prompt('Enter candidate stage:\n'+stages.join(', '),c.stage);
+ if(next===null)return;
+ const matched=stages.find(s=>s.toLowerCase()===next.trim().toLowerCase());
+ if(!matched){alert('Invalid stage.');return}
+ if(matched==='Hired'){
+  alert('Complete hiring through an accepted offer in the Offers tab.');
+  return;
+ }
+ c.stage=matched;saveAll();render();
+}
+function viewCandidate(id){
+ const c=candidateById(id);if(!c)return;
+ const job=jobById(c.jobId);
+ const candidateInterviews=interviews.filter(i=>i.candidateId===id);
+ const candidateOffers=offers.filter(o=>o.candidateId===id);
+ $('candidateDetails').innerHTML=`
+  <div class="detail-grid">
+   <div class="detail-item"><span>Candidate Name</span><strong>${esc(c.name)}</strong></div>
+   <div class="detail-item"><span>Current Stage</span><strong>${esc(c.stage)}</strong></div>
+   <div class="detail-item"><span>Email</span><strong>${esc(c.email)}</strong></div>
+   <div class="detail-item"><span>Phone</span><strong>${esc(c.phone)}</strong></div>
+   <div class="detail-item"><span>Applied Position</span><strong>${esc(job?.title||'-')}</strong></div>
+   <div class="detail-item"><span>Department</span><strong>${esc(job?.department||'-')}</strong></div>
+   <div class="detail-item"><span>Experience</span><strong>${Number(c.experience)||0} years</strong></div>
+   <div class="detail-item"><span>Expected Salary</span><strong>${money(c.salary)}</strong></div>
+   <div class="detail-item"><span>Application Source</span><strong>${esc(c.source)}</strong></div>
+   <div class="detail-item"><span>Applied Date</span><strong>${esc(c.appliedDate||'-')}</strong></div>
+   <div class="detail-item full"><span>Notes</span><strong>${esc(c.notes||'No notes')}</strong></div>
+   <div class="detail-item"><span>Interviews</span><strong>${candidateInterviews.length}</strong></div>
+   <div class="detail-item"><span>Offers</span><strong>${candidateOffers.length}</strong></div>
+  </div>`;
+ openModal('detailModal');
+}
+
+/* INTERVIEWS */
+function resetInterviewForm(){
+ $('interviewForm').reset();$('interviewId').value='';
+ $('interviewDate').value=today;$('interviewResult').value='Scheduled';
+}
+function editInterview(id){
+ const i=interviews.find(x=>x.id===id);if(!i)return;
+ populateSelects();
+ $('interviewId').value=i.id;$('interviewCandidate').value=i.candidateId;
+ $('interviewDate').value=i.date;$('interviewTime').value=i.time;
+ $('interviewer').value=i.interviewer||'';$('interviewType').value=i.type;
+ $('interviewRound').value=i.round;$('interviewResult').value=i.result;
+ $('interviewFeedback').value=i.feedback||'';
+ openModal('interviewModal');
+}
+function saveInterview(event){
+ event.preventDefault();
+ const id=$('interviewId').value;
+ const record={
+  id:id||uid('INT'),candidateId:$('interviewCandidate').value,
+  date:$('interviewDate').value,time:$('interviewTime').value,
+  interviewer:$('interviewer').value.trim(),type:$('interviewType').value,
+  round:$('interviewRound').value,result:$('interviewResult').value,
+  feedback:$('interviewFeedback').value.trim()
+ };
+ if(id)interviews=interviews.map(i=>i.id===id?record:i);
+ else interviews.unshift(record);
+
+ const candidate=candidateById(record.candidateId);
+ if(candidate&&record.result==='Passed'&&['New','Shortlisted','Interview'].includes(candidate.stage)){
+  candidate.stage='Selected';
+ }else if(candidate&&record.result==='Failed'){
+  candidate.stage='Rejected';
+ }else if(candidate&&record.result==='Scheduled'&&candidate.stage==='New'){
+  candidate.stage='Interview';
+ }
+ saveAll();closeModal('interviewModal');render();
+}
+function deleteInterview(id){
+ if(!confirm('Delete this interview record?'))return;
+ interviews=interviews.filter(i=>i.id!==id);saveAll();render();
+}
+
+/* OFFERS */
+function resetOfferForm(){
+ $('offerForm').reset();$('offerId').value='';
+ $('offerDate').value=today;$('offerStatus').value='Pending';
+ $('offerModalTitle').textContent='Create Job Offer';
+}
+function editOffer(id){
+ const o=offers.find(x=>x.id===id);if(!o)return;
+ populateSelects();
+ $('offerId').value=o.id;$('offerCandidate').value=o.candidateId;
+ $('offerDesignation').value=o.designation;$('offerDepartment').value=o.department;
+ $('offerSalary').value=o.salary;$('offerContract').value=o.contract;
+ $('offerDate').value=o.offerDate;$('offerJoining').value=o.joiningDate;
+ $('offerStatus').value=o.status;$('offerNotes').value=o.notes||'';
+ $('offerModalTitle').textContent='Edit Job Offer';openModal('offerModal');
+}
+function createOfferForCandidate(candidateId){
+ const c=candidateById(candidateId);if(!c)return;
+ const job=jobById(c.jobId);
+ resetOfferForm();populateSelects();
+ $('offerCandidate').value=c.id;
+ $('offerDesignation').value=job?.title||'';
+ $('offerDepartment').value=job?.department||'';
+ $('offerSalary').value=c.salary||job?.minSalary||'';
+ $('offerJoining').value=new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+ openModal('offerModal');
+}
+function saveOffer(event){
+ event.preventDefault();
+ const id=$('offerId').value;
+ const candidateId=$('offerCandidate').value;
+ const existing=offers.find(o=>o.candidateId===candidateId&&o.id!==id&&['Pending','Accepted'].includes(o.status));
+ if(existing&&!id){alert('This candidate already has an active offer.');return}
+ const record={
+  id:id||uid('OFF'),candidateId,
+  designation:$('offerDesignation').value.trim(),
+  department:$('offerDepartment').value.trim(),
+  salary:Number($('offerSalary').value),
+  contract:$('offerContract').value,offerDate:$('offerDate').value,
+  joiningDate:$('offerJoining').value,status:$('offerStatus').value,
+  notes:$('offerNotes').value.trim()
+ };
+ if(record.joiningDate<record.offerDate){alert('Joining date cannot be earlier than offer date.');return}
+ if(id)offers=offers.map(o=>o.id===id?{...o,...record}:o);
+ else offers.unshift(record);
+
+ const candidate=candidateById(candidateId);
+ if(candidate&&record.status==='Pending')candidate.stage='Offered';
+ if(candidate&&record.status==='Declined')candidate.stage='Rejected';
+ if(candidate&&record.status==='Accepted')candidate.stage='Selected';
+
+ saveAll();closeModal('offerModal');render();
+}
+function respondOffer(id,status){
+ const offer=offers.find(o=>o.id===id);if(!offer)return;
+ if(!confirm(`Mark this offer as ${status.toLowerCase()}?`))return;
+ offer.status=status;
+ const candidate=candidateById(offer.candidateId);
+ if(candidate)candidate.stage=status==='Accepted'?'Selected':'Rejected';
+ saveAll();render();
+}
+
+/* HIRING: Candidate -> Employee Master */
+function completeJoining(id){
+ const offer=offers.find(o=>o.id===id);
+ if(!offer||offer.status!=='Accepted'||offer.hired)return;
+ const candidate=candidateById(offer.candidateId);
+ if(!candidate){alert('Candidate record could not be found.');return}
+
+ employees=read(EMPLOYEE_KEY,[]);
+ const alreadyHired=employees.find(e=>e.sourceCandidateId===candidate.id);
+ if(alreadyHired){
+  alert('This candidate is already present in Employee Master: '+alreadyHired.id);
+  offer.hired=true;candidate.stage='Hired';saveAll();render();return;
+ }
+
+ const nextNumber=employees.reduce((max,e)=>{
+  const match=String(e.id||'').match(/^EMP-(\d+)$/);
+  return match?Math.max(max,Number(match[1])):max;
+ },0)+1;
+
+ const employee={
+  id:'EMP-'+String(nextNumber).padStart(3,'0'),
+  name:candidate.name,
+  email:candidate.email,
+  phone:candidate.phone,
+  department:offer.department||jobById(candidate.jobId)?.department||'',
+  designation:offer.designation,
+  joiningDate:offer.joiningDate,
+  status:'Active',
+  salary:offer.salary,
+  contractType:offer.contract,
+  sourceCandidateId:candidate.id,
+  documents:[],
+  address:'',
+  nid:'',
+  emergencyContact:''
+ };
+
+ if(!confirm(`Add ${candidate.name} to Employee Master as ${employee.id}?`))return;
+
+ employees.push(employee);
+ localStorage.setItem(EMPLOYEE_KEY,JSON.stringify(employees));
+
+ offer.hired=true;
+ offer.hiredEmployeeId=employee.id;
+ offer.hiredAt=new Date().toISOString();
+ candidate.stage='Hired';
+
+ saveAll();render();
+ alert(`Candidate hired successfully!\nEmployee ID: ${employee.id}\nThe employee is now available in Employee Master.`);
+}
+
+/* EXPORT */
+function exportCandidates(){
+ if(!candidates.length){alert('No candidates to export.');return}
+ const headers=['Candidate ID','Name','Email','Phone','Position','Department','Experience','Expected Salary','Source','Stage','Applied Date','Notes'];
+ const rows=candidates.map(c=>{
+  const job=jobById(c.jobId);
+  return [c.id,c.name,c.email,c.phone,job?.title||'',job?.department||'',c.experience,c.salary,c.source,c.stage,c.appliedDate,c.notes];
+ });
+ const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='recruitment-candidates.csv';a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* EVENTS */
+function init(){
+ loadData();render();
+
+ $('addJobBtn').addEventListener('click',openJobModal);
+ $('addJobBtn2').addEventListener('click',openJobModal);
+ $('addCandidateBtn').addEventListener('click',openCandidateModal);
+ $('scheduleInterviewBtn').addEventListener('click',()=>{
+  resetInterviewForm();populateSelects();
+  if(!candidates.some(c=>!['Hired','Rejected'].includes(c.stage))){alert('Add an eligible candidate first.');return}
+  openModal('interviewModal');
+ });
+ $('createOfferBtn').addEventListener('click',()=>{
+  resetOfferForm();populateSelects();
+  if(!candidates.some(c=>!['Hired','Rejected'].includes(c.stage))){alert('Add an eligible candidate first.');return}
+  openModal('offerModal');
+ });
+ $('exportCandidates').addEventListener('click',exportCandidates);
+
+ $('jobForm').addEventListener('submit',saveJob);
+ $('candidateForm').addEventListener('submit',saveCandidate);
+ $('interviewForm').addEventListener('submit',saveInterview);
+ $('offerForm').addEventListener('submit',saveOffer);
+
+ $('candidateSearch').addEventListener('input',renderCandidates);
+ $('candidateJobFilter').addEventListener('change',renderCandidates);
+ $('candidateStatusFilter').addEventListener('change',renderCandidates);
+
+ document.querySelectorAll('[data-close]').forEach(button=>{
+  button.addEventListener('click',()=>closeModal(button.dataset.close));
+ });
+ document.querySelectorAll('.modal-overlay').forEach(modal=>{
+  modal.addEventListener('click',event=>{
+   if(event.target===modal)closeModal(modal.id);
+  });
+ });
+
+ lucide.createIcons();
+}
+
+function toggleSidebar(){
+ $('sidebar').classList.toggle('show');
+}
+document.addEventListener('click',event=>{
+ const sidebar=$('sidebar'),toggle=document.querySelector('.mobile-toggle');
+ if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){
+  sidebar.classList.remove('show');
+ }
+});
+
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

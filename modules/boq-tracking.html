@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOQ Tracking | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--white:#fff;--text:#292929;--muted:#777;--border:#e8e8e8;--bg:#f7f7f8;--green:#16834a;--orange:#a66b08}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.danger{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:16px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;background:#fff0f0;color:var(--red);border-radius:8px;display:grid;place-items:center}
+.stat strong{display:block;font-size:24px;margin-top:12px}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+th{text-align:left;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.primary-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.primary-cell small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666;white-space:nowrap}
+.badge.good{background:#e5f5ec;color:var(--green)}
+.badge.warn{background:#fff4d9;color:var(--orange)}
+.badge.over{background:#ffe9e9;color:var(--red)}
+.badge.critical{background:var(--dark);color:#fff}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(950px,100%);max-height:93vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:24px;color:#777}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;flex-wrap:wrap}
+.section-title{font-size:14px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:10px;margin:20px 0 14px}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;color:#765315;font-size:12px;line-height:1.5;margin-bottom:15px}
+.progress{height:7px;background:#eee;border-radius:10px;overflow:hidden;min-width:75px}
+.progress span{display:block;height:100%;background:var(--red);border-radius:10px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:17px 0}
+.detail-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.detail-item strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.summary-box{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
+.summary-box>div{border:1px solid var(--border);border-radius:8px;padding:12px}
+.summary-box small{display:block;color:var(--muted);font-size:11px}
+.summary-box strong{display:block;font-size:18px;margin-top:7px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.page{padding:14px}h1{font-size:21px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.panel{padding:13px}.filters,.form-grid,.detail-grid{grid-template-columns:1fr}.full{grid-column:auto}.summary-box{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+<header class="header">
+  <div>
+    <h1>BOQ Tracking</h1>
+    <div class="subtitle">Compare planned quantities against actual material issues and monitor wastage.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" onclick="refreshData()"><i data-lucide="refresh-cw"></i> Refresh Inventory Data</button>
+    <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+    <button class="btn primary" onclick="openForm()"><i data-lucide="plus"></i> Add BOQ Item</button>
+  </div>
+</header>
+
+<div class="notice">
+  Actual usage is calculated from approved / issued Material Issue Notes. Draft and pending issue requests are excluded. Daily Site Update material entries are not treated as stock issues.
+</div>
+
+<section class="stats">
+  <div class="stat"><div class="stat-top">BOQ Items <span class="stat-icon"><i data-lucide="list"></i></span></div><strong id="itemCount">0</strong><small>Tracked material lines</small></div>
+  <div class="stat"><div class="stat-top">Planned Quantity <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><strong id="plannedQty">0</strong><small>Combined BOQ quantity</small></div>
+  <div class="stat"><div class="stat-top">Actual Issued <span class="stat-icon"><i data-lucide="package-check"></i></span></div><strong id="actualQty">0</strong><small>Approved material issues</small></div>
+  <div class="stat"><div class="stat-top">Quantity Variance <span class="stat-icon"><i data-lucide="scale"></i></span></div><strong id="varianceQty">0</strong><small>Actual minus planned</small></div>
+  <div class="stat"><div class="stat-top">Over BOQ <span class="stat-icon"><i data-lucide="alert-triangle"></i></span></div><strong id="overCount">0</strong><small>Items exceeding planned quantity</small></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>BOQ vs Actual Usage</h2>
+    <span class="subtitle" id="recordCount">0 items</span>
+  </div>
+  <div class="filters">
+    <div class="field"><label>Search</label><input id="search" placeholder="Item name, code, project..." oninput="render()"></div>
+    <div class="field"><label>Project</label><select id="projectFilter" onchange="refreshDependentFilters();render()"><option value="">All Projects</option></select></div>
+    <div class="field"><label>Tower / Block</label><select id="towerFilter" onchange="render()"><option value="">All Towers</option></select></div>
+    <div class="field"><label>Phase</label><select id="phaseFilter" onchange="render()"><option value="">All Phases</option></select></div>
+    <div class="field"><label>Variance</label><select id="varianceFilter" onchange="render()"><option value="">All</option><option value="over">Over BOQ</option><option value="within">Within BOQ</option><option value="unused">Not Issued</option></select></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Project / Tower</th><th>Phase</th><th>BOQ Qty</th><th>Actual Issued</th><th>Remaining</th><th>Variance</th><th>Wastage</th><th>Usage</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="boqTable"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Variance Overview</h2><span class="subtitle">Current filtered records</span></div>
+  <div class="summary-box">
+    <div><small>Within BOQ</small><strong id="withinCount">0</strong></div>
+    <div><small>Over BOQ</small><strong id="overViewCount">0</strong></div>
+    <div><small>Not Yet Issued</small><strong id="unusedCount">0</strong></div>
+    <div><small>Recorded Wastage</small><strong id="wastageTotal">0</strong></div>
+  </div>
+  <div class="help">Variance = Actual Issued − BOQ Quantity. Positive variance means issued quantity is above the planned BOQ. Wastage is recorded separately and is not automatically inferred from issued quantity.</div>
+</section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+<div class="modal">
+  <div class="modal-head"><h2 id="modalTitle">Add BOQ Item</h2><button class="close" onclick="closeModal()">&times;</button></div>
+  <div id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const KEY={
+  boq:"estateERP_boqItems",
+  projects:"estateERP_projects",
+  catalog:"estateERP_inventoryItems",
+  issues:"estateERP_materialIssues",
+  audit:"estateERP_auditTrail"
+};
+let editingId=null;
+
+function read(key,fallback=[]){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function list(key){const v=read(key,[]);return Array.isArray(v)?v:[]}
+function write(key,v){localStorage.setItem(key,JSON.stringify(v))}
+function uid(){return "BOQ-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function fmt(v){return num(v).toLocaleString("en-BD",{maximumFractionDigits:2})}
+function projectId(p){return String(p.id??p._id??p.projectId??"")}
+function projectName(p){return p?(p.name||p.projectName||p.title||"Unnamed Project"):"—"}
+function projects(){return list(KEY.projects)}
+function projectById(id){return projects().find(p=>projectId(p)===String(id))}
+function getId(x){return String(x?.id??x?._id??"")}
+function itemName(x){return x.itemName||x.name||x.description||"Unnamed Item"}
+function itemCode(x){return x.itemCode||x.code||""}
+function itemId(x){return String(x.itemId??x.catalogItemId??x.inventoryItemId??x.id??"")}
+function qtyUnit(x){return x.unit||x.uom||""}
+function audit(action,record,description){
+  const logs=list(KEY.audit);
+  logs.unshift({id:uid(),module:"BOQ Tracking",action,recordId:record.id,reference:record.reference||record.itemCode,description,createdAt:new Date().toISOString(),createdBy:"Demo User"});
+  write(KEY.audit,logs);
+}
+function iconRefresh(){if(window.lucide)lucide.createIcons()}
+
+function init(){
+  refreshProjectFilter();
+  refreshDependentFilters();
+  render();
+  iconRefresh();
+}
+function refreshProjectFilter(){
+  const el=document.getElementById("projectFilter"),old=el.value;
+  el.innerHTML='<option value="">All Projects</option>'+projects().map(p=>`<option value="${esc(projectId(p))}">${esc(projectName(p))}</option>`).join("");
+  el.value=old;
+}
+function refreshDependentFilters(){
+  const pId=document.getElementById("projectFilter").value;
+  const p=projectById(pId);
+  const tower=document.getElementById("towerFilter");
+  const phase=document.getElementById("phaseFilter");
+  const oldTower=tower.value,oldPhase=phase.value;
+  const towers=Array.isArray(p?.towers)?p.towers:[];
+  const phases=Array.isArray(p?.phases)?p.phases:[];
+  tower.innerHTML='<option value="">All Towers</option>'+towers.map(t=>{
+    const name=typeof t==="string"?t:(t.name||t.title||t.code||"");
+    return `<option value="${esc(name)}">${esc(name)}</option>`;
+  }).join("");
+  phase.innerHTML='<option value="">All Phases</option>'+phases.map(x=>{
+    const name=typeof x==="string"?x:(x.name||x.title||"");
+    return `<option value="${esc(name)}">${esc(name)}</option>`;
+  }).join("");
+  tower.value=oldTower;phase.value=oldPhase;
+}
+
+function boqRecords(){return list(KEY.boq)}
+function approvedIssue(issue){
+  const values=[issue.status,issue.approvalStatus,issue.approvalState,issue.workflowStatus].filter(Boolean).map(x=>String(x).toLowerCase());
+  return values.some(x=>["approved","issued","completed","partially issued","partially_issued"].includes(x));
+}
+function issueProject(issue){
+  return String(issue.projectId??issue.project?.id??issue.projectID??issue.project??"");
+}
+function issueLines(issue){
+  for(const key of ["items","lines","materials","issueItems","issuedItems"]){
+    if(Array.isArray(issue[key]))return issue[key];
+  }
+  return [];
+}
+function issueQty(line){
+  for(const key of ["issuedQty","issuedQuantity","quantityIssued","actualQty","issueQty","quantity","qty"]){
+    if(line[key]!==undefined&&line[key]!==null&&line[key]!=="")return num(line[key]);
+  }
+  return 0;
+}
+function issueLineMatches(line,boq){
+  const lineId=String(line.itemId??line.catalogItemId??line.inventoryItemId??line.item?.id??"");
+  const boqId=String(boq.itemId||"");
+  if(lineId&&boqId)return lineId===boqId;
+  const code=String(line.itemCode??line.code??line.item?.itemCode??"").trim().toLowerCase();
+  if(code&&boq.itemCode)return code===String(boq.itemCode).trim().toLowerCase();
+  const name=String(line.itemName??line.name??line.item?.name??"").trim().toLowerCase();
+  return !!name&&name===String(boq.itemName).trim().toLowerCase();
+}
+function actualFor(boq){
+  let total=0;
+  list(KEY.issues).forEach(issue=>{
+    if(!approvedIssue(issue))return;
+    if(issueProject(issue)!==String(boq.projectId))return;
+    const tower=issue.tower??issue.towerName??issue.block??"";
+    if(boq.tower&&tower&&String(tower)!==String(boq.tower))return;
+    issueLines(issue).forEach(line=>{
+      if(issueLineMatches(line,boq))total+=issueQty(line);
+    });
+  });
+  return total;
+}
+function derived(boq){
+  const actual=actualFor(boq);
+  const planned=num(boq.boqQty);
+  const variance=actual-planned;
+  const remaining=planned-actual;
+  const usage=planned>0?actual/planned*100:0;
+  const wastage=num(boq.wastageQty);
+  const wastagePct=actual>0?wastage/actual*100:0;
+  return {actual,planned,variance,remaining,usage,wastage,wastagePct};
+}
+
+function filtered(){
+  const q=document.getElementById("search").value.toLowerCase().trim();
+  const project=document.getElementById("projectFilter").value;
+  const tower=document.getElementById("towerFilter").value;
+  const phase=document.getElementById("phaseFilter").value;
+  const variance=document.getElementById("varianceFilter").value;
+  return boqRecords().filter(x=>{
+    const d=derived(x);
+    const hay=[x.itemName,x.itemCode,x.projectName,x.tower,x.phase,x.category].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(!project||String(x.projectId)===project)&&
+      (!tower||x.tower===tower)&&(!phase||x.phase===phase)&&
+      (!variance||(variance==="over"?d.variance>0:variance==="within"?d.actual>0&&d.variance<=0: d.actual===0));
+  });
+}
+function render(){
+  const rows=filtered();
+  const all=boqRecords().map(x=>({x,d:derived(x)}));
+  const totalPlanned=all.reduce((s,x)=>s+x.d.planned,0);
+  const totalActual=all.reduce((s,x)=>s+x.d.actual,0);
+  const totalVariance=totalActual-totalPlanned;
+  document.getElementById("itemCount").textContent=all.length;
+  document.getElementById("plannedQty").textContent=fmt(totalPlanned);
+  document.getElementById("actualQty").textContent=fmt(totalActual);
+  document.getElementById("varianceQty").textContent=(totalVariance>0?"+":"")+fmt(totalVariance);
+  document.getElementById("overCount").textContent=all.filter(x=>x.d.variance>0).length;
+
+  document.getElementById("recordCount").textContent=rows.length+" items";
+  document.getElementById("withinCount").textContent=rows.filter(x=>derived(x).actual>0&&derived(x).variance<=0).length;
+  document.getElementById("overViewCount").textContent=rows.filter(x=>derived(x).variance>0).length;
+  document.getElementById("unusedCount").textContent=rows.filter(x=>derived(x).actual===0).length;
+  document.getElementById("wastageTotal").textContent=fmt(rows.reduce((s,x)=>s+num(x.wastageQty),0));
+
+  const tbody=document.getElementById("boqTable");
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="10"><div class="empty">No BOQ items found. Add your first BOQ line to begin tracking.</div></td></tr>';return}
+  tbody.innerHTML=rows.map(x=>{
+    const d=derived(x);
+    const badge=d.variance>0?"over":d.actual===0?"warn":"good";
+    const varianceText=(d.variance>0?"+":"")+fmt(d.variance);
+    const pct=Math.max(0,Math.min(100,d.usage));
+    return `<tr>
+      <td class="primary-cell"><strong>${esc(x.itemName)}</strong><small>${esc(x.itemCode||"No item code")} · ${esc(x.unit||"")}</small></td>
+      <td>${esc(x.projectName||"—")}<br><small>${esc(x.tower||"—")}</small></td>
+      <td>${esc(x.phase||"—")}</td>
+      <td>${fmt(d.planned)} ${esc(x.unit||"")}</td>
+      <td><strong>${fmt(d.actual)}</strong> ${esc(x.unit||"")}</td>
+      <td>${fmt(d.remaining)} ${esc(x.unit||"")}</td>
+      <td><span class="badge ${badge}">${varianceText}</span></td>
+      <td>${fmt(d.wastage)} ${esc(x.unit||"")}<br><small>${fmt(d.wastagePct)}%</small></td>
+      <td><div style="min-width:90px"><div class="progress"><span style="width:${pct}%"></span></div><small>${fmt(d.usage)}%</small></div></td>
+      <td><div class="actions">
+        <button class="icon-btn" title="View" onclick="viewItem('${x.id}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Edit" onclick="openForm('${x.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteItem('${x.id}')"><i data-lucide="trash-2"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+  iconRefresh();
+}
+
+function showModal(title,html){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modalBackdrop").classList.add("show");
+  iconRefresh();
+}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("show");editingId=null}
+function projectOptions(selected=""){
+  return '<option value="">Select Project</option>'+projects().map(p=>{
+    const id=projectId(p);
+    return `<option value="${esc(id)}" ${id===String(selected)?"selected":""}>${esc(projectName(p))}</option>`;
+  }).join("");
+}
+function openForm(id=""){
+  const old=boqRecords().find(x=>x.id===id)||{};
+  editingId=id||null;
+  const catalog=list(KEY.catalog);
+  showModal(id?"Edit BOQ Item":"Add BOQ Item",`
+  <form id="boqForm">
+    <div class="section-title">BOQ Item Information</div>
+    <div class="form-grid">
+      <div class="field full"><label>Catalog Item (Optional)</label>
+        <select id="catalogSelect">
+          <option value="">Enter item manually</option>
+          ${catalog.map(c=>`<option value="${esc(getId(c))}" ${String(getId(c))===String(old.itemId||"")?"selected":""}>${esc(itemCode(c))} — ${esc(itemName(c))}</option>`).join("")}
+        </select>
+        <div class="help">Select an existing Inventory Catalog item to link the BOQ line with Material Issue Notes.</div>
+      </div>
+      <div class="field"><label>Item Code</label><input name="itemCode" id="itemCode" value="${esc(old.itemCode||"")}"></div>
+      <div class="field"><label>Item Name *</label><input name="itemName" id="itemName" required value="${esc(old.itemName||"")}"></div>
+      <div class="field"><label>Project *</label><select name="projectId" id="formProject" required>${projectOptions(old.projectId||"")}</select></div>
+      <div class="field"><label>Tower / Block</label><select name="tower" id="formTower"><option value="">Select Tower</option></select></div>
+      <div class="field"><label>Phase</label><select name="phase" id="formPhase"><option value="">Select Phase</option></select></div>
+      <div class="field"><label>Category</label><input name="category" value="${esc(old.category||"")}" placeholder="Cement / Steel / Electrical"></div>
+      <div class="field"><label>Unit *</label><input name="unit" required value="${esc(old.unit||"")}" placeholder="Bag, Kg, CFT, Piece"></div>
+      <div class="field"><label>BOQ Quantity *</label><input name="boqQty" type="number" min="0.001" step="any" required value="${esc(old.boqQty??"")}"></div>
+      <div class="field"><label>Estimated Rate (৳)</label><input name="rate" type="number" min="0" step="any" value="${esc(old.rate??0)}"></div>
+      <div class="field"><label>Allowed Wastage (%)</label><input name="allowedWastagePct" type="number" min="0" max="100" step="any" value="${esc(old.allowedWastagePct??0)}"></div>
+      <div class="field"><label>Recorded Wastage Quantity</label><input name="wastageQty" type="number" min="0" step="any" value="${esc(old.wastageQty??0)}"></div>
+      <div class="field full"><label>Specification / Notes</label><textarea name="notes">${esc(old.notes||"")}</textarea></div>
+    </div>
+    <div class="notice">Actual issued quantity is calculated from approved Material Issue Notes. You cannot manually edit the actual issued figure here. Wastage quantity is a separate manual record for monitoring.</div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn primary">Save BOQ Item</button>
+    </div>
+  </form>
+  `);
+
+  const projectEl=document.getElementById("formProject");
+  const towerEl=document.getElementById("formTower");
+  const phaseEl=document.getElementById("formPhase");
+  function related(){
+    const p=projectById(projectEl.value);
+    const towers=Array.isArray(p?.towers)?p.towers:[];
+    const phases=Array.isArray(p?.phases)?p.phases:[];
+    towerEl.innerHTML='<option value="">Select Tower</option>'+towers.map(t=>{
+      const n=typeof t==="string"?t:(t.name||t.title||t.code||"");
+      return `<option ${n===old.tower?"selected":""}>${esc(n)}</option>`;
+    }).join("");
+    phaseEl.innerHTML='<option value="">Select Phase</option>'+phases.map(x=>{
+      const n=typeof x==="string"?x:(x.name||x.title||"");
+      return `<option ${n===old.phase?"selected":""}>${esc(n)}</option>`;
+    }).join("");
+  }
+  projectEl.addEventListener("change",related);related();
+
+  const catalogSelect=document.getElementById("catalogSelect");
+  catalogSelect.addEventListener("change",()=>{
+    const c=catalog.find(x=>getId(x)===catalogSelect.value);
+    if(!c)return;
+    document.getElementById("itemCode").value=itemCode(c);
+    document.getElementById("itemName").value=itemName(c);
+    const unit=document.querySelector('[name="unit"]');
+    unit.value=qtyUnit(c);
+    const category=document.querySelector('[name="category"]');
+    category.value=c.category||c.itemType||"";
+  });
+
+  document.getElementById("boqForm").onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target).entries());
+    const project=projectById(data.projectId);
+    if(!project)return alert("Please select a valid project.");
+    const duplicate=boqRecords().find(x=>
+      x.id!==old.id&&String(x.projectId)===data.projectId&&
+      String(x.itemCode||"").toLowerCase()===data.itemCode.trim().toLowerCase()&&
+      String(x.tower||"")===towerEl.value&&String(x.phase||"")===phaseEl.value
+      &&data.itemCode.trim()!==""
+    );
+    if(duplicate)return alert("This item code already exists for the selected project, tower and phase.");
+
+    const record={
+      ...old,
+      id:old.id||uid(),
+      reference:old.reference||"BOQ-"+String(boqRecords().length+1).padStart(4,"0"),
+      itemId:catalogSelect.value||old.itemId||"",
+      itemCode:data.itemCode.trim(),
+      itemName:data.itemName.trim(),
+      projectId:data.projectId,
+      projectName:projectName(project),
+      tower:towerEl.value,
+      phase:phaseEl.value,
+      category:data.category,
+      unit:data.unit.trim(),
+      boqQty:num(data.boqQty),
+      rate:num(data.rate),
+      allowedWastagePct:num(data.allowedWastagePct),
+      wastageQty:num(data.wastageQty),
+      notes:data.notes,
+      updatedAt:new Date().toISOString(),
+      createdAt:old.createdAt||new Date().toISOString()
+    };
+    if(record.wastageQty<0||record.allowedWastagePct<0||record.allowedWastagePct>100)return alert("Please check wastage values.");
+    const all=boqRecords();
+    if(old.id){const i=all.findIndex(x=>x.id===old.id);all[i]=record}
+    else all.unshift(record);
+    try{
+      write(KEY.boq,all);
+      audit(old.id?"Updated":"Created",record,`${record.itemName} ${old.id?"updated":"added"} to BOQ`);
+    }catch(err){return alert("Unable to save. Browser storage may be full.")}
+    closeModal();render();
+  };
+}
+
+function viewItem(id){
+  const x=boqRecords().find(r=>r.id===id);if(!x)return;
+  const d=derived(x);
+  const issues=list(KEY.issues).filter(issue=>{
+    if(!approvedIssue(issue)||issueProject(issue)!==String(x.projectId))return false;
+    return issueLines(issue).some(line=>issueLineMatches(line,x));
+  });
+  showModal("BOQ Item Details",`
+    <div class="detail-grid">
+      ${detail("BOQ Reference",x.reference)}
+      ${detail("Item Code",x.itemCode)}
+      ${detail("Item Name",x.itemName)}
+      ${detail("Project",x.projectName)}
+      ${detail("Tower / Block",x.tower)}
+      ${detail("Phase",x.phase)}
+      ${detail("Category",x.category)}
+      ${detail("Unit",x.unit)}
+      ${detail("Estimated Rate", "৳ "+fmt(x.rate))}
+    </div>
+    <div class="section-title">Quantity Comparison</div>
+    <div class="summary-box">
+      <div><small>BOQ Quantity</small><strong>${fmt(d.planned)}</strong></div>
+      <div><small>Actual Issued</small><strong>${fmt(d.actual)}</strong></div>
+      <div><small>Remaining</small><strong>${fmt(d.remaining)}</strong></div>
+      <div><small>Variance</small><strong>${d.variance>0?"+":""}${fmt(d.variance)}</strong></div>
+    </div>
+    <div class="detail-grid">
+      ${detail("Usage",fmt(d.usage)+"%")}
+      ${detail("Recorded Wastage",fmt(d.wastage)+" "+x.unit)}
+      ${detail("Wastage % of Issued",fmt(d.wastagePct)+"%")}
+      ${detail("Allowed Wastage",fmt(x.allowedWastagePct)+"%")}
+      ${detail("Estimated BOQ Value","৳ "+fmt(d.planned*num(x.rate)))}
+      ${detail("Issued Value (estimate)","৳ "+fmt(d.actual*num(x.rate)))}
+    </div>
+    <div class="section-title">Related Material Issue Notes</div>
+    <p class="help">${issues.length} approved / issued material issue record(s) match this item. Actual quantity is recalculated from their item lines.</p>
+    <div class="section-title">Notes</div><p>${esc(x.notes||"—")}</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn primary" onclick="closeModal();openForm('${x.id}')">Edit BOQ Item</button>
+    </div>
+  `);
+}
+function detail(label,value){return `<div class="detail-item"><label>${esc(label)}</label><strong>${esc(value??"—")}</strong></div>`}
+
+function deleteItem(id){
+  const x=boqRecords().find(r=>r.id===id);if(!x)return;
+  if(!confirm(`Delete BOQ line ${x.itemName}? Historical material issues will not be deleted.`))return;
+  write(KEY.boq,boqRecords().filter(r=>r.id!==id));
+  audit("Deleted",x,`${x.itemName} removed from BOQ`);
+  render();
+}
+function refreshData(){refreshProjectFilter();refreshDependentFilters();render();alert("BOQ quantities refreshed from Material Issue Notes.")}
+function exportCSV(){
+  const rows=filtered();
+  if(!rows.length)return alert("No records to export.");
+  const headers=["Reference","Item Code","Item Name","Project","Tower","Phase","Category","Unit","BOQ Quantity","Actual Issued","Remaining","Variance","Usage %","Wastage Quantity","Wastage %","Allowed Wastage %","Rate","Notes"];
+  const data=rows.map(x=>{
+    const d=derived(x);
+    return [x.reference,x.itemCode,x.itemName,x.projectName,x.tower,x.phase,x.category,x.unit,d.planned,d.actual,d.remaining,d.variance,d.usage,d.wastage,d.wastagePct,x.allowedWastagePct,x.rate,x.notes];
+  });
+  const csv=[headers,...data].map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="boq-tracking.csv";a.click();URL.revokeObjectURL(url);
+}
+document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

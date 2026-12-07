@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --red:#F3000E;--dark:#600D07;--white:#fff;
+  --text:#292929;--muted:#777;--border:#e8e8e8;
+  --bg:#f7f7f8;--green:#16834a;--orange:#a66b08;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,select{font:inherit}
+button{cursor:pointer}
+.page{max-width:1600px;margin:auto;padding:25px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 13px;border-radius:7px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn:hover{border-color:var(--red)}
+.filter{border:1px solid var(--border);background:#fff;padding:10px 12px;border-radius:7px;font-size:12px;min-width:160px}
+.updated{font-size:11px;color:var(--muted);margin:0 0 15px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 13px}
+.section-title h2{font-size:16px;margin:0}
+.section-title span{font-size:11px;color:var(--muted)}
+.grid{display:grid;gap:13px}
+.kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.kpi{padding:15px;min-width:0}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+.kpi-icon{width:34px;height:34px;flex-shrink:0;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.kpi strong{display:block;font-size:24px;margin-top:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.content-grid{grid-template-columns:1.3fr 1fr}
+.three-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{padding:17px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.panel-head h3{font-size:14px;margin:0}
+.panel-head span{font-size:11px;color:var(--muted)}
+.chart-list{display:flex;flex-direction:column;gap:15px}
+.chart-row{display:grid;grid-template-columns:110px 1fr 75px;align-items:center;gap:10px;font-size:12px}
+.chart-label{color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:9px;background:#f0f0f0;border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--red);border-radius:20px}
+.chart-value{text-align:right;font-weight:700;font-size:11px}
+.progress-row{margin-bottom:17px}
+.progress-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px}
+.progress-head span:last-child{font-weight:700}
+.progress{height:8px;background:#eee;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--red);border-radius:20px}
+.progress.green span{background:var(--green)}
+.progress.orange span{background:#d18a12}
+.metric-list{display:flex;flex-direction:column;gap:0}
+.metric-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.metric-row:last-child{border-bottom:0}
+.metric-row span{color:var(--muted)}
+.metric-row strong{text-align:right}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666}
+.badge.good{background:#e5f5ec;color:var(--green)}
+.badge.warn{background:#fff4d9;color:var(--orange)}
+.badge.danger{background:#ffe9e9;color:var(--red)}
+.badge.dark{background:var(--dark);color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{text-align:left;background:#fafafa;color:#777;font-size:10px;text-transform:uppercase;padding:11px;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid #f0f0f0;font-size:12px}
+td small{display:block;color:var(--muted);margin-top:4px}
+.alert-list{display:flex;flex-direction:column;gap:10px}
+.alert{display:flex;gap:11px;padding:12px;border:1px solid var(--border);border-radius:8px;align-items:flex-start}
+.alert-icon{width:31px;height:31px;flex-shrink:0;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.alert strong{font-size:12px;display:block;margin-bottom:4px}
+.alert p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick-link{border:1px solid var(--border);border-radius:8px;padding:13px;background:#fff;text-align:left;color:var(--text);display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600}
+.quick-link i{color:var(--red)}
+.quick-link:hover{border-color:var(--red)}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:1150px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.three-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.page{padding:14px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.content-grid,.three-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:21px}}
+@media(max-width:420px){.kpi{padding:11px}.kpi strong{font-size:20px}.chart-row{grid-template-columns:85px 1fr 60px;gap:6px}.quick-grid{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+
+<header class="header">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="subtitle">Real Estate ERP · Company-wide business overview</div>
+  </div>
+  <div class="header-actions">
+    <select class="filter" id="projectFilter" onchange="renderDashboard()">
+      <option value="">All Projects</option>
+    </select>
+    <button class="btn" onclick="exportDashboard()"><i data-lucide="download"></i> Export</button>
+    <button class="btn primary" onclick="refreshDashboard()"><i data-lucide="refresh-cw"></i> Refresh</button>
+  </div>
+</header>
+
+<div class="updated" id="lastUpdated">Last updated: —</div>
+
+<div class="section-title">
+  <h2>Business Overview</h2>
+  <span>Sales · Finance · Projects · Operations</span>
+</div>
+<section class="grid kpi-grid">
+  <div class="card kpi">
+    <div class="kpi-top">Total Sales <span class="kpi-icon"><i data-lucide="wallet"></i></span></div>
+    <strong id="totalSales">—</strong><small>Booked and sold value</small>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-top">Total Collection <span class="kpi-icon"><i data-lucide="banknote"></i></span></div>
+    <strong id="totalCollection">—</strong><small>Recorded customer receipts</small>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-top">Pipeline Value <span class="kpi-icon"><i data-lucide="trending-up"></i></span></div>
+    <strong id="pipelineValue">—</strong><small>Open CRM opportunities</small>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-top">Cash Position <span class="kpi-icon"><i data-lucide="landmark"></i></span></div>
+    <strong id="cashPosition">—</strong><small>Cash and bank ledger balance</small>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-top">Project Progress <span class="kpi-icon"><i data-lucide="building-2"></i></span></div>
+    <strong id="projectProgress">—</strong><small>Average milestone completion</small>
+  </div>
+</section>
+
+<div class="section-title"><h2>Sales & CRM</h2><span>Customer acquisition and booking overview</span></div>
+<section class="grid content-grid">
+  <div class="panel">
+    <div class="panel-head"><h3>CRM Lead Pipeline</h3><span id="leadTotal">—</span></div>
+    <div id="leadPipeline" class="chart-list"><div class="empty">Loading...</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Sales Snapshot</h3><span>Current records</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Total Leads</span><strong id="totalLeads">—</strong></div>
+      <div class="metric-row"><span>Active Opportunities</span><strong id="activeLeads">—</strong></div>
+      <div class="metric-row"><span>Total Reservations</span><strong id="reservations">—</strong></div>
+      <div class="metric-row"><span>Confirmed Bookings</span><strong id="confirmedBookings">—</strong></div>
+      <div class="metric-row"><span>Cancelled Bookings</span><strong id="cancelledBookings">—</strong></div>
+      <div class="metric-row"><span>Available Units</span><strong id="availableUnits">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Finance Overview</h2><span>Accounting and cash position</span></div>
+<section class="grid three-grid">
+  <div class="panel">
+    <div class="panel-head"><h3>Finance Summary</h3><span>BDT</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Cash & Bank</span><strong id="cashBank">—</strong></div>
+      <div class="metric-row"><span>Accounts Receivable</span><strong id="receivables">—</strong></div>
+      <div class="metric-row"><span>Accounts Payable</span><strong id="payables">—</strong></div>
+      <div class="metric-row"><span>Financial Log Entries</span><strong id="journalCount">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Payables & Receivables</h3><span>Outstanding</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Pending AP Bills</span><strong id="pendingBills">—</strong></div>
+      <div class="metric-row"><span>Approved AP Bills</span><strong id="approvedBills">—</strong></div>
+      <div class="metric-row"><span>Overdue AP Bills</span><strong id="overdueBills">—</strong></div>
+      <div class="metric-row"><span>Open AR Records</span><strong id="openAR">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Procurement</h3><span>Purchase activity</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Total Purchase Orders</span><strong id="poCount">—</strong></div>
+      <div class="metric-row"><span>Open Purchase Orders</span><strong id="openPO">—</strong></div>
+      <div class="metric-row"><span>Vendor Invoices</span><strong id="invoiceCount">—</strong></div>
+      <div class="metric-row"><span>Verified Invoice Value</span><strong id="verifiedInvoiceValue">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Project Performance</h2><span>Milestones and construction monitoring</span></div>
+<section class="grid content-grid">
+  <div class="panel">
+    <div class="panel-head"><h3>Project Progress</h3><span id="projectCount">—</span></div>
+    <div id="projectProgressList"><div class="empty">No project data available.</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Project Alerts</h3><span>Requires attention</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Overdue Milestones</span><strong id="delayedMilestones">—</strong></div>
+      <div class="metric-row"><span>Open Work Orders</span><strong id="openWorkOrders">—</strong></div>
+      <div class="metric-row"><span>Open Site Issues</span><strong id="siteIssues">—</strong></div>
+      <div class="metric-row"><span>High / Critical Risks</span><strong id="criticalRisks">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Inventory & Stock</h2><span>Stock availability and valuation</span></div>
+<section class="grid three-grid">
+  <div class="panel">
+    <div class="panel-head"><h3>Inventory Snapshot</h3><span>Current stock</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Catalog Items</span><strong id="catalogCount">—</strong></div>
+      <div class="metric-row"><span>Stock Balance Records</span><strong id="stockBalanceCount">—</strong></div>
+      <div class="metric-row"><span>Low Stock Items</span><strong id="lowStock">—</strong></div>
+      <div class="metric-row"><span>Stock Value</span><strong id="stockValue">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>BOQ Monitoring</h3><span>Planned vs issued</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>BOQ Lines</span><strong id="boqCount">—</strong></div>
+      <div class="metric-row"><span>Planned Quantity</span><strong id="boqPlanned">—</strong></div>
+      <div class="metric-row"><span>Over BOQ Items</span><strong id="boqOver">—</strong></div>
+      <div class="metric-row"><span>Recorded Wastage</span><strong id="boqWastage">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Warehouse Overview</h3><span>Stores</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Total Warehouses</span><strong id="warehouseCount">—</strong></div>
+      <div class="metric-row"><span>Active Warehouses</span><strong id="activeWarehouses">—</strong></div>
+      <div class="metric-row"><span>Material Issues</span><strong id="materialIssueCount">—</strong></div>
+      <div class="metric-row"><span>Pending Material Issues</span><strong id="pendingMaterialIssues">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title"><h2>HR & Workforce</h2><span>Employee and attendance snapshot</span></div>
+<section class="grid three-grid">
+  <div class="panel">
+    <div class="panel-head"><h3>Workforce</h3><span>HRMS</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Total Employees</span><strong id="employeeCount">—</strong></div>
+      <div class="metric-row"><span>Active Employees</span><strong id="activeEmployees">—</strong></div>
+      <div class="metric-row"><span>Pending Leave Requests</span><strong id="pendingLeaves">—</strong></div>
+      <div class="metric-row"><span>Open Recruitment Candidates</span><strong id="candidateCount">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Attendance Today</h3><span id="todayLabel">Today</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Present</span><strong id="presentToday">—</strong></div>
+      <div class="metric-row"><span>Late</span><strong id="lateToday">—</strong></div>
+      <div class="metric-row"><span>Absent</span><strong id="absentToday">—</strong></div>
+      <div class="metric-row"><span>Attendance Records</span><strong id="attendanceCount">—</strong></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>HR Requests</h3><span>Pending actions</span></div>
+    <div class="metric-list">
+      <div class="metric-row"><span>Pending Leave Requests</span><strong id="leaveRequests">—</strong></div>
+      <div class="metric-row"><span>Pending Employee Approvals</span><strong id="pendingEmployees">—</strong></div>
+      <div class="metric-row"><span>Upcoming Meetings</span><strong id="upcomingMeetings">—</strong></div>
+      <div class="metric-row"><span>Unread Notifications</span><strong id="unreadNotifications">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Management Attention</h2><span>Items requiring follow-up</span></div>
+<section class="panel">
+  <div id="attentionList" class="alert-list">
+    <div class="empty">No alerts to display.</div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Quick Access</h2><span>Frequently used modules</span></div>
+<section class="quick-grid">
+  <button class="quick-link" onclick="go('project-setup.html')"><i data-lucide="building-2"></i> Project Setup</button>
+  <button class="quick-link" onclick="go('crm.html')"><i data-lucide="users"></i> CRM & Leads</button>
+  <button class="quick-link" onclick="go('booking.html')"><i data-lucide="house"></i> Booking</button>
+  <button class="quick-link" onclick="go('financial-log.html')"><i data-lucide="book-open"></i> Financial Log</button>
+  <button class="quick-link" onclick="go('accounts-payable.html')"><i data-lucide="receipt"></i> Accounts Payable</button>
+  <button class="quick-link" onclick="go('stock-valuation.html')"><i data-lucide="package"></i> Stock Valuation</button>
+  <button class="quick-link" onclick="go('issues-risks.html')"><i data-lucide="alert-triangle"></i> Issues & Risks</button>
+  <button class="quick-link" onclick="go('hrms.html')"><i data-lucide="user-round"></i> HRMS</button>
+</section>
+
+<footer class="footer">Real Estate ERP · Universal Management Dashboard · Demo Environment</footer>
+</div>
+
+<script>
+const K={
+ projects:"estateERP_projects",
+ leads:"estateERP_crmLeads",
+ quotes:"estateERP_crmQuotes",
+ bookings:"estateERP_bookings",
+ units:"estateERP_units",
+ financial:"estateERP_financialLog",
+ apBills:"estateERP_apBills",
+ invoices:"estateERP_vendorInvoices",
+ ar:"estateERP_arReceivables",
+ receipts:"estateERP_customerReceipts",
+ pos:"estateERP_purchaseOrders",
+ milestones:"estateERP_milestones",
+ workOrders:"estateERP_workOrders",
+ daily:"estateERP_dailySiteUpdates",
+ risks:"estateERP_issuesRisks",
+ boq:"estateERP_boqItems",
+ inventoryItems:"estateERP_inventoryItems",
+ balances:"estateERP_stockBalances",
+ warehouses:"estateERP_warehouses",
+ materialIssues:"estateERP_materialIssues",
+ employees:"estateERP_employees",
+ attendance:"estateERP_attendance",
+ leaves:"estateERP_leaveRequests",
+ candidates:"estateERP_candidates",
+ notifications:"estateERP_notifications",
+ meetings:"estateERP_meetingBookings"
+};
+
+let dashboardData={};
+let lastSnapshot=null;
+
+function read(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return value===null?null:value;
+  }catch{return null}
+}
+function arr(key){const v=read(key);return Array.isArray(v)?v:[]}
+function has(key){return read(key)!==null}
+function n(v){const x=Number(v);return Number.isFinite(x)?x:0}
+function first(obj,keys,fallback=0){
+  for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=="")return obj[k];
+  return fallback;
+}
+function id(x){return String(x?.id??x?._id??"")}
+function projectId(p){return String(p.id??p._id??p.projectId??"")}
+function projectName(p){return p?.name||p?.projectName||p?.title||"Unnamed Project"}
+function dateOnly(v){return String(v||"").slice(0,10)}
+function today(){return new Date().toISOString().slice(0,10)}
+function money(v){
+  if(v===null||v===undefined||!Number.isFinite(Number(v)))return "—";
+  return "৳ "+Number(v).toLocaleString("en-BD",{maximumFractionDigits:0});
+}
+function quantity(v){return Number(v||0).toLocaleString("en-BD",{maximumFractionDigits:2})}
+function pct(v){return Number(v||0).toFixed(1)+"%"}
+function set(id,value){const el=document.getElementById(id);if(el)el.textContent=value}
+function getProjectFilter(){return document.getElementById("projectFilter").value}
+function selectedProject(records,field="projectId"){
+  const p=getProjectFilter();
+  return p?records.filter(x=>String(x[field]??x.project?.id??"")===p):records;
+}
+function isActive(x){return !["inactive","disabled","terminated","rejected","cancelled","canceled"].includes(String(x.status||"").toLowerCase())}
+function isClosed(x){return ["closed","completed","resolved","cancelled","canceled","rejected","paid","sold","handed over"].includes(String(x.status||"").toLowerCase())}
+function amount(x){return n(first(x,["netPayable","totalAmount","total","amount","net","finalPrice","agreedPrice","bookingAmount","salePrice","price","value"],0))}
+function projectOptions(){
+  const el=document.getElementById("projectFilter"),old=el.value;
+  const ps=arr(K.projects);
+  el.innerHTML='<option value="">All Projects</option>'+ps.map(p=>
+    `<option value="${esc(projectId(p))}">${esc(projectName(p))}</option>`
+  ).join("");
+  el.value=old;
+}
+function esc(v=""){
+  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function sum(records,fn){return records.reduce((s,x)=>s+n(fn(x)),0)}
+function hasAny(...keys){return keys.some(has)}
+function displayMetric(element,keys,calculate){
+  set(element,hasAny(...keys)?calculate():"No data");
+}
+
+function getBookings(){
+  return selectedProject(arr(K.bookings).filter(x=>!["cancelled","canceled","rejected"].includes(String(x.status||"").toLowerCase())));
+}
+function getLeadValue(lead){
+  const quote=arr(K.quotes).filter(q=>String(q.leadId??"")===String(id(lead)));
+  const quoteValue=quote.reduce((s,q)=>{
+    const versions=Array.isArray(q.versions)?q.versions:[];
+    const v=versions.find(z=>String(z.version)===String(q.currentVersion))||versions.at(-1)||q;
+    return s+amount(v);
+  },0);
+  return quoteValue||n(first(lead,["expectedValue","budget","estimatedValue","dealValue","value"],0));
+}
+function isLeadClosed(x){
+  return ["won","lost","converted","closed","booked","rejected"].includes(String(x.stage||x.status||"").toLowerCase());
+}
+function cashBalance(){
+  const logs=arr(K.financial);
+  let total=0,found=false;
+  logs.forEach(entry=>{
+    if(String(entry.status||"Posted").toLowerCase()!=="posted")return;
+    (Array.isArray(entry.lines)?entry.lines:[]).forEach(line=>{
+      const name=String(line.accountName||"").toLowerCase();
+      const code=String(line.accountCode||"");
+      if(name.includes("cash")||name.includes("bank")||["1001","1002"].includes(code)){
+        total+=n(line.debit)-n(line.credit);found=true;
+      }
+    });
+  });
+  return {total,found};
+}
+function collectionValue(){
+  const receipts=arr(K.receipts);
+  if(receipts.length){
+    return sum(receipts.filter(x=>!["rejected","cancelled","void"].includes(String(x.status||"").toLowerCase())),x=>first(x,["amount","receivedAmount","paidAmount","netAmount"],0));
+  }
+  const logs=arr(K.financial);
+  let total=0,found=false;
+  logs.forEach(e=>{
+    const module=String(e.sourceModule||e.module||"").toLowerCase();
+    if(!module.includes("receivable")&&!module.includes("receipt")&&!module.includes("sales"))return;
+    (e.lines||[]).forEach(l=>{
+      const name=String(l.accountName||"").toLowerCase();
+      if(name.includes("cash")||name.includes("bank")){total+=n(l.debit);found=true}
+    });
+  });
+  return found?total:null;
+}
+function milestoneProgress(m){
+  const value=first(m,["progress","progressPercent","completion","completionPercent","percentComplete"],null);
+  if(value!==null)return Math.max(0,Math.min(100,n(value)));
+  const s=String(m.status||"").toLowerCase();
+  if(["completed","complete","approved"].includes(s))return 100;
+  if(["in progress","ongoing"].includes(s))return 50;
+  return 0;
+}
+function issueApproved(x){
+  const s=String(x.status||x.approvalStatus||"").toLowerCase();
+  return ["approved","issued","completed","partially issued","partially_issued"].includes(s);
+}
+function issueLines(x){
+  for(const k of ["items","lines","materials","issueItems","issuedItems"])if(Array.isArray(x[k]))return x[k];
+  return [];
+}
+function issueQty(line){return n(first(line,["issuedQty","issuedQuantity","quantityIssued","actualQty","issueQty","quantity","qty"],0))}
+function stockValue(){
+  const balances=arr(K.balances);
+  if(!balances.length)return null;
+  let total=0;
+  balances.forEach(b=>{
+    const lots=Array.isArray(b.lots)?b.lots:Array.isArray(b.batches)?b.batches:[];
+    if(lots.length){
+      total+=sum(lots,l=>n(first(l,["quantity","qty","availableQty","balance"],0))*n(first(l,["rate","unitRate","costRate","averageRate"],0)));
+    }else{
+      const qty=n(first(b,["quantity","availableQty","balance","currentStock","stock"],0));
+      const rate=n(first(b,["averageRate","unitRate","rate","costRate"],0));
+      total+=qty*rate;
+    }
+  });
+  return total;
+}
+function lowStockCount(){
+  const balances=arr(K.balances);
+  return balances.filter(b=>{
+    const qty=n(first(b,["quantity","availableQty","balance","currentStock","stock"],0));
+    const min=n(first(b,["reorderLevel","minimumStock","minStock","minLevel"],0));
+    return min>0&&qty<=min;
+  }).length;
+}
+function projectMatch(x,pid){
+  return String(x.projectId??x.project?.id??x.projectID??x.project??"")===String(pid);
+}
+function getProjects(){
+  const ps=arr(K.projects),filter=getProjectFilter();
+  return filter?ps.filter(p=>projectId(p)===filter):ps;
+}
+function projectProgressFor(p){
+  const ms=arr(K.milestones).filter(m=>projectMatch(m,projectId(p)));
+  if(!ms.length)return null;
+  return sum(ms,m=>milestoneProgress(m))/ms.length;
+}
+function averageProjectProgress(){
+  const ps=getProjects();
+  const values=ps.map(projectProgressFor).filter(v=>v!==null);
+  return values.length?sum(values,x=>x)/values.length:null;
+}
+
+function renderDashboard(){
+  const filter=getProjectFilter();
+  const leads=selectedProject(arr(K.leads));
+  const bookings=getBookings();
+  const units=selectedProject(arr(K.units));
+  const milestones=selectedProject(arr(K.milestones));
+  const workOrders=selectedProject(arr(K.workOrders));
+  const risks=selectedProject(arr(K.risks));
+  const issues=selectedProject(arr(K.daily));
+  const projects=getProjects();
+
+  // Sales
+  const salesValue=bookings.length?sum(bookings,amount):null;
+  const collection=collectionValue();
+  const openLeads=leads.filter(x=>!isLeadClosed(x));
+  const pipeline=sum(openLeads,getLeadValue);
+  const cash=cashBalance();
+  const progress=averageProjectProgress();
+
+  set("totalSales",salesValue===null?"No data":money(salesValue));
+  set("totalCollection",collection===null?"No data":money(collection));
+  set("pipelineValue",has(K.leads)?money(pipeline):"No data");
+  set("cashPosition",cash.found?money(cash.total):"No data");
+  set("projectProgress",progress===null?"No data":pct(progress));
+
+  set("totalLeads",has(K.leads)?leads.length:"No data");
+  set("activeLeads",has(K.leads)?openLeads.length:"No data");
+  const bookingRecords=selectedProject(arr(K.bookings));
+  set("reservations",has(K.bookings)?bookingRecords.filter(x=>String(x.recordType||"").toLowerCase()==="reservation"||String(x.status||"").toLowerCase()==="reserved").length:"No data");
+  set("confirmedBookings",has(K.bookings)?bookingRecords.filter(x=>["booking","booked"].includes(String(x.recordType||x.status||"").toLowerCase())).length:"No data");
+  set("cancelledBookings",has(K.bookings)?arr(K.bookings).filter(x=>["cancelled","canceled"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("availableUnits",has(K.units)?units.filter(x=>String(x.status||"").toLowerCase()==="available").length:"No data");
+
+  renderLeadPipeline(leads);
+
+  // Finance
+  set("cashBank",cash.found?money(cash.total):"No data");
+  const ar=arr(K.ar);
+  const ap=arr(K.apBills);
+  set("receivables",has(K.ar)?money(sum(ar.filter(x=>!["paid","closed","cancelled","rejected"].includes(String(x.status||"").toLowerCase())),x=>first(x,["outstanding","balanceDue","dueAmount","amountDue","balance"],amount(x)))):"No data");
+  set("payables",has(K.apBills)?money(sum(ap.filter(x=>!["paid","rejected","cancelled"].includes(String(x.status||"").toLowerCase())),x=>first(x,["outstanding","balanceDue","dueAmount","amount"],0))):"No data");
+  set("journalCount",has(K.financial)?arr(K.financial).length:"No data");
+  set("pendingBills",has(K.apBills)?ap.filter(x=>["pending","submitted","draft"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("approvedBills",has(K.apBills)?ap.filter(x=>String(x.status||"").toLowerCase()==="approved").length:"No data");
+  set("overdueBills",has(K.apBills)?ap.filter(x=>x.dueDate&&dateOnly(x.dueDate)<today()&&!["paid","rejected","cancelled"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("openAR",has(K.ar)?ar.filter(x=>!["paid","closed","cancelled","rejected"].includes(String(x.status||"").toLowerCase())).length:"No data");
+
+  // Procurement
+  const pos=selectedProject(arr(K.pos));
+  const invoices=selectedProject(arr(K.invoices));
+  set("poCount",has(K.pos)?pos.length:"No data");
+  set("openPO",has(K.pos)?pos.filter(x=>!isClosed(x)).length:"No data");
+  set("invoiceCount",has(K.invoices)?invoices.length:"No data");
+  set("verifiedInvoiceValue",has(K.invoices)?money(sum(invoices.filter(x=>String(x.status||"").toLowerCase()==="verified"),amount)):"No data");
+
+  // Projects
+  set("projectCount",has(K.projects)?projects.length+" projects":"No data");
+  renderProjectProgress(projects);
+  set("delayedMilestones",has(K.milestones)?milestones.filter(x=>x.dueDate&&dateOnly(x.dueDate)<today()&&!["completed","approved","closed"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("openWorkOrders",has(K.workOrders)?workOrders.filter(x=>!isClosed(x)).length:"No data");
+  set("siteIssues",has(K.daily)?issues.filter(x=>(Array.isArray(x.issues)&&x.issues.some(i=>!["resolved","closed"].includes(String(i.status||"").toLowerCase())))||(x.issueDescription&& !["resolved","closed"].includes(String(x.issueStatus||"").toLowerCase()))).length:"No data");
+  set("criticalRisks",has(K.risks)?risks.filter(x=>!["resolved","closed"].includes(String(x.status||"").toLowerCase())&&["high","critical"].includes(String(x.severity||"").toLowerCase())).length:"No data");
+
+  // Inventory
+  const items=arr(K.inventoryItems),balances=arr(K.balances);
+  set("catalogCount",has(K.inventoryItems)?items.length:"No data");
+  set("stockBalanceCount",has(K.balances)?balances.length:"No data");
+  set("lowStock",has(K.balances)?lowStockCount():"No data");
+  set("stockValue",has(K.balances)?money(stockValue()):"No data");
+  const boq=selectedProject(arr(K.boq));
+  set("boqCount",has(K.boq)?boq.length:"No data");
+  set("boqPlanned",has(K.boq)?quantity(sum(boq,x=>x.boqQty)):"No data");
+  set("boqOver",has(K.boq)?boq.filter(x=>actualForBoq(x)>n(x.boqQty)).length:"No data");
+  set("boqWastage",has(K.boq)?quantity(sum(boq,x=>x.wastageQty)):"No data");
+  const warehouses=arr(K.warehouses),materialIssues=selectedProject(arr(K.materialIssues));
+  set("warehouseCount",has(K.warehouses)?warehouses.length:"No data");
+  set("activeWarehouses",has(K.warehouses)?warehouses.filter(isActive).length:"No data");
+  set("materialIssueCount",has(K.materialIssues)?materialIssues.length:"No data");
+  set("pendingMaterialIssues",has(K.materialIssues)?materialIssues.filter(x=>!issueApproved(x)&&!["rejected","cancelled"].includes(String(x.status||"").toLowerCase())).length:"No data");
+
+  // HR
+  const employees=arr(K.employees),attendance=arr(K.attendance),leaves=arr(K.leaves);
+  const candidates=arr(K.candidates);
+  set("employeeCount",has(K.employees)?employees.length:"No data");
+  set("activeEmployees",has(K.employees)?employees.filter(isActive).length:"No data");
+  set("pendingLeaves",has(K.leaves)?leaves.filter(x=>["pending","submitted"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("candidateCount",has(K.candidates)?candidates.filter(x=>!["hired","rejected","withdrawn"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  const todayAttendance=attendance.filter(x=>dateOnly(x.date||x.attendanceDate||x.createdAt)===today());
+  set("todayLabel",new Date().toLocaleDateString("en-BD",{day:"2-digit",month:"short"}));
+  set("presentToday",has(K.attendance)?todayAttendance.filter(x=>["present","late","half day"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("lateToday",has(K.attendance)?todayAttendance.filter(x=>String(x.status||"").toLowerCase()==="late").length:"No data");
+  set("absentToday",has(K.attendance)?todayAttendance.filter(x=>String(x.status||"").toLowerCase()==="absent").length:"No data");
+  set("attendanceCount",has(K.attendance)?todayAttendance.length:"No data");
+  set("leaveRequests",has(K.leaves)?leaves.filter(x=>["pending","submitted"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  set("pendingEmployees",has(K.employees)?employees.filter(x=>["pending","awaiting approval"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  const meetings=arr(K.meetings);
+  set("upcomingMeetings",has(K.meetings)?meetings.filter(x=>dateOnly(x.date||x.startDate)>=today()&&!["cancelled","rejected"].includes(String(x.status||"").toLowerCase())).length:"No data");
+  const notifications=arr(K.notifications);
+  set("unreadNotifications",has(K.notifications)?notifications.filter(x=>!x.isRead&&!x.readAt).length:"No data");
+
+  renderAttention();
+  lastSnapshot={at:new Date().toISOString(),filter,totals:{
+    salesValue,collection,pipeline,cash:cash.found?cash.total:null,progress,
+    leads:leads.length,bookings:bookingRecords.length,projects:projects.length
+  }};
+  set("lastUpdated","Last updated: "+new Date().toLocaleString());
+  if(window.lucide)lucide.createIcons();
+}
+
+function actualForBoq(boq){
+  const issues=arr(K.materialIssues);
+  let total=0;
+  issues.forEach(issue=>{
+    if(!issueApproved(issue))return;
+    if(String(issue.projectId??issue.project?.id??issue.project??"")!==String(boq.projectId))return;
+    issueLines(issue).forEach(line=>{
+      const lineId=String(line.itemId??line.catalogItemId??line.inventoryItemId??"");
+      const code=String(line.itemCode??line.code??"").toLowerCase();
+      const name=String(line.itemName??line.name??"").toLowerCase();
+      if((boq.itemId&&lineId===String(boq.itemId))||
+         (boq.itemCode&&code===String(boq.itemCode).toLowerCase())||
+         (boq.itemName&&name===String(boq.itemName).toLowerCase())){
+        total+=n(first(line,["issuedQty","issuedQuantity","quantityIssued","actualQty","issueQty","quantity","qty"],0));
+      }
+    });
+  });
+  return total;
+}
+function renderLeadPipeline(leads){
+  const el=document.getElementById("leadPipeline");
+  if(!has(K.leads)){el.innerHTML='<div class="empty">No CRM data available.</div>';set("leadTotal","No data");return}
+  const groups={};
+  leads.forEach(x=>{
+    const stage=x.stage||x.status||"Unassigned";
+    groups[stage]=(groups[stage]||0)+1;
+  });
+  const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...entries.map(x=>x[1]));
+  set("leadTotal",leads.length+" leads");
+  el.innerHTML=entries.length?entries.map(([name,count])=>`
+    <div class="chart-row">
+      <div class="chart-label" title="${esc(name)}">${esc(name)}</div>
+      <div class="bar"><span style="width:${count/max*100}%"></span></div>
+      <div class="chart-value">${count}</div>
+    </div>`).join(""):'<div class="empty">No lead records found.</div>';
+}
+function renderProjectProgress(projects){
+  const el=document.getElementById("projectProgressList");
+  if(!has(K.projects)){el.innerHTML='<div class="empty">No project data available.</div>';return}
+  if(!projects.length){el.innerHTML='<div class="empty">No projects match this filter.</div>';return}
+  el.innerHTML=projects.slice(0,8).map(p=>{
+    const progress=projectProgressFor(p);
+    const value=progress===null?null:progress;
+    return `<div class="progress-row">
+      <div class="progress-head"><span>${esc(projectName(p))}</span><span>${value===null?"No milestone data":pct(value)}</span></div>
+      <div class="progress"><span style="width:${value===null?0:value}%"></span></div>
+    </div>`;
+  }).join("");
+}
+function renderAttention(){
+  const alerts=[];
+  const ap=arr(K.apBills);
+  ap.filter(x=>x.dueDate&&dateOnly(x.dueDate)<today()&&!["paid","rejected","cancelled"].includes(String(x.status||"").toLowerCase())).slice(0,4).forEach(x=>{
+    alerts.push({title:"Overdue Vendor Bill",desc:(x.reference||x.invoiceNumber||"Vendor bill")+" · "+(x.vendorName||"Vendor")+" · "+money(amount(x)),icon:"receipt"});
+  });
+  arr(K.milestones).filter(x=>x.dueDate&&dateOnly(x.dueDate)<today()&&!["completed","approved","closed"].includes(String(x.status||"").toLowerCase())).slice(0,4).forEach(x=>{
+    alerts.push({title:"Delayed Milestone",desc:(x.name||x.title||"Milestone")+" · "+(x.projectName||"Project")+" · Due "+dateOnly(x.dueDate),icon:"calendar-clock"});
+  });
+  arr(K.risks).filter(x=>!["resolved","closed"].includes(String(x.status||"").toLowerCase())&&["high","critical"].includes(String(x.severity||"").toLowerCase())).slice(0,4).forEach(x=>{
+    alerts.push({title:"High Priority Risk",desc:(x.reference||"Risk")+" · "+(x.title||"Unresolved risk")+" · "+(x.actionOwner||"Unassigned"),icon:"alert-triangle"});
+  });
+  const low=lowStockCount();
+  if(has(K.balances)&&low>0)alerts.push({title:"Low Stock Alert",desc:low+" inventory item(s) are at or below reorder level.",icon:"package"});
+  const el=document.getElementById("attentionList");
+  el.innerHTML=alerts.length?alerts.slice(0,10).map(a=>`
+    <div class="alert">
+      <div class="alert-icon"><i data-lucide="${a.icon}"></i></div>
+      <div><strong>${esc(a.title)}</strong><p>${esc(a.desc)}</p></div>
+    </div>`).join(""):'<div class="empty">No management alerts detected from available data.</div>';
+}
+function refreshDashboard(){
+  projectOptions();
+  renderDashboard();
+}
+function exportDashboard(){
+  if(!lastSnapshot)return alert("Refresh dashboard first.");
+  const t=lastSnapshot.totals;
+  const rows=[
+    ["Metric","Value"],
+    ["Report Date",lastSnapshot.at],
+    ["Project Filter",lastSnapshot.filter||"All Projects"],
+    ["Total Sales",t.salesValue??"No data"],
+    ["Total Collection",t.collection??"No data"],
+    ["Pipeline Value",t.pipeline],
+    ["Cash Position",t.cash??"No data"],
+    ["Project Progress",t.progress===null?"No data":pct(t.progress)],
+    ["Total Leads",t.leads],
+    ["Bookings",t.bookings],
+    ["Projects",t.projects]
+  ];
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="universal-dashboard-summary.csv";a.click();URL.revokeObjectURL(url);
+}
+function go(file){location.href=file}
+projectOptions();
+renderDashboard();
+</script>
+ </main>
+<script src="sidebar.js"></script>
+</body>
+</html>

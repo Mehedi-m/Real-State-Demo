@@ -1,0 +1,1216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll Management | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+    --primary:#F3000E;
+    --dark-red:#600D07;
+    --white:#FFFFFF;
+    --background:#F6F6F7;
+    --border:#E5E5E5;
+    --text:#252A34;
+    --muted:#858B96;
+    --sidebar-width:260px;
+    --navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:13px}
+button,a,input,select{font-family:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* NAVBAR */
+.navbar{
+    height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;padding:0 25px
+}
+.navbar-left,.navbar-right{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--primary);letter-spacing:-.7px}
+.brand p{font-size:11px;color:var(--muted);margin-top:3px}
+.page-info h3{font-size:15px}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.icon-button,.mobile-toggle{border:0;background:transparent;color:#555;padding:7px;position:relative}
+.icon-button svg,.mobile-toggle svg{width:18px;height:18px}
+.notification-dot{position:absolute;right:5px;top:5px;width:6px;height:6px;background:var(--primary);border-radius:50%!important}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:#FFF1F1;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.profile-details h4{font-size:11px}
+.profile-details p{font-size:10px;color:var(--muted);margin-top:3px}
+.profile-chevron{width:14px;color:var(--muted)}
+.mobile-toggle{display:none}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;top:var(--navbar-height);bottom:0;left:0;width:var(--sidebar-width);
+    background:#fff;border-right:1px solid var(--border);z-index:90;
+    display:flex;flex-direction:column;transition:transform .25s ease
+}
+.sidebar-content{flex:1;overflow-y:auto;padding:16px 12px}
+.sidebar-content::-webkit-scrollbar{width:4px}
+.sidebar-content::-webkit-scrollbar-thumb{background:#DADCE0}
+.dashboard-link{
+    display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:20px;
+    font-size:12px;font-weight:600;color:#555D68
+}
+.dashboard-link:hover,.dashboard-link.active{background:#FFF1F1;color:var(--primary)}
+.sidebar svg{width:17px;height:17px;stroke-width:1.8}
+.menu-label{font-size:10px;letter-spacing:1px;color:#A0A5AD;padding:0 13px;margin:18px 0 9px}
+.menu-group{margin-bottom:3px}
+.menu-heading{
+    list-style:none;display:flex;align-items:center;gap:12px;padding:11px 13px;
+    cursor:pointer;font-size:12px;font-weight:600;color:#555D68
+}
+.menu-heading::-webkit-details-marker{display:none}
+.menu-heading:hover{background:#F8F8F8;color:var(--primary)}
+.menu-heading .arrow{margin-left:auto;width:14px;transition:transform .2s}
+.menu-group[open] .arrow{transform:rotate(180deg)}
+.submenu{margin:3px 0 9px 21px;padding-left:12px;border-left:1px solid var(--border)}
+.submenu a{display:block;padding:10px 12px;margin:2px 0;font-size:11px;color:#777E88}
+.submenu a:hover{background:#FFF1F1;color:var(--primary)}
+.submenu a.active{color:var(--primary);background:#FFF1F1;border-left:2px solid var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px 14px;display:flex;align-items:center;gap:10px}
+.user-info{flex:1}
+.user-info h4{font-size:11px}
+.user-info p{font-size:10px;color:var(--muted);margin-top:3px}
+.sidebar-user button{border:0;background:transparent;color:var(--muted)}
+
+/* MAIN */
+.main-content{margin-left:var(--sidebar-width);padding:95px 28px 35px;min-height:100vh}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;margin-bottom:19px}
+.breadcrumb a:hover{color:var(--primary)}
+.breadcrumb svg{width:12px;height:12px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:21px;letter-spacing:-.5px}
+.page-heading p{font-size:11px;color:var(--muted);margin-top:6px}
+.button-row{display:flex;gap:8px;flex-wrap:wrap}
+.primary-button,.secondary-button,.danger-button{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px 14px;font-size:11px;font-weight:600;border:1px solid transparent
+}
+.primary-button{background:var(--primary);color:#fff}
+.primary-button:hover{background:var(--dark-red)}
+.secondary-button{background:#fff;border-color:var(--border);color:#555D68}
+.secondary-button:hover{border-color:var(--primary);color:var(--primary)}
+.danger-button{background:#FFF1F1;border-color:#FFD5D5;color:var(--primary)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid var(--border);padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.stat-icon{width:32px;height:32px;background:#FFF1F1;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:16px}
+.stat-number{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:7px}
+
+/* PANELS */
+.panel{background:#fff;border:1px solid var(--border);margin-bottom:18px}
+.panel-header{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-header h2{font-size:13px}
+.panel-header p{font-size:10px;color:var(--muted);margin-top:4px}
+.panel-body{padding:18px 19px}
+.period-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.period-bar label{font-size:10px;color:var(--muted);font-weight:600}
+.period-bar input,.period-bar select,.table-tools input,.table-tools select{
+    height:36px;border:1px solid var(--border);padding:0 10px;font-size:11px;background:#fff;color:var(--text);outline:none
+}
+.period-bar input:focus,.period-bar select:focus,.table-tools input:focus,.table-tools select:focus{border-color:var(--primary)}
+.period-bar input{min-width:145px}
+.period-bar select{min-width:145px}
+
+/* TABLE */
+.table-tools{display:flex;gap:8px;flex-wrap:wrap}
+.search-box{min-width:200px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+thead{background:#FAFAFA}
+th{font-size:10px;color:#777E88;font-weight:600;text-align:left;padding:13px 15px;border-bottom:1px solid var(--border)}
+td{font-size:11px;padding:13px 15px;border-bottom:1px solid #EEEEEE}
+tbody tr:hover{background:#FCFCFC}
+.employee-cell{display:flex;align-items:center;gap:9px}
+.employee-avatar{width:30px;height:30px;display:grid;place-items:center;background:#FFF1F1;color:var(--dark-red);font-weight:700;font-size:10px}
+.employee-name{font-weight:600}
+.sub-text{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.amount{font-weight:600;font-variant-numeric:tabular-nums}
+.status-pill{display:inline-block;padding:5px 8px;font-size:9px;font-weight:600}
+.status-draft{background:#F1F2F4;color:#68707B}
+.status-pending{background:#FFF5E8;color:#A66A13}
+.status-paid{background:#EAF7EF;color:#21834B}
+.status-processed{background:#EAF2FF;color:#3566A8}
+.action-button{border:0;background:transparent;color:#777;padding:5px}
+.action-button:hover{color:var(--primary)}
+.empty-state{text-align:center;padding:35px;color:var(--muted);font-size:11px}
+
+/* SUMMARY */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.summary-card{border:1px solid var(--border);padding:16px}
+.summary-card h3{font-size:11px;margin-bottom:13px}
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F0F0F0;font-size:10px}
+.summary-row:last-child{border-bottom:0}
+.summary-row span{color:var(--muted)}
+.summary-row strong{font-weight:600}
+.summary-total{display:flex;justify-content:space-between;padding-top:13px;margin-top:5px;border-top:1px solid var(--border);font-size:12px;font-weight:700}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,20,20,.48);z-index:150;align-items:center;justify-content:center;padding:18px}
+.modal-overlay.show{display:flex}
+.modal{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--border)}
+.modal-header,.modal-footer{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.modal-header h2{font-size:14px}
+.modal-footer{justify-content:flex-end;border-top:1px solid var(--border);border-bottom:0;gap:8px}
+.modal-body{padding:20px}
+.close-button{border:0;background:transparent;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:10px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%;min-height:37px;border:1px solid var(--border);padding:9px 10px;font:inherit;font-size:11px;background:#fff;outline:0}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary)}
+.form-help{font-size:9px;color:var(--muted);line-height:1.5}
+.calculation-box{background:#FAFAFA;border:1px solid var(--border);padding:13px;margin-top:14px}
+.calculation-box .summary-row{font-size:11px}
+.required{color:var(--primary)}
+
+/* PAYSLIP */
+.payslip{border:1px solid var(--border);padding:28px;max-width:700px;margin:auto;background:#fff}
+.payslip-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:17px;margin-bottom:18px}
+.payslip-head h2{font-size:19px;color:var(--primary)}
+.payslip-head p{font-size:10px;color:var(--muted);margin-top:5px}
+.payslip-title{text-align:right}
+.payslip-title h3{font-size:15px}
+.payslip-title p{font-size:10px;color:var(--muted);margin-top:5px}
+.payslip-employee{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-bottom:20px}
+.payslip-employee div{font-size:10px}
+.payslip-employee span{color:var(--muted);display:block;margin-bottom:4px}
+.payslip-table{width:100%;margin-bottom:18px}
+.payslip-table th,.payslip-table td{padding:10px;border:1px solid var(--border)}
+.net-pay{background:#FFF1F1;border:1px solid #FFD5D5;padding:15px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.net-pay strong{font-size:19px;color:var(--dark-red)}
+.payslip-footer{font-size:9px;color:var(--muted);text-align:center;margin-top:22px}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.show{transform:translateX(0)}
+    .main-content{margin-left:0}
+    .mobile-toggle{display:block}
+    .brand{width:auto;border:0;padding-right:10px}
+    .page-info{display:none}
+}
+@media(max-width:650px){
+    .navbar{padding:0 13px}
+    .brand h2{font-size:17px}
+    .navbar-right{gap:9px}
+    .profile-details,.profile-chevron{display:none}
+    .main-content{padding:90px 14px 25px}
+    .page-heading{align-items:flex-start;flex-direction:column}
+    .stats-grid{gap:9px}
+    .stat-card{padding:12px}
+    .stat-number{font-size:19px}
+    .panel-header{align-items:flex-start;flex-direction:column}
+    .period-bar{align-items:stretch}
+    .period-bar>*{width:100%}
+    .summary-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .form-group.full{grid-column:auto}
+    .payslip{padding:15px}
+    .payslip-head{gap:10px}
+    .payslip-head h2{font-size:15px}
+}
+@media print{
+    body{background:#fff}
+    body *{visibility:hidden}
+    #payslipContent,#payslipContent *{visibility:visible}
+    #payslipContent{position:absolute;left:0;top:0;width:100%;border:0}
+    .payslip{border:0}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+        <div class="brand">
+            <h2>ESTATE ERP</h2>
+            <p>Company Workspace</p>
+        </div>
+        <div class="page-info">
+            <h3>Payroll Management</h3>
+            <p>HRMS / Payroll</p>
+        </div>
+    </div>
+    <div class="navbar-right">
+        <button class="icon-button" title="Search"><i data-lucide="search"></i></button>
+        <button class="icon-button" title="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+        <div class="profile">
+            <div class="avatar">M</div>
+            <div class="profile-details"><h4>Mehedi Hasan</h4><p>Super Admin</p></div>
+            <i data-lucide="chevron-down" class="profile-chevron"></i>
+        </div>
+    </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+        <a href="../index.html" class="dashboard-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+        <div class="menu-label">WORKSPACE</div>
+
+        <details class="menu-group" open>
+            <summary class="menu-heading"><i data-lucide="users"></i>HRMS<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="hrms.html">Overview</a>
+                <a href="hrms.html?page=employees">Employees</a>
+                <a href="attendance.html">Attendance</a>
+                <a href="leave.html">Leave Management</a>
+                <a href="payroll.html" class="active">Payroll</a>
+                <a href="recruitment.html">Recruitment</a>
+                <a href="onboarding.html">Onboarding</a>
+                <a href="performance.html">Performance & KPI</a>
+                <a href="employee-self-service.html">Employee Self Service</a>
+                <a href="petty-cash-voucher.html">Petty Cash Voucher</a>
+                <a href="hrms.html?page=meetings">Meeting Rooms</a>
+                <a href="chat-notice.html">Chat & Notices</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="contact-round"></i>CRM<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="crm.html">Overview</a>
+                <a href="crm.html?page=leads">Lead Management</a>
+                <a href="crm.html?page=customers">Customers</a>
+                <a href="followups.html">Follow-ups</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="scale"></i>Legal<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="legal-verification.html">Legal Verification</a>
+                <a href="document-checklist.html">Document Checklist</a>
+                <a href="approvals.html">Approvals</a>
+                <a href="risk-management.html">Risk Management</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="shopping-cart"></i>Procurement<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="procurement.html">Overview</a>
+                <a href="procurement.html?page=vendors">Vendor Management</a>
+                <a href="procurement.html?page=requisitions">Purchase Requisitions</a>
+                <a href="procurement.html?page=orders">Purchase Orders</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="calculator"></i>Accounting<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="accounting.html">Overview</a>
+                <a href="accounting.html?page=journals">Journal Entries</a>
+                <a href="accounting.html?page=payables">Accounts Payable</a>
+                <a href="accounting.html?page=receivables">Accounts Receivable</a>
+            </div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="building-2"></i>Projects<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu"><a href="projects.html">Overview</a><a href="projects.html?page=milestones">Milestones</a></div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="boxes"></i>Inventory<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu"><a href="inventory.html">Overview</a><a href="inventory.html?page=stock">Item Stock</a></div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="handshake"></i>Sales<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu"><a href="crm.html">Overview</a><a href="booking.html">Bookings</a></div>
+        </details>
+
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="chart-no-axes-combined"></i>Analytics<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu"><a href="analytics.html">Overview</a><a href="analytics.html?page=finance">Finance Analytics</a></div>
+        </details>
+
+        <div class="menu-label">SYSTEM</div>
+        <details class="menu-group">
+            <summary class="menu-heading"><i data-lucide="settings"></i>Settings<i data-lucide="chevron-down" class="arrow"></i></summary>
+            <div class="submenu">
+                <a href="settings.html?page=users">User Management</a>
+                <a href="settings.html?page=roles">Roles & Permissions</a>
+                <a href="settings.html?page=workflow">Approval Workflows</a>
+                <a href="settings.html?page=audit">Audit Trail</a>
+            </div>
+        </details>
+    </div>
+    <div class="sidebar-user">
+        <div class="avatar">M</div>
+        <div class="user-info"><h4>Mehedi Hasan</h4><p>Super Admin</p></div>
+        <button title="Account options"><i data-lucide="more-horizontal"></i></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="breadcrumb">
+        <a href="hrms.html">HRMS</a><i data-lucide="chevron-right"></i><span>Payroll Management</span>
+    </div>
+
+    <div class="page-heading">
+        <div>
+            <h1>Payroll Management</h1>
+            <p>Manage monthly salary runs, allowances, deductions and employee payslips.</p>
+        </div>
+        <div class="button-row">
+            <button class="secondary-button" id="bankAdviceBtn"><i data-lucide="landmark"></i>Bank Advice Sheet</button>
+            <button class="primary-button" id="runPayrollBtn"><i data-lucide="play"></i>Run Payroll</button>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-top"><span class="stat-label">Total Payroll</span><span class="stat-icon"><i data-lucide="wallet"></i></span></div>
+            <div class="stat-number" id="totalPayroll">৳0</div>
+            <div class="stat-note">Selected payroll month</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top"><span class="stat-label">Employees Processed</span><span class="stat-icon"><i data-lucide="users"></i></span></div>
+            <div class="stat-number" id="processedCount">0</div>
+            <div class="stat-note">Active employees included</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top"><span class="stat-label">Total Allowances</span><span class="stat-icon"><i data-lucide="plus-circle"></i></span></div>
+            <div class="stat-number" id="totalAllowances">৳0</div>
+            <div class="stat-note">Additional earnings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top"><span class="stat-label">Total Deductions</span><span class="stat-icon"><i data-lucide="minus-circle"></i></span></div>
+            <div class="stat-number" id="totalDeductions">৳0</div>
+            <div class="stat-note">Adjustments and deductions</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div><h2>Payroll Period</h2><p>Select a month and department to view payroll records.</p></div>
+            <div class="period-bar">
+                <label for="payrollMonth">Payroll Month</label>
+                <input type="month" id="payrollMonth">
+                <select id="departmentFilter"><option value="">All Departments</option></select>
+                <button class="secondary-button" id="refreshBtn"><i data-lucide="refresh-cw"></i>Refresh</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Payroll Summary</h3>
+                    <div class="summary-row"><span>Basic Salary</span><strong id="summaryBasic">৳0</strong></div>
+                    <div class="summary-row"><span>Allowances</span><strong id="summaryAllowance">৳0</strong></div>
+                    <div class="summary-row"><span>Overtime</span><strong id="summaryOvertime">৳0</strong></div>
+                    <div class="summary-row"><span>Deductions</span><strong id="summaryDeduction">৳0</strong></div>
+                    <div class="summary-total"><span>Net Payable</span><strong id="summaryNet">৳0</strong></div>
+                </div>
+                <div class="summary-card">
+                    <h3>Payroll Status</h3>
+                    <div class="summary-row"><span>Draft</span><strong id="draftCount">0</strong></div>
+                    <div class="summary-row"><span>Processed</span><strong id="processedStatusCount">0</strong></div>
+                    <div class="summary-row"><span>Paid</span><strong id="paidCount">0</strong></div>
+                    <div class="summary-row"><span>Pending Payment</span><strong id="pendingCount">0</strong></div>
+                    <div class="summary-total"><span>Employees</span><strong id="statusTotal">0</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div><h2>Employee Payroll</h2><p id="recordCount">0 payroll records</p></div>
+            <div class="table-tools">
+                <input class="search-box" type="search" id="searchInput" placeholder="Search employee...">
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Processed">Processed</option>
+                    <option value="Paid">Paid</option>
+                </select>
+                <button class="secondary-button" id="exportBtn"><i data-lucide="download"></i>Export CSV</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>EMPLOYEE</th>
+                        <th>DEPARTMENT</th>
+                        <th>BASIC SALARY</th>
+                        <th>ALLOWANCES</th>
+                        <th>DEDUCTIONS</th>
+                        <th>NET SALARY</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="payrollTable"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<!-- RUN PAYROLL MODAL -->
+<div class="modal-overlay" id="runModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Run Monthly Payroll</h2>
+            <button class="close-button" data-close="runModal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Payroll Month <span class="required">*</span></label>
+                    <input type="month" id="runMonth" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="runDepartment"><option value="">All Departments</option></select>
+                </div>
+            </div>
+            <div class="calculation-box">
+                <div class="summary-row"><span>Active employees</span><strong id="previewEmployees">0</strong></div>
+                <div class="summary-row"><span>Estimated basic salary</span><strong id="previewBasic">৳0</strong></div>
+                <div class="summary-row"><span>Estimated allowances</span><strong id="previewAllowances">৳0</strong></div>
+                <div class="summary-row"><span>Attendance adjustment</span><strong id="previewAdjustment">৳0</strong></div>
+                <div class="summary-row"><span>Estimated net payroll</span><strong id="previewNet">৳0</strong></div>
+            </div>
+            <p class="form-help" style="margin-top:12px">
+                Payroll will use employee salary records and available attendance data.
+                Each employee can only have one payroll record per month.
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="secondary-button" data-close="runModal">Cancel</button>
+            <button class="primary-button" id="confirmRunBtn"><i data-lucide="calculator"></i>Generate Payroll</button>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT PAYROLL MODAL -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Adjust Payroll</h2>
+            <button class="close-button" data-close="editModal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="editForm">
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Employee</label>
+                        <input id="editEmployee" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Basic Salary (৳)</label>
+                        <input type="number" id="editBasic" min="0" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>House Rent Allowance (৳)</label>
+                        <input type="number" id="editHouse" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Medical Allowance (৳)</label>
+                        <input type="number" id="editMedical" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Transport Allowance (৳)</label>
+                        <input type="number" id="editTransport" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Overtime (৳)</label>
+                        <input type="number" id="editOvertime" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Bonus / Other Allowance (৳)</label>
+                        <input type="number" id="editBonus" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Tax / Other Deduction (৳)</label>
+                        <input type="number" id="editTax" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Advance / Loan Deduction (৳)</label>
+                        <input type="number" id="editAdvance" min="0" step="1">
+                    </div>
+                    <div class="form-group full">
+                        <label>Adjustment Note</label>
+                        <input id="editNote" placeholder="Optional note">
+                    </div>
+                </div>
+                <div class="calculation-box">
+                    <div class="summary-row"><span>Total Earnings</span><strong id="editEarnings">৳0</strong></div>
+                    <div class="summary-row"><span>Total Deductions</span><strong id="editDeductions">৳0</strong></div>
+                    <div class="summary-total"><span>Net Salary</span><strong id="editNet">৳0</strong></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary-button" data-close="editModal">Cancel</button>
+                <button type="submit" class="primary-button">Save Adjustments</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- PAYSLIP MODAL -->
+<div class="modal-overlay" id="payslipModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Employee Payslip</h2>
+            <button class="close-button" data-close="payslipModal"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal-body" id="payslipContent"></div>
+        <div class="modal-footer">
+            <button class="secondary-button" data-close="payslipModal">Close</button>
+            <button class="primary-button" id="printPayslip"><i data-lucide="printer"></i>Print Payslip</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const EMP_KEY = 'estateERP_employees';
+const ATT_KEY = 'estateERP_attendance';
+const PAY_KEY = 'estateERP_payroll';
+const $ = id => document.getElementById(id);
+
+let employees = [];
+let attendance = [];
+let payroll = [];
+
+const today = new Date();
+const currentMonth = today.toISOString().slice(0,7);
+
+function read(key, fallback){
+    try{
+        const value = JSON.parse(localStorage.getItem(key));
+        return value ?? fallback;
+    }catch(error){
+        return fallback;
+    }
+}
+
+function save(){
+    localStorage.setItem(PAY_KEY, JSON.stringify(payroll));
+}
+
+function money(value){
+    return '৳' + Number(value || 0).toLocaleString('en-BD',{
+        maximumFractionDigits:0
+    });
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+    }[char]));
+}
+
+function initials(name){
+    return String(name || '').trim().split(/\s+/).slice(0,2)
+        .map(part => part[0] || '').join('').toUpperCase();
+}
+
+function employeeById(id){
+    return employees.find(employee => employee.id === id);
+}
+
+function activeEmployees(){
+    return employees.filter(employee =>
+        String(employee.status || 'Active').toLowerCase() === 'active'
+    );
+}
+
+function monthLabel(month){
+    if(!month) return '';
+    const date = new Date(month + '-01T00:00:00');
+    return date.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+}
+
+function seedEmployees(){
+    if(employees.length) return;
+
+    employees = [
+        {id:'EMP-001',name:'Ayesha Rahman',email:'ayesha@estateerp.demo',department:'Human Resources',designation:'HR Executive',status:'Active',salary:42000,phone:'01710000001',paymentMethod:'Bank Transfer'},
+        {id:'EMP-002',name:'Tanvir Ahmed',email:'tanvir@estateerp.demo',department:'Sales',designation:'Sales Executive',status:'Active',salary:35000,phone:'01710000002',paymentMethod:'Bank Transfer'},
+        {id:'EMP-003',name:'Nusrat Jahan',email:'nusrat@estateerp.demo',department:'Accounts',designation:'Accountant',status:'Active',salary:48000,phone:'01710000003',paymentMethod:'Bank Transfer'},
+        {id:'EMP-004',name:'Rakib Hasan',email:'rakib@estateerp.demo',department:'Project Management',designation:'Site Engineer',status:'Active',salary:45000,phone:'01710000004',paymentMethod:'Bank Transfer'},
+        {id:'EMP-005',name:'Sadia Islam',email:'sadia@estateerp.demo',department:'Legal',designation:'Legal Officer',status:'Active',salary:40000,phone:'01710000005',paymentMethod:'Bank Transfer'}
+    ];
+    localStorage.setItem(EMP_KEY, JSON.stringify(employees));
+}
+
+function seedAttendance(){
+    if(attendance.length) return;
+
+    const records = [];
+    const days = new Date().getDate();
+
+    activeEmployees().forEach((employee,index)=>{
+        for(let day=1; day<=Math.min(days,20); day++){
+            const date = currentMonth + '-' + String(day).padStart(2,'0');
+            records.push({
+                id:'DEMO-ATT-'+employee.id+'-'+day,
+                employeeId:employee.id,
+                date,
+                status:(index===4 && day===8) ? 'Absent' : 'Present',
+                checkIn:'09:00',
+                checkOut:'18:00'
+            });
+        }
+    });
+
+    attendance = records;
+    localStorage.setItem(ATT_KEY,JSON.stringify(attendance));
+}
+
+function loadData(){
+    employees = read(EMP_KEY,[]);
+    attendance = read(ATT_KEY,[]);
+    payroll = read(PAY_KEY,[]);
+
+    seedEmployees();
+    if(!attendance.length) seedAttendance();
+
+    employees = read(EMP_KEY,employees);
+    attendance = read(ATT_KEY,attendance);
+    payroll = read(PAY_KEY,[]);
+}
+
+function populateDepartments(){
+    const departments = [...new Set(employees.map(e=>e.department).filter(Boolean))].sort();
+    const options = '<option value="">All Departments</option>' +
+        departments.map(department=>`<option value="${escapeHTML(department)}">${escapeHTML(department)}</option>`).join('');
+
+    $('departmentFilter').innerHTML = options;
+    $('runDepartment').innerHTML = options;
+}
+
+function payrollForMonth(month){
+    return payroll.filter(record=>record.month===month);
+}
+
+function getTotals(records){
+    return records.reduce((total,record)=>{
+        total.basic += Number(record.basic)||0;
+        total.allowances += Number(record.allowances)||0;
+        total.overtime += Number(record.overtime)||0;
+        total.deductions += Number(record.deductions)||0;
+        total.net += Number(record.net)||0;
+        return total;
+    },{basic:0,allowances:0,overtime:0,deductions:0,net:0});
+}
+
+function attendanceFor(employeeId,month){
+    const monthRecords = attendance.filter(record =>
+        record.employeeId===employeeId && String(record.date||'').startsWith(month)
+    );
+
+    const absent = monthRecords.filter(record=>
+        String(record.status||'').toLowerCase()==='absent'
+    ).length;
+
+    const leave = monthRecords.filter(record=>
+        String(record.status||'').toLowerCase()==='leave'
+    ).length;
+
+    return {records:monthRecords,absent,leave};
+}
+
+function calculatePayroll(employee,month){
+    const salary = Number(employee.salary)||0;
+    const daysInMonth = new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+    const att = attendanceFor(employee.id,month);
+
+    // Demo rule: unpaid absence deduction is calculated using calendar days.
+    const dailyRate = daysInMonth ? salary/daysInMonth : 0;
+    const absenceDeduction = Math.round(dailyRate*att.absent);
+
+    const house = Math.round(salary*.20);
+    const medical = 1500;
+    const transport = 1000;
+    const overtime = 0;
+    const bonus = 0;
+    const tax = 0;
+    const advance = 0;
+
+    const allowances = house+medical+transport+bonus;
+    const deductions = absenceDeduction+tax+advance;
+    const net = salary+allowances+overtime-deductions;
+
+    return {
+        id:'PAY-'+employee.id+'-'+month,
+        employeeId:employee.id,
+        month,
+        basic:salary,
+        house,
+        medical,
+        transport,
+        overtime,
+        bonus,
+        allowances,
+        absenceDeduction,
+        tax,
+        advance,
+        deductions,
+        net:Math.max(0,net),
+        absentDays:att.absent,
+        leaveDays:att.leave,
+        attendanceDays:att.records.length,
+        status:'Draft',
+        note:'',
+        createdAt:new Date().toISOString()
+    };
+}
+
+function getFilteredRecords(){
+    const month = $('payrollMonth').value || currentMonth;
+    const department = $('departmentFilter').value;
+    const status = $('statusFilter').value;
+    const query = $('searchInput').value.toLowerCase();
+
+    return payrollForMonth(month).filter(record=>{
+        const employee = employeeById(record.employeeId);
+        if(!employee) return false;
+
+        const matchesDepartment = !department || employee.department===department;
+        const matchesStatus = !status || record.status===status;
+        const matchesQuery = `${employee.name} ${employee.id} ${employee.department}`
+            .toLowerCase().includes(query);
+
+        return matchesDepartment && matchesStatus && matchesQuery;
+    });
+}
+
+function render(){
+    const month = $('payrollMonth').value || currentMonth;
+    const records = payrollForMonth(month);
+    const filtered = getFilteredRecords();
+    const totals = getTotals(records);
+
+    $('totalPayroll').textContent = money(totals.net);
+    $('processedCount').textContent = records.length;
+    $('totalAllowances').textContent = money(totals.allowances);
+    $('totalDeductions').textContent = money(totals.deductions);
+
+    $('summaryBasic').textContent = money(totals.basic);
+    $('summaryAllowance').textContent = money(totals.allowances);
+    $('summaryOvertime').textContent = money(totals.overtime);
+    $('summaryDeduction').textContent = money(totals.deductions);
+    $('summaryNet').textContent = money(totals.net);
+
+    $('draftCount').textContent = records.filter(r=>r.status==='Draft').length;
+    $('processedStatusCount').textContent = records.filter(r=>r.status==='Processed').length;
+    $('paidCount').textContent = records.filter(r=>r.status==='Paid').length;
+    $('pendingCount').textContent = records.filter(r=>r.status!=='Paid').length;
+    $('statusTotal').textContent = records.length;
+    $('recordCount').textContent = `${filtered.length} payroll records`;
+
+    $('payrollTable').innerHTML = filtered.length ? filtered.map(record=>{
+        const employee = employeeById(record.employeeId);
+        const statusClass = record.status.toLowerCase();
+
+        return `
+        <tr>
+            <td>
+                <div class="employee-cell">
+                    <div class="employee-avatar">${escapeHTML(initials(employee.name))}</div>
+                    <div>
+                        <span class="employee-name">${escapeHTML(employee.name)}</span>
+                        <span class="sub-text">${escapeHTML(employee.id)}</span>
+                    </div>
+                </div>
+            </td>
+            <td>${escapeHTML(employee.department||'-')}</td>
+            <td class="amount">${money(record.basic)}</td>
+            <td class="amount">${money(record.allowances+record.overtime)}</td>
+            <td class="amount">${money(record.deductions)}</td>
+            <td class="amount">${money(record.net)}</td>
+            <td><span class="status-pill status-${statusClass}">${escapeHTML(record.status)}</span></td>
+            <td>
+                <button class="action-button" title="View payslip" onclick="viewPayslip('${record.id}')"><i data-lucide="file-text"></i></button>
+                <button class="action-button" title="Adjust payroll" onclick="editPayroll('${record.id}')" ${record.status==='Paid'?'disabled':''}><i data-lucide="pencil"></i></button>
+                ${record.status==='Draft'?`<button class="action-button" title="Process" onclick="processPayroll('${record.id}')"><i data-lucide="check-circle"></i></button>`:''}
+                ${record.status==='Processed'?`<button class="action-button" title="Mark as paid" onclick="markPaid('${record.id}')"><i data-lucide="banknote"></i></button>`:''}
+            </td>
+        </tr>`;
+    }).join('') : `<tr><td colspan="8" class="empty-state">No payroll records found for this month. Click "Run Payroll" to generate payroll.</td></tr>`;
+
+    lucide.createIcons();
+}
+
+function openModal(id){
+    $(id).classList.add('show');
+}
+
+function closeModal(id){
+    $(id).classList.remove('show');
+}
+
+function previewPayroll(){
+    const month = $('runMonth').value || currentMonth;
+    const department = $('runDepartment').value;
+
+    const list = activeEmployees().filter(employee=>
+        !department || employee.department===department
+    );
+
+    const existing = payrollForMonth(month);
+    const newEmployees = list.filter(employee=>
+        !existing.some(record=>record.employeeId===employee.id)
+    );
+
+    const preview = newEmployees.map(employee=>calculatePayroll(employee,month));
+    const totals = getTotals(preview);
+
+    $('previewEmployees').textContent = newEmployees.length;
+    $('previewBasic').textContent = money(totals.basic);
+    $('previewAllowances').textContent = money(totals.allowances);
+    $('previewAdjustment').textContent = money(preview.reduce((sum,r)=>sum+r.absenceDeduction,0));
+    $('previewNet').textContent = money(totals.net);
+
+    $('confirmRunBtn').disabled = newEmployees.length===0;
+    $('confirmRunBtn').textContent = newEmployees.length===0 ? 'Already Generated' : 'Generate Payroll';
+}
+
+function runPayroll(){
+    const month = $('runMonth').value;
+    const department = $('runDepartment').value;
+
+    if(!month){
+        alert('Please select a payroll month.');
+        return;
+    }
+
+    const existing = payrollForMonth(month);
+    const list = activeEmployees().filter(employee=>
+        (!department || employee.department===department) &&
+        !existing.some(record=>record.employeeId===employee.id)
+    );
+
+    if(!list.length){
+        alert('Payroll has already been generated for the selected employees and month.');
+        return;
+    }
+
+    if(!confirm(`Generate payroll for ${list.length} employee(s) for ${monthLabel(month)}?`)) return;
+
+    const newRecords = list.map(employee=>calculatePayroll(employee,month));
+    payroll = [...newRecords,...payroll];
+
+    save();
+    $('payrollMonth').value = month;
+    $('departmentFilter').value = department;
+    closeModal('runModal');
+    render();
+
+    alert(`Payroll generated successfully for ${newRecords.length} employees.`);
+}
+
+function editPayroll(id){
+    const record = payroll.find(item=>item.id===id);
+    if(!record) return;
+
+    if(record.status==='Paid'){
+        alert('Paid payroll records cannot be edited.');
+        return;
+    }
+
+    const employee = employeeById(record.employeeId);
+    $('editId').value = record.id;
+    $('editEmployee').value = `${employee.name} (${employee.id})`;
+
+    $('editBasic').value = record.basic;
+    $('editHouse').value = record.house;
+    $('editMedical').value = record.medical;
+    $('editTransport').value = record.transport;
+    $('editOvertime').value = record.overtime;
+    $('editBonus').value = record.bonus;
+    $('editTax').value = record.tax;
+    $('editAdvance').value = record.advance;
+    $('editNote').value = record.note||'';
+
+    updateEditCalculation();
+    openModal('editModal');
+}
+
+function updateEditCalculation(){
+    const basic = Number($('editBasic').value)||0;
+    const house = Number($('editHouse').value)||0;
+    const medical = Number($('editMedical').value)||0;
+    const transport = Number($('editTransport').value)||0;
+    const overtime = Number($('editOvertime').value)||0;
+    const bonus = Number($('editBonus').value)||0;
+    const tax = Number($('editTax').value)||0;
+    const advance = Number($('editAdvance').value)||0;
+
+    const record = payroll.find(item=>item.id===$('editId').value);
+    const absence = record ? Number(record.absenceDeduction)||0 : 0;
+
+    const earnings = basic+house+medical+transport+overtime+bonus;
+    const deductions = absence+tax+advance;
+
+    $('editEarnings').textContent = money(earnings);
+    $('editDeductions').textContent = money(deductions);
+    $('editNet').textContent = money(Math.max(0,earnings-deductions));
+}
+
+function savePayrollAdjustment(event){
+    event.preventDefault();
+
+    const record = payroll.find(item=>item.id===$('editId').value);
+    if(!record || record.status==='Paid') return;
+
+    record.basic = Number($('editBasic').value)||0;
+    record.house = Number($('editHouse').value)||0;
+    record.medical = Number($('editMedical').value)||0;
+    record.transport = Number($('editTransport').value)||0;
+    record.overtime = Number($('editOvertime').value)||0;
+    record.bonus = Number($('editBonus').value)||0;
+    record.tax = Number($('editTax').value)||0;
+    record.advance = Number($('editAdvance').value)||0;
+    record.note = $('editNote').value.trim();
+
+    record.allowances = record.house+record.medical+record.transport+record.bonus;
+    record.deductions = record.absenceDeduction+record.tax+record.advance;
+    record.net = Math.max(0,record.basic+record.allowances+record.overtime-record.deductions);
+
+    save();
+    closeModal('editModal');
+    render();
+}
+
+function processPayroll(id){
+    const record = payroll.find(item=>item.id===id);
+    if(!record || record.status!=='Draft') return;
+
+    if(!confirm('Process this payroll record?')) return;
+
+    record.status = 'Processed';
+    record.processedAt = new Date().toISOString();
+
+    save();
+    render();
+}
+
+function markPaid(id){
+    const record = payroll.find(item=>item.id===id);
+    if(!record || record.status!=='Processed') return;
+
+    if(!confirm('Confirm that this employee has received the salary payment?')) return;
+
+    record.status = 'Paid';
+    record.paidAt = new Date().toISOString();
+
+    save();
+    render();
+}
+
+function viewPayslip(id){
+    const record = payroll.find(item=>item.id===id);
+    if(!record) return;
+
+    const employee = employeeById(record.employeeId);
+    const totalEarnings = record.basic+record.allowances+record.overtime;
+
+    $('payslipContent').innerHTML = `
+        <div class="payslip" id="printablePayslip">
+            <div class="payslip-head">
+                <div>
+                    <h2>ESTATE ERP</h2>
+                    <p>Company Workspace · Dhaka, Bangladesh</p>
+                    <p>Employee Salary Statement</p>
+                </div>
+                <div class="payslip-title">
+                    <h3>PAYSLIP</h3>
+                    <p>${escapeHTML(monthLabel(record.month))}</p>
+                    <p>${escapeHTML(record.id)}</p>
+                </div>
+            </div>
+
+            <div class="payslip-employee">
+                <div><span>Employee Name</span><strong>${escapeHTML(employee.name)}</strong></div>
+                <div><span>Employee ID</span><strong>${escapeHTML(employee.id)}</strong></div>
+                <div><span>Department</span><strong>${escapeHTML(employee.department||'-')}</strong></div>
+                <div><span>Designation</span><strong>${escapeHTML(employee.designation||'-')}</strong></div>
+                <div><span>Payment Method</span><strong>${escapeHTML(employee.paymentMethod||'Bank Transfer')}</strong></div>
+                <div><span>Payment Status</span><strong>${escapeHTML(record.status)}</strong></div>
+            </div>
+
+            <table class="payslip-table">
+                <thead><tr><th>EARNINGS</th><th>AMOUNT</th><th>DEDUCTIONS</th><th>AMOUNT</th></tr></thead>
+                <tbody>
+                    <tr><td>Basic Salary</td><td>${money(record.basic)}</td><td>Absence Deduction (${record.absentDays} days)</td><td>${money(record.absenceDeduction)}</td></tr>
+                    <tr><td>House Rent</td><td>${money(record.house)}</td><td>Tax / Other</td><td>${money(record.tax)}</td></tr>
+                    <tr><td>Medical</td><td>${money(record.medical)}</td><td>Advance / Loan</td><td>${money(record.advance)}</td></tr>
+                    <tr><td>Transport</td><td>${money(record.transport)}</td><td></td><td></td></tr>
+                    <tr><td>Overtime</td><td>${money(record.overtime)}</td><td></td><td></td></tr>
+                    <tr><td>Bonus / Other</td><td>${money(record.bonus)}</td><td></td><td></td></tr>
+                </tbody>
+                <tfoot>
+                    <tr><th>Total Earnings</th><th>${money(totalEarnings)}</th><th>Total Deductions</th><th>${money(record.deductions)}</th></tr>
+                </tfoot>
+            </table>
+
+            <div class="net-pay"><span>NET PAYABLE</span><strong>${money(record.net)}</strong></div>
+            <p class="payslip-footer">This is a system-generated demo payslip. No signature is required.</p>
+        </div>
+    `;
+
+    openModal('payslipModal');
+}
+
+function exportCSV(){
+    const records = getFilteredRecords();
+    if(!records.length){
+        alert('No payroll records available to export.');
+        return;
+    }
+
+    const headers = ['Payroll ID','Month','Employee ID','Employee Name','Department','Basic Salary','Allowances','Overtime','Deductions','Net Salary','Status'];
+    const rows = records.map(record=>{
+        const employee = employeeById(record.employeeId);
+        return [
+            record.id,record.month,record.employeeId,employee.name,employee.department,
+            record.basic,record.allowances,record.overtime,record.deductions,record.net,record.status
+        ];
+    });
+
+    const csv = [headers,...rows].map(row=>
+        row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')
+    ).join('\n');
+
+    downloadFile(csv,'payroll-'+$('payrollMonth').value+'.csv','text/csv;charset=utf-8');
+}
+
+function bankAdviceSheet(){
+    const month = $('payrollMonth').value || currentMonth;
+    const records = payrollForMonth(month).filter(record=>
+        record.status==='Processed' || record.status==='Paid'
+    );
+
+    if(!records.length){
+        alert('No processed payroll records available for the bank advice sheet.');
+        return;
+    }
+
+    const headers = ['Employee ID','Employee Name','Department','Phone','Payment Method','Net Payable','Payroll Month'];
+    const rows = records.map(record=>{
+        const employee = employeeById(record.employeeId);
+        return [
+            employee.id,employee.name,employee.department||'',employee.phone||'',
+            employee.paymentMethod||'Bank Transfer',record.net,month
+        ];
+    });
+
+    const csv = [headers,...rows].map(row=>
+        row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')
+    ).join('\n');
+
+    downloadFile(csv,'bank-advice-'+month+'.csv','text/csv;charset=utf-8');
+}
+
+function downloadFile(content,filename,type){
+    const blob = new Blob([content],{type});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function init(){
+    loadData();
+
+    $('payrollMonth').value = currentMonth;
+    $('runMonth').value = currentMonth;
+
+    populateDepartments();
+    render();
+
+    $('runPayrollBtn').addEventListener('click',()=>{
+        $('runMonth').value = $('payrollMonth').value || currentMonth;
+        $('runDepartment').value = $('departmentFilter').value;
+        previewPayroll();
+        openModal('runModal');
+    });
+
+    $('runMonth').addEventListener('change',previewPayroll);
+    $('runDepartment').addEventListener('change',previewPayroll);
+    $('confirmRunBtn').addEventListener('click',runPayroll);
+
+    $('refreshBtn').addEventListener('click',()=>{
+        loadData();
+        populateDepartments();
+        render();
+    });
+
+    $('payrollMonth').addEventListener('change',render);
+    $('departmentFilter').addEventListener('change',render);
+    $('statusFilter').addEventListener('change',render);
+    $('searchInput').addEventListener('input',render);
+
+    $('editForm').addEventListener('submit',savePayrollAdjustment);
+
+    ['editBasic','editHouse','editMedical','editTransport','editOvertime','editBonus','editTax','editAdvance']
+        .forEach(id=>$(id).addEventListener('input',updateEditCalculation));
+
+    $('exportBtn').addEventListener('click',exportCSV);
+    $('bankAdviceBtn').addEventListener('click',bankAdviceSheet);
+
+    $('printPayslip').addEventListener('click',()=>window.print());
+
+    document.querySelectorAll('[data-close]').forEach(button=>{
+        button.addEventListener('click',()=>closeModal(button.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(modal=>{
+        modal.addEventListener('click',event=>{
+            if(event.target===modal) closeModal(modal.id);
+        });
+    });
+
+    lucide.createIcons();
+}
+
+function toggleSidebar(){
+    $('sidebar').classList.toggle('show');
+}
+
+document.addEventListener('click',event=>{
+    const sidebar = $('sidebar');
+    const toggle = document.querySelector('.mobile-toggle');
+
+    if(toggle && window.innerWidth<=900 &&
+       !sidebar.contains(event.target) && !toggle.contains(event.target)){
+        sidebar.classList.remove('show');
+    }
+});
+
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

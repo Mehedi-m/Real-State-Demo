@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Issues & Risks | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --red:#F3000E;--dark:#600D07;--white:#fff;
+  --text:#292929;--muted:#777;--border:#e8e8e8;
+  --bg:#f7f7f8;--green:#16834a;--orange:#a66b08;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.danger{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:16px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;background:#fff0f0;color:var(--red);border-radius:8px;display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{min-height:85px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+.section-title{font-size:14px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:10px;margin:22px 0 14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{text-align:left;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.primary-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.primary-cell small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666;white-space:nowrap}
+.badge.low,.badge.resolved,.badge.closed{background:#e5f5ec;color:var(--green)}
+.badge.medium,.badge.monitoring{background:#fff4d9;color:var(--orange)}
+.badge.high,.badge.open{background:#ffe9e9;color:var(--red)}
+.badge.critical{background:var(--dark);color:#fff}
+.badge.progress{background:#e9efff;color:#3659a4}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(920px,100%);max-height:93vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:24px;color:#777}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;flex-wrap:wrap}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;color:#765315;font-size:12px;line-height:1.5}
+.risk-score{padding:12px;border:1px solid var(--border);border-radius:8px;background:#fafafa;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.risk-score strong{font-size:22px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:17px 0}
+.detail-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.detail-item strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.timeline{border-left:2px solid #eee;margin:15px 0 10px 8px;padding-left:17px}
+.timeline-item{position:relative;margin-bottom:17px;font-size:12px;line-height:1.5}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.timeline-item small{display:block;color:var(--muted);margin-top:3px}
+.risk-matrix{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.matrix-cell{padding:9px 3px;text-align:center;border-radius:4px;font-size:11px;background:#e5f5ec}
+.matrix-cell.mid{background:#fff4d9}
+.matrix-cell.high{background:#ffe9e9}
+.matrix-cell.critical{background:#600D07;color:#fff}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--border);background:#fff;padding:8px 12px;border-radius:6px;font-size:12px}
+.tab.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.hidden{display:none!important}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){
+ .page{padding:14px}h1{font-size:21px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}
+ .stat{padding:12px}.stat strong{font-size:21px}.panel{padding:13px}
+ .filters,.form-grid,.detail-grid{grid-template-columns:1fr}.full{grid-column:auto}
+ .risk-matrix{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+<header class="header">
+  <div>
+    <h1>Issues & Risks Register</h1>
+    <div class="subtitle">Identify, assess, assign, escalate and resolve project issues and risks.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" onclick="syncDailyIssues()"><i data-lucide="refresh-cw"></i> Import Site Issues</button>
+    <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+    <button class="btn primary" onclick="openForm()"><i data-lucide="plus"></i> Add Issue / Risk</button>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat"><div class="stat-top">Total Records <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><strong id="totalRecords">0</strong><small>All issues and risks</small></div>
+  <div class="stat"><div class="stat-top">Open Issues <span class="stat-icon"><i data-lucide="alert-circle"></i></span></div><strong id="openCount">0</strong><small>Need action</small></div>
+  <div class="stat"><div class="stat-top">High / Critical <span class="stat-icon"><i data-lucide="alert-triangle"></i></span></div><strong id="highCount">0</strong><small>Priority attention required</small></div>
+  <div class="stat"><div class="stat-top">Overdue <span class="stat-icon"><i data-lucide="calendar-clock"></i></span></div><strong id="overdueCount">0</strong><small>Past target resolution date</small></div>
+  <div class="stat"><div class="stat-top">Resolved <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="resolvedCount">0</strong><small>Completed records</small></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Issue & Risk Register</h2>
+    <span class="subtitle" id="recordCount">0 records</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="All" onclick="setTab('All',this)">All Records</button>
+    <button class="tab" data-tab="Issue" onclick="setTab('Issue',this)">Issues</button>
+    <button class="tab" data-tab="Risk" onclick="setTab('Risk',this)">Risks</button>
+    <button class="tab" data-tab="Escalated" onclick="setTab('Escalated',this)">Escalated</button>
+  </div>
+  <div class="filters">
+    <div class="field"><label>Search</label><input id="search" placeholder="Reference, title, owner..." oninput="render()"></div>
+    <div class="field"><label>Project</label><select id="projectFilter" onchange="render()"><option value="">All Projects</option></select></div>
+    <div class="field"><label>Category</label><select id="categoryFilter" onchange="render()"><option value="">All Categories</option><option>Safety</option><option>Delay</option><option>Shortage</option><option>Quality</option><option>Other</option></select></div>
+    <div class="field"><label>Severity</label><select id="severityFilter" onchange="render()"><option value="">All Severity</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+    <div class="field"><label>Status</label><select id="statusFilter" onchange="render()"><option value="">All Status</option><option>Open</option><option>In Progress</option><option>Monitoring</option><option>Resolved</option><option>Closed</option></select></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Reference / Title</th><th>Type</th><th>Project</th><th>Category</th><th>Severity</th><th>Action Owner</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="recordTable"></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+<div class="modal">
+  <div class="modal-head">
+    <h2 id="modalTitle">Add Issue / Risk</h2>
+    <button class="close" onclick="closeModal()">&times;</button>
+  </div>
+  <div id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const KEY={
+  records:"estateERP_issuesRisks",
+  projects:"estateERP_projects",
+  milestones:"estateERP_milestones",
+  workOrders:"estateERP_workOrders",
+  contractors:"estateERP_contractors",
+  daily:"estateERP_dailySiteUpdates",
+  audit:"estateERP_auditTrail"
+};
+let editingId=null;
+let activeTab="All";
+
+function read(key,fallback=[]){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function list(key){const x=read(key,[]);return Array.isArray(x)?x:[]}
+function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function uid(prefix="IR"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function esc(v=""){
+  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function date(v){
+  if(!v)return "—";
+  const d=new Date(v+"T00:00:00");
+  return isNaN(d)?v:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function projects(){return list(KEY.projects)}
+function records(){return list(KEY.records)}
+function projectId(p){return String(p.id??p._id??p.projectId??"")}
+function projectName(p){return p?(p.name||p.projectName||p.title||"Unnamed Project"):"—"}
+function getProject(id){return projects().find(p=>projectId(p)===String(id))}
+function iconRefresh(){if(window.lucide)lucide.createIcons()}
+
+function audit(action,record,description){
+  const logs=list(KEY.audit);
+  logs.unshift({
+    id:uid("AUD"),module:"Issues & Risks",action,
+    recordId:record.id,reference:record.reference,
+    description,createdAt:new Date().toISOString(),createdBy:"Demo User"
+  });
+  write(KEY.audit,logs);
+}
+
+function calculateScore(probability,impact){
+  return Number(probability)*Number(impact);
+}
+function classify(score){
+  if(score>=20)return "Critical";
+  if(score>=12)return "High";
+  if(score>=6)return "Medium";
+  return "Low";
+}
+function statusClass(status){
+  return ({
+    "Open":"open","In Progress":"progress","Monitoring":"monitoring",
+    "Resolved":"resolved","Closed":"closed"
+  })[status]||"";
+}
+function severityClass(severity){return (severity||"").toLowerCase()}
+
+function init(){
+  refreshProjectFilter();
+  render();
+  iconRefresh();
+}
+function refreshProjectFilter(){
+  const el=document.getElementById("projectFilter");
+  const old=el.value;
+  el.innerHTML='<option value="">All Projects</option>'+projects().map(p=>
+    `<option value="${esc(projectId(p))}">${esc(projectName(p))}</option>`
+  ).join("");
+  el.value=old;
+}
+
+function renderStats(){
+  const all=records();
+  const active=all.filter(x=>!["Resolved","Closed"].includes(x.status));
+  const overdue=active.filter(x=>x.dueDate&&x.dueDate<today());
+  document.getElementById("totalRecords").textContent=all.length;
+  document.getElementById("openCount").textContent=active.filter(x=>x.status==="Open").length;
+  document.getElementById("highCount").textContent=active.filter(x=>["High","Critical"].includes(x.severity)).length;
+  document.getElementById("overdueCount").textContent=overdue.length;
+  document.getElementById("resolvedCount").textContent=all.filter(x=>["Resolved","Closed"].includes(x.status)).length;
+}
+
+function setTab(tab,button){
+  activeTab=tab;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+function render(){
+  renderStats();
+  const q=document.getElementById("search").value.toLowerCase().trim();
+  const project=document.getElementById("projectFilter").value;
+  const category=document.getElementById("categoryFilter").value;
+  const severity=document.getElementById("severityFilter").value;
+  const status=document.getElementById("statusFilter").value;
+  const rows=records().filter(x=>{
+    const hay=[x.reference,x.title,x.description,x.projectName,x.category,x.actionOwner,x.contractorName].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&
+      (!project||String(x.projectId)===project)&&
+      (!category||x.category===category)&&
+      (!severity||x.severity===severity)&&
+      (!status||x.status===status)&&
+      (activeTab==="All"||(activeTab==="Escalated"?!!x.escalated:x.type===activeTab));
+  }).sort((a,b)=>{
+    const sev={Critical:4,High:3,Medium:2,Low:1};
+    return (sev[b.severity]||0)-(sev[a.severity]||0)||(a.dueDate||"").localeCompare(b.dueDate||"");
+  });
+  document.getElementById("recordCount").textContent=rows.length+" records";
+  const tbody=document.getElementById("recordTable");
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="9"><div class="empty">No matching issues or risks found.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=rows.map(x=>`
+    <tr>
+      <td class="primary-cell"><strong>${esc(x.reference)}</strong><small>${esc(x.title)}</small></td>
+      <td>${esc(x.type)}</td>
+      <td>${esc(x.projectName||"—")}<br><small>${esc(x.tower||"")}</small></td>
+      <td>${esc(x.category)}</td>
+      <td><span class="badge ${severityClass(x.severity)}">${esc(x.severity)}</span></td>
+      <td>${esc(x.actionOwner||"Unassigned")}</td>
+      <td>${date(x.dueDate)}${x.dueDate&&x.dueDate<today()&&!["Resolved","Closed"].includes(x.status)?'<br><span class="badge high">Overdue</span>':""}</td>
+      <td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span>${x.escalated?'<br><span class="badge critical">Escalated</span>':""}</td>
+      <td><div class="actions">
+        <button class="icon-btn" title="View" onclick="viewRecord('${x.id}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Edit" onclick="openForm('${x.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteRecord('${x.id}')"><i data-lucide="trash-2"></i></button>
+      </div></td>
+    </tr>
+  `).join("");
+  iconRefresh();
+}
+
+function showModal(title,html){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modalBackdrop").classList.add("show");
+  iconRefresh();
+}
+function closeModal(){
+  document.getElementById("modalBackdrop").classList.remove("show");
+  editingId=null;
+}
+function projectOptions(selected=""){
+  return '<option value="">Select Project</option>'+projects().map(p=>{
+    const id=projectId(p);
+    return `<option value="${esc(id)}" ${id===String(selected)?"selected":""}>${esc(projectName(p))}</option>`;
+  }).join("");
+}
+function workOrderId(w){return String(w.id??w._id??w.workOrderId??"")}
+function workOrderTitle(w){return w.reference||w.workOrderNumber||w.woNumber||w.title||w.taskName||workOrderId(w)}
+function milestoneId(m){return String(m.id??m._id??m.milestoneId??"")}
+function milestoneTitle(m){return m.name||m.title||m.milestoneName||milestoneId(m)}
+
+function openForm(id="",source={}){
+  const old=records().find(x=>x.id===id)||source||{};
+  editingId=id||null;
+  showModal(id?"Edit Issue / Risk":"Add Issue / Risk",`
+  <form id="recordForm">
+    <div class="section-title">1. Record Information</div>
+    <div class="form-grid">
+      <div class="field"><label>Reference *</label><input name="reference" required value="${esc(old.reference||"IR-"+new Date().getFullYear()+"-"+String(records().length+1).padStart(4,"0"))}"></div>
+      <div class="field"><label>Record Type *</label><select name="type" required>${["Issue","Risk"].map(x=>`<option ${old.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field full"><label>Title *</label><input name="title" required value="${esc(old.title||"")}" placeholder="Short description of the issue or risk"></div>
+      <div class="field"><label>Category *</label><select name="category" required>${["Safety","Delay","Shortage","Quality","Other"].map(x=>`<option ${old.category===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label>Date Identified *</label><input name="identifiedDate" type="date" required value="${esc(old.identifiedDate||today())}"></div>
+      <div class="field"><label>Project *</label><select name="projectId" id="formProject" required>${projectOptions(old.projectId||"")}</select></div>
+      <div class="field"><label>Tower / Block</label><select name="tower" id="formTower"><option value="">Select Tower</option></select></div>
+      <div class="field"><label>Milestone</label><select name="milestoneId" id="formMilestone"><option value="">Select Milestone</option></select></div>
+      <div class="field"><label>Work Order</label><select name="workOrderId" id="formWorkOrder"><option value="">Select Work Order</option></select></div>
+      <div class="field"><label>Contractor</label><select name="contractorId" id="formContractor"><option value="">Select Contractor</option></select></div>
+      <div class="field full"><label>Description *</label><textarea name="description" required placeholder="Explain what happened or what may happen...">${esc(old.description||"")}</textarea></div>
+    </div>
+
+    <div class="section-title">2. Risk Assessment</div>
+    <div class="form-grid">
+      <div class="field"><label>Probability (1–5)</label><select name="probability" id="probability">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(old.probability||1)===n?"selected":""}>${n} — ${["Very Low","Low","Moderate","High","Very High"][n-1]}</option>`).join("")}</select></div>
+      <div class="field"><label>Impact (1–5)</label><select name="impact" id="impact">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(old.impact||1)===n?"selected":""}>${n} — ${["Insignificant","Minor","Moderate","Major","Severe"][n-1]}</option>`).join("")}</select></div>
+      <div class="field full">
+        <div class="risk-score">
+          <div><div class="help">Calculated Risk Score</div><strong id="scoreValue">1 / 25</strong></div>
+          <span class="badge low" id="scoreBand">Low</span>
+        </div>
+        <div class="help">Score = Probability × Impact. Classification: 1–5 Low, 6–11 Medium, 12–19 High, 20–25 Critical.</div>
+      </div>
+      <div class="field"><label>Risk Response</label><select name="riskResponse">${["Mitigate","Avoid","Transfer","Accept","Corrective Action"].map(x=>`<option ${old.riskResponse===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label>Escalation Required?</label><select name="escalated"><option value="false" ${!old.escalated?"selected":""}>No</option><option value="true" ${old.escalated?"selected":""}>Yes</option></select></div>
+      <div class="field full"><label>Mitigation / Preventive Action</label><textarea name="mitigation" placeholder="What can be done to reduce probability or impact?">${esc(old.mitigation||"")}</textarea></div>
+    </div>
+
+    <div class="section-title">3. Ownership & Resolution</div>
+    <div class="form-grid">
+      <div class="field"><label>Action Owner *</label><input name="actionOwner" required value="${esc(old.actionOwner||"")}" placeholder="Responsible person"></div>
+      <div class="field"><label>Owner Department / Role</label><input name="ownerDepartment" value="${esc(old.ownerDepartment||"")}" placeholder="Engineering / Site Manager"></div>
+      <div class="field"><label>Target Resolution Date</label><input name="dueDate" type="date" value="${esc(old.dueDate||"")}"></div>
+      <div class="field"><label>Status</label><select name="status">${["Open","In Progress","Monitoring","Resolved","Closed"].map(x=>`<option ${old.status===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field full"><label>Corrective Action / Progress Update</label><textarea name="correctiveAction" placeholder="Record the actions taken or progress made...">${esc(old.correctiveAction||"")}</textarea></div>
+      <div class="field full"><label>Resolution Notes</label><textarea name="resolutionNotes" placeholder="Explain how the issue was resolved or risk was addressed...">${esc(old.resolutionNotes||"")}</textarea></div>
+    </div>
+    <div class="section-title">4. Additional Information</div>
+    <div class="form-grid">
+      <div class="field"><label>Escalated To</label><input name="escalatedTo" value="${esc(old.escalatedTo||"")}" placeholder="Project Manager / Management"></div>
+      <div class="field"><label>Source</label><input name="source" value="${esc(old.source||"Manual Entry")}" readonly></div>
+      <div class="field full"><label>Additional Remarks</label><textarea name="remarks">${esc(old.remarks||"")}</textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn primary">Save Record</button>
+    </div>
+  </form>
+  `);
+
+  const projectEl=document.getElementById("formProject");
+  const towerEl=document.getElementById("formTower");
+  const milestoneEl=document.getElementById("formMilestone");
+  const woEl=document.getElementById("formWorkOrder");
+  const contractorEl=document.getElementById("formContractor");
+
+  function refreshRelated(){
+    const p=getProject(projectEl.value);
+    const towers=Array.isArray(p?.towers)?p.towers:[];
+    towerEl.innerHTML='<option value="">Select Tower</option>'+towers.map(t=>{
+      const name=typeof t==="string"?t:(t.name||t.title||t.code||"");
+      return `<option ${name===old.tower?"selected":""}>${esc(name)}</option>`;
+    }).join("");
+
+    const ms=list(KEY.milestones).filter(m=>String(m.projectId??m.project??"")===projectEl.value);
+    milestoneEl.innerHTML='<option value="">Select Milestone</option>'+ms.map(m=>
+      `<option value="${esc(milestoneId(m))}" ${milestoneId(m)===String(old.milestoneId||"")?"selected":""}>${esc(milestoneTitle(m))}</option>`
+    ).join("");
+
+    const wos=list(KEY.workOrders).filter(w=>{
+      const wp=String(w.projectId??w.project?.id??w.project??"");
+      return !wp||wp===projectEl.value;
+    });
+    woEl.innerHTML='<option value="">Select Work Order</option>'+wos.map(w=>
+      `<option value="${esc(workOrderId(w))}" ${workOrderId(w)===String(old.workOrderId||"")?"selected":""}>${esc(workOrderTitle(w))}</option>`
+    ).join("");
+
+    const contractors=list(KEY.contractors);
+    contractorEl.innerHTML='<option value="">Select Contractor</option>'+contractors.map(c=>{
+      const id=String(c.id??c._id??"");
+      const name=c.name||c.companyName||c.contractorName||"Contractor";
+      return `<option value="${esc(id)}" ${id===String(old.contractorId||"")?"selected":""}>${esc(name)}</option>`;
+    }).join("");
+  }
+  projectEl.addEventListener("change",refreshRelated);
+  refreshRelated();
+
+  const prob=document.getElementById("probability");
+  const impact=document.getElementById("impact");
+  function updateScore(){
+    const score=calculateScore(prob.value,impact.value);
+    const band=classify(score);
+    document.getElementById("scoreValue").textContent=score+" / 25";
+    const badge=document.getElementById("scoreBand");
+    badge.textContent=band;
+    badge.className="badge "+severityClass(band);
+  }
+  prob.addEventListener("change",updateScore);
+  impact.addEventListener("change",updateScore);
+  updateScore();
+
+  document.getElementById("recordForm").onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target).entries());
+    const project=getProject(data.projectId);
+    const milestone=list(KEY.milestones).find(m=>milestoneId(m)===data.milestoneId);
+    const wo=list(KEY.workOrders).find(w=>workOrderId(w)===data.workOrderId);
+    const contractor=list(KEY.contractors).find(c=>String(c.id??c._id??"")===data.contractorId);
+    const score=calculateScore(data.probability,data.impact);
+    const severity=classify(score);
+    const all=records();
+    const duplicate=all.find(x=>x.reference.toLowerCase()===data.reference.trim().toLowerCase()&&x.id!==old.id);
+    if(duplicate)return alert("This reference already exists.");
+
+    const history=old.history||[];
+    const previousStatus=old.status;
+    if(old.id&&previousStatus!==data.status){
+      history.unshift({
+        action:"Status Changed",
+        from:previousStatus,to:data.status,
+        date:new Date().toISOString(),by:"Demo User"
+      });
+    }
+    const record={
+      ...old,
+      id:old.id||uid("IR"),
+      reference:data.reference.trim(),
+      type:data.type,
+      title:data.title.trim(),
+      category:data.category,
+      identifiedDate:data.identifiedDate,
+      projectId:data.projectId,
+      projectName:projectName(project),
+      tower:towerEl.value,
+      milestoneId:data.milestoneId,
+      milestoneName:milestone?milestoneTitle(milestone):"",
+      workOrderId:data.workOrderId,
+      workOrderReference:wo?workOrderTitle(wo):"",
+      contractorId:data.contractorId,
+      contractorName:contractor?(contractor.name||contractor.companyName||contractor.contractorName):"",
+      description:data.description,
+      probability:Number(data.probability),
+      impact:Number(data.impact),
+      riskScore:score,
+      severity,
+      riskResponse:data.riskResponse,
+      escalated:data.escalated==="true",
+      mitigation:data.mitigation,
+      actionOwner:data.actionOwner.trim(),
+      ownerDepartment:data.ownerDepartment,
+      dueDate:data.dueDate,
+      status:data.status,
+      correctiveAction:data.correctiveAction,
+      resolutionNotes:data.resolutionNotes,
+      escalatedTo:data.escalatedTo,
+      source:data.source,
+      remarks:data.remarks,
+      history,
+      updatedAt:new Date().toISOString(),
+      createdAt:old.createdAt||new Date().toISOString()
+    };
+    if(!old.id){
+      record.history.unshift({action:"Created",date:new Date().toISOString(),by:"Demo User"});
+      all.unshift(record);
+    }else{
+      const index=all.findIndex(x=>x.id===old.id);
+      all[index]=record;
+    }
+    try{
+      write(KEY.records,all);
+      audit(old.id?"Updated":"Created",record,`${record.reference} ${old.id?"updated":"created"}`);
+    }catch(err){
+      return alert("Unable to save. Browser storage may be full.");
+    }
+    closeModal();render();
+  };
+}
+
+function viewRecord(id){
+  const x=records().find(r=>r.id===id);if(!x)return;
+  const history=(x.history||[]).map(h=>`
+    <div class="timeline-item">
+      <strong>${esc(h.action||"Updated")}</strong>
+      ${h.from?` — ${esc(h.from)} → ${esc(h.to)}`:""}
+      <small>${new Date(h.date||x.updatedAt).toLocaleString()} · ${esc(h.by||"Demo User")}</small>
+    </div>
+  `).join("");
+  showModal("Record Details: "+x.reference,`
+    <div class="detail-grid">
+      ${detail("Reference",x.reference)}
+      ${detail("Type",x.type)}
+      ${detail("Category",x.category)}
+      ${detail("Project",x.projectName)}
+      ${detail("Tower / Block",x.tower)}
+      ${detail("Milestone",x.milestoneName)}
+      ${detail("Work Order",x.workOrderReference)}
+      ${detail("Contractor",x.contractorName)}
+      ${detail("Date Identified",date(x.identifiedDate))}
+      ${detail("Action Owner",x.actionOwner)}
+      ${detail("Department",x.ownerDepartment)}
+      ${detail("Due Date",date(x.dueDate))}
+      ${detail("Status",x.status)}
+      ${detail("Escalated",x.escalated?"Yes":"No")}
+      ${detail("Escalated To",x.escalatedTo)}
+      ${detail("Risk Response",x.riskResponse)}
+      ${detail("Probability",x.probability)}
+      ${detail("Impact",x.impact)}
+    </div>
+    <div class="risk-score">
+      <div><div class="help">Risk Score</div><strong>${x.riskScore||0} / 25</strong></div>
+      <span class="badge ${severityClass(x.severity)}">${esc(x.severity)}</span>
+    </div>
+    <div class="section-title">Description</div><p>${esc(x.description||"—")}</p>
+    <div class="section-title">Mitigation / Preventive Action</div><p>${esc(x.mitigation||"—")}</p>
+    <div class="section-title">Corrective Action / Progress</div><p>${esc(x.correctiveAction||"—")}</p>
+    <div class="section-title">Resolution Notes</div><p>${esc(x.resolutionNotes||"—")}</p>
+    <div class="section-title">Additional Remarks</div><p>${esc(x.remarks||"—")}</p>
+    <div class="section-title">Activity History</div>
+    <div class="timeline">${history||'<p class="help">No history available.</p>'}</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn primary" onclick="closeModal();openForm('${x.id}')">Edit Record</button>
+    </div>
+  `);
+}
+function detail(label,value){
+  return `<div class="detail-item"><label>${esc(label)}</label><strong>${esc(value??"—")}</strong></div>`;
+}
+function deleteRecord(id){
+  const x=records().find(r=>r.id===id);if(!x)return;
+  if(!confirm(`Delete ${x.reference} — ${x.title}?`))return;
+  write(KEY.records,records().filter(r=>r.id!==id));
+  audit("Deleted",x,`${x.reference} deleted`);
+  render();
+}
+
+/* Import issues entered in Daily Site Updates.
+   Imported records are linked to their source report and will not duplicate. */
+function syncDailyIssues(){
+  const reports=list(KEY.daily);
+  const all=records();
+  let imported=0;
+  reports.forEach(report=>{
+    const reportIssues=Array.isArray(report.issues)?report.issues:[];
+    reportIssues.forEach(issue=>{
+      const description=issue.description||report.issueDescription||"";
+      if(!description.trim())return;
+      const sourceId=report.id+"-"+(issue.id||"main");
+      if(all.some(x=>x.sourceRecordId===sourceId))return;
+      const project=getProject(report.projectId);
+      const score=6;
+      const record={
+        id:uid("IR"),
+        reference:"IR-SITE-"+String(all.length+1).padStart(4,"0"),
+        type:"Issue",
+        title:description.slice(0,85),
+        category:issue.severity==="High"||issue.severity==="Critical"?"Safety":"Other",
+        identifiedDate:report.reportDate||today(),
+        projectId:report.projectId||"",
+        projectName:report.projectName||projectName(project),
+        tower:report.tower||"",
+        milestoneId:report.milestoneId||"",
+        milestoneName:report.milestoneName||"",
+        workOrderId:report.workOrderId||"",
+        workOrderReference:report.workOrderReference||"",
+        contractorId:"",
+        contractorName:"",
+        description,
+        probability:2,
+        impact:3,
+        riskScore:score,
+        severity:classify(score),
+        riskResponse:"Corrective Action",
+        escalated:false,
+        mitigation:"",
+        actionOwner:issue.owner||report.supervisor||"",
+        ownerDepartment:"Site",
+        dueDate:issue.dueDate||"",
+        status:issue.status==="Resolved"?"Resolved":"Open",
+        correctiveAction:issue.actionRequired||"",
+        resolutionNotes:"",
+        escalatedTo:"",
+        source:"Daily Site Update",
+        sourceRecordId:sourceId,
+        sourceReportReference:report.reference||"",
+        remarks:"Imported from Daily Site Update.",
+        history:[{action:"Imported from Daily Site Update",date:new Date().toISOString(),by:"System"}],
+        createdAt:new Date().toISOString(),
+        updatedAt:new Date().toISOString()
+      };
+      all.unshift(record);imported++;
+    });
+  });
+  if(imported){
+    write(KEY.records,all);
+    audit("Imported",{
+      id:uid("SYNC"),reference:"SITE-ISSUE-SYNC"
+    },`${imported} site issue(s) imported from Daily Site Updates`);
+    render();
+    alert(imported+" issue(s) imported successfully.");
+  }else{
+    alert("No new site issues found to import.");
+  }
+}
+
+function exportCSV(){
+  const rows=records();
+  if(!rows.length)return alert("No records to export.");
+  const headers=["Reference","Type","Title","Category","Project","Tower","Milestone","Work Order","Description","Probability","Impact","Risk Score","Severity","Action Owner","Department","Due Date","Status","Escalated","Escalated To","Mitigation","Corrective Action","Resolution Notes","Source"];
+  const data=rows.map(x=>[
+    x.reference,x.type,x.title,x.category,x.projectName,x.tower,x.milestoneName,x.workOrderReference,
+    x.description,x.probability,x.impact,x.riskScore,x.severity,x.actionOwner,x.ownerDepartment,x.dueDate,
+    x.status,x.escalated?"Yes":"No",x.escalatedTo,x.mitigation,x.correctiveAction,x.resolutionNotes,x.source
+  ]);
+  const csv=[headers,...data].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="issues-risks-register.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("modalBackdrop").addEventListener("click",e=>{
+  if(e.target.id==="modalBackdrop")closeModal();
+});
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

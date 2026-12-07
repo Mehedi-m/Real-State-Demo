@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate ERP | Document Checklist</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --red:#F3000E;
+  --dark:#600D07;
+  --bg:#F6F6F7;
+  --border:#E7E7E9;
+  --text:#252A34;
+  --muted:#858B96;
+  --green:#16834A;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text);font-size:13px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.navbar{height:66px;position:fixed;top:0;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:10}
+.brand{width:230px;border-right:1px solid var(--border)}
+.brand h2{margin:0;color:var(--red);font-size:20px}
+.brand small{font-size:9px;color:var(--muted)}
+.nav-left,.nav-right{display:flex;align-items:center;gap:16px}
+.nav-title{margin-left:18px;font-weight:600}
+.nav-title small{display:block;color:var(--muted);font-size:10px;margin-top:4px;font-weight:400}
+.avatar{width:34px;height:34px;background:#FCEBEC;color:var(--dark);display:grid;place-items:center;font-weight:bold}
+.sidebar{position:fixed;top:66px;bottom:0;left:0;width:240px;background:#fff;border-right:1px solid var(--border);padding:20px 12px}
+.side-label{font-size:10px;color:#A0A4AB;font-weight:bold;padding:12px}
+.side-link{display:flex;gap:11px;align-items:center;padding:11px 12px;color:#646B75;text-decoration:none;font-size:12px;margin-bottom:3px}
+.side-link svg{width:16px;height:16px}
+.side-link.active{background:#FFF0F0;color:var(--red);border-left:3px solid var(--red);font-weight:bold}
+.main{margin-left:240px;padding:92px 26px 35px;max-width:1600px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+h1{font-size:22px;margin:0}
+.top p{color:var(--muted);font-size:11px;margin:7px 0 0}
+.btn{padding:10px 13px;background:white;border:1px solid var(--border);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:7px;color:var(--text)}
+.btn svg{width:15px;height:15px}
+.primary{background:var(--red);color:white;border-color:var(--red)}
+.danger{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border)}
+.stat{padding:16px}
+.stat small{color:var(--muted);font-size:10px}
+.stat strong{display:block;font-size:23px;margin-top:10px}
+.panel{padding:18px;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.panel-head h3{font-size:14px;margin:0}
+.panel-head p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.note{background:#FFF7F7;border-left:3px solid var(--red);padding:12px;font-size:10px;line-height:1.6;color:#713B3D;margin-bottom:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select,.field input,.field select{padding:10px;border:1px solid var(--border);background:#fff;font-size:11px;outline:none}
+.toolbar input{flex:1;min-width:180px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:10px;color:#656B75;font-weight:600}
+.field input,.field select{width:100%}
+.field input:focus,.field select:focus,.toolbar input:focus{border-color:var(--red)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;background:#FAFAFB;color:#777E88;font-size:10px;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;border-bottom:1px solid #EEE;font-size:11px}
+.badge{padding:5px 8px;background:#F1F2F4;color:#606773;font-size:9px;font-weight:bold}
+.badge.required{background:#FCEBEC;color:#C21D27}
+.badge.optional{background:#EAF2FC;color:#2563A6}
+.badge.active{background:#E8F6EE;color:var(--green)}
+.badge.inactive{background:#F1F2F4;color:#777}
+.action{border:0;background:none;color:var(--red);font-size:10px;font-weight:bold;margin-right:10px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--border);margin-bottom:15px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:11px 14px;color:var(--muted);font-size:11px;white-space:nowrap}
+.tab.active{color:var(--red);border-bottom:2px solid var(--red);font-weight:bold}
+.type-card{border:1px solid var(--border);background:#fff;padding:16px;cursor:pointer;text-align:left}
+.type-card.active{border-color:var(--red);background:#FFF7F7}
+.type-card b{font-size:12px;display:block}
+.type-card small{color:var(--muted);font-size:10px;display:block;margin-top:5px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{background:white;width:min(540px,100%);padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:none;font-size:22px;color:#777}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+.check-row{display:flex;align-items:center;gap:9px;font-size:11px;margin-top:15px}
+.check-row input{accent-color:var(--red)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:15px;border-top:1px solid var(--border)}
+.toast{position:fixed;right:25px;bottom:25px;background:#252A34;color:#fff;padding:13px 18px;font-size:11px;z-index:100;display:none}
+.toast.show{display:block}
+.preview-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.preview-item{border:1px solid var(--border);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.preview-item span{font-size:10px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.sidebar{width:210px}.main{margin-left:210px}}
+@media(max-width:700px){.sidebar{display:none}.main{margin-left:0;padding:85px 13px 25px}.navbar{padding:0 13px}.brand{width:auto;border:0}.brand small,.nav-title{display:none}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}.type-grid{grid-template-columns:1fr}.form-grid,.preview-list{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <div class="brand"><h2>Estate ERP</h2><small>REAL ESTATE MANAGEMENT</small></div>
+    <div class="nav-title">Document Checklist<small>Legal document requirements</small></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn primary" onclick="openAdd()"><i data-lucide="plus"></i> Add Document</button>
+    <div class="avatar">MH</div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <div class="side-label">WORKSPACE</div>
+  <a class="side-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+  <a class="side-link" href="crm.html"><i data-lucide="users"></i> CRM & Leads</a>
+  <div class="side-label">LEGAL MANAGEMENT</div>
+  <a class="side-link" href="legal-verification.html"><i data-lucide="scale"></i> Legal Verification</a>
+  <a class="side-link active" href="document-checklist.html"><i data-lucide="list-checks"></i> Document Checklist</a>
+  <a class="side-link" href="approvals.html"><i data-lucide="git-pull-request"></i> Approvals</a>
+  <a class="side-link" href="risk-management.html"><i data-lucide="shield-alert"></i> Risk Management</a>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div>
+      <h1>Document Checklist Management</h1>
+      <p>Configure required and optional documents for each property type.</p>
+    </div>
+    <button class="btn primary" onclick="openAdd()"><i data-lucide="plus"></i> Add New Requirement</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><small>Total Requirements</small><strong id="totalDocs">0</strong></div>
+    <div class="stat"><small>Mandatory Documents</small><strong id="requiredDocs">0</strong></div>
+    <div class="stat"><small>Optional Documents</small><strong id="optionalDocs">0</strong></div>
+    <div class="stat"><small>Property Types</small><strong>3</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h3>Property Type Configuration</h3><p>Select a property type to manage its document requirements.</p></div>
+    </div>
+    <div class="type-grid">
+      <button class="type-card active" data-type="Land" onclick="selectType('Land')"><b><i data-lucide="map"></i> Land</b><small>Land ownership and title documents</small></button>
+      <button class="type-card" data-type="Apartment" onclick="selectType('Apartment')"><b><i data-lucide="building-2"></i> Apartment</b><small>Apartment and building documentation</small></button>
+      <button class="type-card" data-type="Commercial" onclick="selectType('Commercial')"><b><i data-lucide="store"></i> Commercial</b><small>Commercial property requirements</small></button>
+    </div>
+    <div class="note">
+      Required documents must be received before a seller listing can proceed through legal verification. Optional documents can be collected when applicable.
+    </div>
+    <div class="panel-head">
+      <div><h3 id="currentTypeTitle">Land Document Requirements</h3><p id="currentTypeSubtitle">Configure the checklist for land listings.</p></div>
+      <button class="btn" onclick="resetType()">Restore Defaults</button>
+    </div>
+    <div class="toolbar">
+      <input id="search" placeholder="Search document..." oninput="render()">
+      <select id="requirementFilter" onchange="render()">
+        <option value="">All Requirements</option>
+        <option value="required">Required</option>
+        <option value="optional">Optional</option>
+      </select>
+      <select id="statusFilter" onchange="render()">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>DOCUMENT NAME</th><th>REQUIREMENT</th><th>STATUS</th><th>CREATED / UPDATED</th><th>ACTIONS</th></tr></thead>
+        <tbody id="documentRows"></tbody>
+      </table>
+      <div class="empty" id="emptyState" style="display:none">No documents found for this property type.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h3>Checklist Preview</h3><p>Preview the document checklist used by Legal Verification.</p></div>
+      <button class="btn" onclick="window.print()"><i data-lucide="printer"></i> Print Preview</button>
+    </div>
+    <div class="preview-list" id="previewList"></div>
+  </section>
+</main>
+
+<div class="modal" id="documentModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add Document Requirement</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+    <form id="documentForm">
+      <input type="hidden" id="documentId">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Document Name *</label>
+          <input id="documentName" required maxlength="100" placeholder="e.g. Ownership Deed">
+        </div>
+        <div class="field">
+          <label>Property Type</label>
+          <select id="documentType">
+            <option>Land</option><option>Apartment</option><option>Commercial</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Requirement Type</label>
+          <select id="documentRequirement">
+            <option value="required">Required</option>
+            <option value="optional">Optional</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Description / Instructions</label>
+          <input id="documentDescription" placeholder="Additional instructions for the document">
+        </div>
+      </div>
+      <label class="check-row"><input type="checkbox" id="documentActive" checked> Active requirement</label>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary">Save Requirement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY="estateERP_legalChecklistConfig";
+const META_KEY="estateERP_legalChecklistMeta";
+
+const DEFAULTS={
+  Land:[
+    ["Deed / Title Deed",true],
+    ["Mutation / Namjari",true],
+    ["Land Development Tax Receipt",true],
+    ["Seller NID",true],
+    ["Power of Attorney (if applicable)",false],
+    ["Land Map / Mouza Map",true],
+    ["Khatian / Record of Rights",true],
+    ["Survey / Boundary Documents",false],
+    ["Other Supporting Documents",false]
+  ],
+  Apartment:[
+    ["Sale Deed / Ownership Deed",true],
+    ["Mutation / Namjari",true],
+    ["Land Tax Receipt",true],
+    ["Seller NID",true],
+    ["Approved Building Plan",true],
+    ["RAJUK / Relevant Authority Approval",true],
+    ["Developer Agreement (if applicable)",false],
+    ["Utility / Holding Tax Documents",false],
+    ["Other Supporting Documents",false]
+  ],
+  Commercial:[
+    ["Ownership Deed",true],
+    ["Mutation / Namjari",true],
+    ["Tax Receipt",true],
+    ["Seller NID",true],
+    ["Trade / Business Related Approval",false],
+    ["Approved Building Plan",true],
+    ["Land Map / Khatian",true],
+    ["Power of Attorney (if applicable)",false],
+    ["Other Supporting Documents",false]
+  ]
+};
+
+let currentType="Land";
+let config=loadConfig();
+let metadata=loadMetadata();
+
+function read(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}
+}
+function loadConfig(){
+  const stored=read(STORAGE_KEY,{});
+  const result={};
+  Object.keys(DEFAULTS).forEach(type=>{
+    result[type]=Array.isArray(stored[type])
+      ? stored[type].map(item=>[String(item[0]),!!item[1]])
+      : DEFAULTS[type].map(item=>[...item]);
+  });
+  return result;
+}
+function loadMetadata(){
+  const stored=read(META_KEY,{});
+  const result={};
+  Object.keys(DEFAULTS).forEach(type=>{
+    result[type]={};
+    config[type].forEach(([name])=>{
+      const existing=stored[type]?.[name];
+      result[type][name]=existing||{
+        id:makeId(),
+        description:"",
+        active:true,
+        updatedAt:new Date().toISOString()
+      };
+    });
+  });
+  return result;
+}
+function makeId(){return "DOC-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6)}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(config));
+  localStorage.setItem(META_KEY,JSON.stringify(metadata));
+}
+function esc(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function notify(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2500);
+}
+function getMeta(name){
+  return metadata[currentType]?.[name]||{active:true,description:""};
+}
+function selectType(type){
+  currentType=type;
+  document.querySelectorAll(".type-card").forEach(card=>card.classList.toggle("active",card.dataset.type===type));
+  document.getElementById("currentTypeTitle").textContent=type+" Document Requirements";
+  document.getElementById("currentTypeSubtitle").textContent="Configure the checklist for "+type.toLowerCase()+" listings.";
+  render();
+}
+function render(){
+  const search=document.getElementById("search").value.toLowerCase();
+  const reqFilter=document.getElementById("requirementFilter").value;
+  const statusFilter=document.getElementById("statusFilter").value;
+  const docs=config[currentType]||[];
+  const filtered=docs.filter(([name,required])=>{
+    const meta=getMeta(name);
+    return name.toLowerCase().includes(search)
+      &&(!reqFilter||(reqFilter==="required"&&required)||(reqFilter==="optional"&&!required))
+      &&(!statusFilter||(statusFilter==="active"&&meta.active)||(statusFilter==="inactive"&&!meta.active));
+  });
+  document.getElementById("documentRows").innerHTML=filtered.map(([name,required])=>{
+    const meta=getMeta(name);
+    return `<tr>
+      <td><b>${esc(name)}</b>${meta.description?`<br><small style="color:#858B96">${esc(meta.description)}</small>`:""}</td>
+      <td><span class="badge ${required?"required":"optional"}">${required?"Required":"Optional"}</span></td>
+      <td><span class="badge ${meta.active?"active":"inactive"}">${meta.active?"Active":"Inactive"}</span></td>
+      <td>${meta.updatedAt?new Date(meta.updatedAt).toLocaleDateString():"—"}</td>
+      <td>
+        <button class="action" onclick="editDocument('${esc(name)}')">Edit</button>
+        <button class="action" onclick="toggleActive('${esc(name)}')">${meta.active?"Deactivate":"Activate"}</button>
+        <button class="action" onclick="removeDocument('${esc(name)}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join("");
+  document.getElementById("emptyState").style.display=filtered.length?"none":"block";
+  renderPreview();
+  renderStats();
+  lucide.createIcons();
+}
+function renderStats(){
+  const all=Object.keys(config).flatMap(type=>config[type].filter(([name])=>metadata[type]?.[name]?.active!==false));
+  document.getElementById("totalDocs").textContent=all.length;
+  document.getElementById("requiredDocs").textContent=all.filter(x=>x[1]).length;
+  document.getElementById("optionalDocs").textContent=all.filter(x=>!x[1]).length;
+}
+function renderPreview(){
+  const docs=config[currentType].filter(([name])=>getMeta(name).active!==false);
+  document.getElementById("previewList").innerHTML=docs.map(([name,required])=>`
+    <div class="preview-item">
+      <span>${esc(name)}</span>
+      <span class="badge ${required?"required":"optional"}">${required?"Required":"Optional"}</span>
+    </div>`).join("")||'<div class="empty">No active requirements.</div>';
+}
+function openAdd(){
+  document.getElementById("documentForm").reset();
+  document.getElementById("documentId").value="";
+  document.getElementById("documentType").value=currentType;
+  document.getElementById("documentActive").checked=true;
+  document.getElementById("modalTitle").textContent="Add Document Requirement";
+  document.getElementById("documentModal").classList.add("show");
+}
+function editDocument(name){
+  const index=config[currentType].findIndex(x=>x[0]===name);
+  if(index<0)return;
+  const meta=getMeta(name);
+  document.getElementById("documentId").value=name;
+  document.getElementById("documentName").value=name;
+  document.getElementById("documentType").value=currentType;
+  document.getElementById("documentRequirement").value=config[currentType][index][1]?"required":"optional";
+  document.getElementById("documentDescription").value=meta.description||"";
+  document.getElementById("documentActive").checked=meta.active!==false;
+  document.getElementById("modalTitle").textContent="Edit Document Requirement";
+  document.getElementById("documentModal").classList.add("show");
+}
+function closeModal(){document.getElementById("documentModal").classList.remove("show")}
+document.getElementById("documentForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const oldName=document.getElementById("documentId").value;
+  const name=document.getElementById("documentName").value.trim();
+  const type=document.getElementById("documentType").value;
+  const required=document.getElementById("documentRequirement").value==="required";
+  const description=document.getElementById("documentDescription").value.trim();
+  const active=document.getElementById("documentActive").checked;
+  if(!name){notify("Document name is required.");return}
+  if(config[type].some(([n])=>n.toLowerCase()===name.toLowerCase()&&n!==oldName)){
+    notify("This document already exists for this property type.");return;
+  }
+  if(oldName){
+    const oldIndex=config[type].findIndex(x=>x[0]===oldName);
+    if(oldIndex>=0)config[type].splice(oldIndex,1);
+    const oldMeta=metadata[type][oldName]||{};
+    delete metadata[type][oldName];
+    metadata[type][name]={...oldMeta,description,active,updatedAt:new Date().toISOString()};
+    config[type].splice(Math.max(0,oldIndex),0,[name,required]);
+  }else{
+    config[type].push([name,required]);
+    metadata[type][name]={id:makeId(),description,active,updatedAt:new Date().toISOString()};
+  }
+  save();
+  closeModal();
+  if(currentType!==type){
+    document.getElementById("search").value="";
+    selectType(type);
+  }else render();
+  notify(oldName?"Requirement updated":"Requirement added");
+});
+function toggleActive(name){
+  const meta=getMeta(name);
+  meta.active=meta.active===false?true:false;
+  meta.updatedAt=new Date().toISOString();
+  metadata[currentType][name]=meta;
+  save();render();notify(meta.active?"Requirement activated":"Requirement deactivated");
+}
+function removeDocument(name){
+  if(!confirm("Delete "+name+" from "+currentType+" checklist?"))return;
+  config[currentType]=config[currentType].filter(x=>x[0]!==name);
+  delete metadata[currentType][name];
+  save();render();notify("Document requirement deleted");
+}
+function resetType(){
+  if(!confirm("Restore default checklist for "+currentType+"? Your current custom configuration for this type will be replaced."))return;
+  config[currentType]=DEFAULTS[currentType].map(x=>[...x]);
+  metadata[currentType]={};
+  config[currentType].forEach(([name])=>{
+    metadata[currentType][name]={id:makeId(),description:"",active:true,updatedAt:new Date().toISOString()};
+  });
+  save();render();notify("Default checklist restored");
+}
+save();
+render();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

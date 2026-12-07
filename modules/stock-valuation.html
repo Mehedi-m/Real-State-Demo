@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Valuation | EstateFlow ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f7f7f8;--border:#ececec;--text:#252525;--muted:#888;--green:#16834a;--orange:#bd7600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-size:18px;font-weight:800;color:var(--dark)}
+.brand-icon{width:35px;height:35px;background:var(--red);border-radius:9px;color:#fff;display:grid;place-items:center}
+.nav-label{font-size:10px;font-weight:800;color:#aaa;letter-spacing:1px;padding:15px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#626262;padding:11px 12px;border-radius:7px;margin:3px 0;font-size:13px}
+.nav a:hover,.nav a.active{background:#fff0f0;color:var(--red)}
+.nav a.active{font-weight:700;border-left:3px solid var(--red)}
+.nav i{width:17px;height:17px}
+.main{flex:1;min-width:0}
+.topbar{height:65px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.breadcrumb{color:#888;font-size:13px}.breadcrumb strong{color:#333}
+.user{display:flex;align-items:center;gap:9px;font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:#ffe5e5;color:var(--dark);display:grid;place-items:center;font-weight:800}
+.content{padding:27px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}.subtitle{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:#444;padding:9px 13px;border-radius:6px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.btn:hover{border-color:#f5a4a4}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}.btn.small{padding:6px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:9px;padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:#777}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat-value{font-size:23px;font-weight:800;margin-top:12px}
+.stat-note{font-size:11px;color:#999;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:18px}
+.panel-head{padding:16px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-weight:800;font-size:14px}
+.panel-body{padding:17px 19px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.field{height:36px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px;background:#fff;color:#444;outline:none;min-width:130px}
+.field:focus{border-color:var(--red)}.search{min-width:220px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:11px;color:#888;background:#fafafa;padding:12px 14px;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid #f1f1f1;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.item-name{font-weight:700;color:#333}.subtext{font-size:10px;color:#999;margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.badge.good{background:#e8f7ee;color:#16834a}.badge.low{background:#fff3df;color:#b76a00}
+.badge.empty{background:#ffe8e8;color:#c62828}.badge.info{background:#edf2ff;color:#405bb5}
+.tabs{display:flex;gap:17px;overflow-x:auto}
+.tab{border:0;background:none;color:#888;padding:0 0 10px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-color:var(--red)}
+.method-card{border:1px solid var(--border);border-radius:8px;padding:16px;flex:1;min-width:220px}
+.method-card.selected{border:1px solid var(--red);background:#fffafa}
+.method-card h3{font-size:14px;margin:0 0 7px}
+.method-card p{font-size:11px;color:#888;line-height:1.6;margin:0 0 12px}
+.method-card label{font-size:11px;font-weight:700;color:var(--red);display:flex;gap:7px;align-items:center}
+.method-row{display:flex;gap:13px;flex-wrap:wrap}
+.notice{padding:11px 13px;background:#fff8eb;border:1px solid #f5dfb5;border-radius:7px;color:#865500;font-size:11px;margin:12px 0;line-height:1.6}
+.empty-state{text-align:center;padding:35px;color:#999}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:5px;padding:6px;color:#666;display:grid;place-items:center}
+.modal-backdrop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:10px}
+.modal-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-content{padding:20px}.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select{width:100%;border:1px solid #e5e5e5;border-radius:6px;padding:10px;outline:none;background:#fff}
+.form-group input:focus,.form-group select:focus{border-color:var(--red)}
+.rate-history{display:flex;flex-direction:column;gap:10px}
+.rate-row{display:flex;justify-content:space-between;gap:12px;padding:11px;border:1px solid var(--border);border-radius:7px;font-size:12px}
+.toast{position:fixed;right:22px;bottom:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:7px;z-index:50;display:none;font-size:12px}
+.toast.show{display:block}
+.footer-note{font-size:11px;color:#999;padding:10px 2px}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:22px 18px}}
+@media(max-width:700px){.sidebar{display:none}.topbar{padding:0 15px}.content{padding:18px 12px}.page-head{flex-direction:column}.panel-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:19px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateFlow ERP</div>
+  <div class="nav">
+    <div class="nav-label">MAIN MENU</div>
+    <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a href="projects.html"><i data-lucide="land-plot"></i> Projects</a>
+    <div class="nav-label">PROCUREMENT</div>
+    <a href="vendors.html"><i data-lucide="truck"></i> Vendors</a>
+    <a href="item-catalog.html"><i data-lucide="list"></i> Item / BOQ Catalog</a>
+    <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Requisitions</a>
+    <a href="purchase-orders.html"><i data-lucide="shopping-cart"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <div class="nav-label">INVENTORY</div>
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouse & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a href="material-issue.html"><i data-lucide="package-minus"></i> Material Issue Note</a>
+    <a class="active" href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+    <a href="asset-management.html"><i data-lucide="wrench"></i> Asset Management</a>
+    <a href="inventory-analytics.html"><i data-lucide="chart-no-axes-combined"></i> Inventory Analytics</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="breadcrumb">Inventory / <strong>Stock Valuation</strong></div>
+  <div class="user"><span class="avatar">M</span><span>Mehedi Hasan</span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div>
+      <h1>Stock Valuation</h1>
+      <div class="subtitle">Inventory value, valuation methods and item-wise rate history.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export Valuation</button>
+      <button class="btn primary" onclick="openSettings()"><i data-lucide="settings"></i> Valuation Settings</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Stock Value</span><span class="stat-icon"><i data-lucide="wallet"></i></span></div><div class="stat-value" id="totalValue">৳0</div><div class="stat-note">Current inventory valuation</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Stock Quantity</span><span class="stat-icon"><i data-lucide="boxes"></i></span></div><div class="stat-value" id="totalQty">0</div><div class="stat-note">Across all stores</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Inventory Items</span><span class="stat-icon"><i data-lucide="package"></i></span></div><div class="stat-value" id="itemCount">0</div><div class="stat-note">Items with stock balances</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Low Stock Items</span><span class="stat-icon"><i data-lucide="alert-triangle"></i></span></div><div class="stat-value" id="lowCount">0</div><div class="stat-note">At or below reorder level</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><div class="panel-title">Valuation Method</div><span class="badge info" id="activeMethodBadge">Weighted Average</span></div>
+    <div class="panel-body">
+      <div class="method-row">
+        <div class="method-card" id="fifoCard">
+          <h3>FIFO — First In, First Out</h3>
+          <p>Values remaining inventory using the oldest available receipt lots first. Appropriate when stock is tracked by batch or lot.</p>
+          <label><input type="radio" name="method" value="FIFO" onchange="changeMethod('FIFO')"> Use FIFO</label>
+        </div>
+        <div class="method-card" id="averageCard">
+          <h3>Weighted Average</h3>
+          <p>Calculates a blended unit cost from stock quantities and receipt rates. The average rate is applied to the remaining quantity.</p>
+          <label><input type="radio" name="method" value="Weighted Average" onchange="changeMethod('Weighted Average')"> Use Weighted Average</label>
+        </div>
+      </div>
+      <div class="notice">Changing the valuation method recalculates the displayed inventory value. It does not change stock quantities or post accounting journal entries.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Inventory Valuation Register</div>
+      <div class="filters">
+        <input class="field search" id="search" placeholder="Search item or item code..." oninput="render()">
+        <select class="field" id="warehouseFilter" onchange="render()"><option value="">All Warehouses</option></select>
+        <select class="field" id="categoryFilter" onchange="render()"><option value="">All Categories</option></select>
+        <select class="field" id="stockFilter" onchange="render()">
+          <option value="">All Stock Status</option><option value="In Stock">In Stock</option><option value="Low Stock">Low Stock</option><option value="Out of Stock">Out of Stock</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>ITEM / CODE</th><th>WAREHOUSE</th><th>QUANTITY</th><th>UNIT</th><th>VALUATION RATE</th><th>STOCK VALUE</th><th>METHOD</th><th>STATUS</th><th>DETAILS</th>
+        </tr></thead>
+        <tbody id="valuationTable"></tbody>
+      </table>
+    </div>
+    <div class="footer-note" id="resultNote">Values are calculated from available stock balance and receipt lot data.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div class="panel-title">Rate History</div><select class="field" id="historyItem" onchange="renderHistory()"><option value="">Select an item</option></select></div>
+    <div class="panel-body" id="historyContent"><div class="empty-state">Select an item to view its purchase and movement rate history.</div></div>
+  </section>
+</div>
+</main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+<div class="modal">
+  <div class="modal-head"><h3>Valuation Settings</h3><button class="icon-btn" onclick="closeModal('settingsModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <div class="form-grid">
+      <div class="form-group"><label>Valuation Method</label>
+        <select id="settingsMethod"><option>Weighted Average</option><option>FIFO</option></select>
+      </div>
+      <div class="form-group"><label>Currency</label><input value="BDT (৳)" disabled></div>
+      <div class="form-group"><label>Report Scope</label><select id="settingsScope"><option value="All">All Warehouses</option><option value="Warehouse">Warehouse-wise</option></select></div>
+      <div class="form-group"><label>Rate Precision</label><select id="precision"><option value="2">2 decimal places</option><option value="3">3 decimal places</option><option value="4">4 decimal places</option></select></div>
+    </div>
+    <div class="notice">FIFO uses available lot-level quantities and rates where supplied. If lot information is unavailable, the page falls back to the stored average rate and marks the calculation as estimated.</div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('settingsModal')">Cancel</button><button class="btn primary" onclick="saveSettings()">Save Settings</button></div>
+</div>
+</div>
+
+<!-- ITEM DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal">
+  <div class="modal-head"><h3>Valuation Details</h3><button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content" id="detailContent"></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY={
+ items:"estateERP_inventoryItems",
+ balances:"estateERP_stockBalances",
+ movements:"estateERP_stockMovements",
+ warehouses:"estateERP_warehouses",
+ settings:"estateERP_valuationSettings"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const num=v=>Number(v)||0;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"৳"+num(v).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=w=>String(w?.id??w?._id??w?.warehouseId??"");
+const itemId=i=>String(i?.id??i?._id??i?.itemId??"");
+const itemName=i=>i?.name||i?.itemName||i?.title||"Unnamed Item";
+const warehouseName=w=>w?.name||w?.storeName||w?.warehouseName||w?.title||"Unnamed Store";
+let settings={method:"Weighted Average",scope:"All",precision:2};
+let valuationRows=[];
+
+function getSettings(){
+  const saved=read(KEY.settings,{});
+  settings={...settings,...saved};
+  if(!["FIFO","Weighted Average"].includes(settings.method))settings.method="Weighted Average";
+}
+function allItems(){return read(KEY.items,[])}
+function allBalances(){return read(KEY.balances,[])}
+function allMovements(){return read(KEY.movements,[])}
+function allWarehouses(){return read(KEY.warehouses,[])}
+function getWarehouse(id){return allWarehouses().find(w=>uid(w)===String(id))}
+function getItem(id){return allItems().find(i=>itemId(i)===String(id))}
+function getUnit(item){return item?.unit||item?.unitOfMeasure||"—"}
+function getReorder(item){return num(item?.reorderLevel??item?.minimumStock??item?.minStock)}
+function getBalance(item,warehouse){
+  return allBalances().find(b=>
+    String(b.itemId??b.item??"")===itemId(item)&&
+    String(b.warehouseId??b.warehouse??"")===String(warehouse)
+  );
+}
+function balanceQty(b){return num(b?.quantity??b?.currentStock??b?.availableQuantity)}
+function getLots(b){
+  return Array.isArray(b?.lots)?b.lots:Array.isArray(b?.batches)?b.batches:[];
+}
+function lotQty(l){return num(l?.quantity??l?.remainingQuantity??l?.availableQuantity)}
+function lotRate(l){return num(l?.rate??l?.unitRate??l?.unitCost??l?.costPrice)}
+function balanceRate(b,item){
+  return num(b?.averageRate??b?.avgRate??b?.unitRate??b?.rate??item?.averageRate??item?.purchaseRate??item?.costPrice);
+}
+
+function calculateFIFO(item,balance,quantity){
+  const lots=getLots(balance).filter(l=>lotQty(l)>0);
+  const lotTotal=lots.reduce((s,l)=>s+lotQty(l),0);
+  if(!lots.length||lotTotal+0.000001<quantity){
+    const rate=balanceRate(balance,item);
+    return {rate,value:quantity*rate,estimated:true,source:"Average-rate fallback"};
+  }
+  let remaining=quantity,value=0;
+  const sorted=[...lots].sort((a,b)=>{
+    const da=new Date(a.receivedAt||a.receivedDate||a.date||0).getTime();
+    const db=new Date(b.receivedAt||b.receivedDate||b.date||0).getTime();
+    return da-db;
+  });
+  for(const lot of sorted){
+    if(remaining<=0)break;
+    const used=Math.min(remaining,lotQty(lot));
+    value+=used*lotRate(lot);
+    remaining-=used;
+  }
+  const rate=quantity?value/quantity:0;
+  return {rate,value,estimated:false,source:"FIFO lot calculation"};
+}
+
+function calculateAverage(item,balance,quantity){
+  const lots=getLots(balance).filter(l=>lotQty(l)>0);
+  if(lots.length){
+    const lotQtyTotal=lots.reduce((s,l)=>s+lotQty(l),0);
+    const lotValue=lots.reduce((s,l)=>s+lotQty(l)*lotRate(l),0);
+    if(lotQtyTotal>0){
+      const rate=lotValue/lotQtyTotal;
+      return {rate,value:quantity*rate,estimated:false,source:"Weighted lot average"};
+    }
+  }
+  const rate=balanceRate(balance,item);
+  return {rate,value:quantity*rate,estimated:true,source:"Stored average-rate fallback"};
+}
+
+function statusFor(qty,reorder){
+  if(qty<=0)return "Out of Stock";
+  if(reorder>0&&qty<=reorder)return "Low Stock";
+  return "In Stock";
+}
+
+function calculateRows(){
+  const rows=[];
+  const all=allItems();
+  allBalances().forEach(balance=>{
+    const item=getItem(balance.itemId??balance.item);
+    if(!item)return;
+    const qty=balanceQty(balance);
+    const result=settings.method==="FIFO"
+      ?calculateFIFO(item,balance,qty)
+      :calculateAverage(item,balance,qty);
+    const warehouseId=String(balance.warehouseId??balance.warehouse??"");
+    const warehouse=getWarehouse(warehouseId);
+    rows.push({
+      item,itemId:itemId(item),itemName:itemName(item),
+      code:item.code||item.itemCode||"",
+      category:item.category||"Uncategorized",
+      warehouseId,warehouseName:warehouse?warehouseName(warehouse):"Unassigned Store",
+      quantity:qty,unit:getUnit(item),reorder:getReorder(item),
+      rate:result.rate,value:result.value,estimated:result.estimated,
+      source:result.source,status:statusFor(qty,getReorder(item))
+    });
+  });
+  return rows;
+}
+
+function populateFilters(){
+  const warehouses=allWarehouses().filter(w=>w.isActive!==false&&w.status!=="Inactive");
+  const currentWarehouse=$("warehouseFilter").value;
+  $("warehouseFilter").innerHTML='<option value="">All Warehouses</option>'+warehouses.map(w=>`<option value="${esc(uid(w))}">${esc(warehouseName(w))}</option>`).join("");
+  $("warehouseFilter").value=currentWarehouse;
+
+  const categories=[...new Set(allItems().map(i=>i.category||"Uncategorized"))];
+  const currentCategory=$("categoryFilter").value;
+  $("categoryFilter").innerHTML='<option value="">All Categories</option>'+categories.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("categoryFilter").value=currentCategory;
+
+  const currentItem=$("historyItem").value;
+  $("historyItem").innerHTML='<option value="">Select an item</option>'+allItems().map(i=>`<option value="${esc(itemId(i))}">${esc(itemName(i))} ${i.code?"("+esc(i.code)+")":""}</option>`).join("");
+  $("historyItem").value=currentItem;
+}
+
+function renderStats(rows){
+  const totalValue=rows.reduce((s,r)=>s+r.value,0);
+  const totalQty=rows.reduce((s,r)=>s+r.quantity,0);
+  const itemCount=new Set(rows.filter(r=>r.quantity>0).map(r=>r.itemId)).size;
+  const lowCount=rows.filter(r=>r.status==="Low Stock"||r.status==="Out of Stock").length;
+  $("totalValue").textContent=money(totalValue);
+  $("totalQty").textContent=totalQty.toLocaleString("en-BD",{maximumFractionDigits:2});
+  $("itemCount").textContent=itemCount;
+  $("lowCount").textContent=lowCount;
+  $("activeMethodBadge").textContent=settings.method;
+  $("fifoCard").classList.toggle("selected",settings.method==="FIFO");
+  $("averageCard").classList.toggle("selected",settings.method==="Weighted Average");
+  document.querySelectorAll('input[name="method"]').forEach(r=>r.checked=r.value===settings.method);
+}
+
+function render(){
+  populateFilters();
+  valuationRows=calculateRows();
+  renderStats(valuationRows);
+
+  const search=$("search").value.toLowerCase().trim();
+  const warehouse=$("warehouseFilter").value;
+  const category=$("categoryFilter").value;
+  const stock=$("stockFilter").value;
+  const rows=valuationRows.filter(r=>{
+    const matchesSearch=!search||[r.itemName,r.code,r.category,r.warehouseName].some(v=>String(v).toLowerCase().includes(search));
+    return matchesSearch&&(!warehouse||r.warehouseId===warehouse)&&(!category||r.category===category)&&(!stock||r.status===stock);
+  });
+
+  $("valuationTable").innerHTML=rows.length?rows.map(r=>`
+    <tr>
+      <td><div class="item-name">${esc(r.itemName)}</div><div class="subtext">${esc(r.code)} · ${esc(r.category)}</div></td>
+      <td>${esc(r.warehouseName)}</td>
+      <td><strong>${r.quantity.toLocaleString("en-BD",{maximumFractionDigits:2})}</strong></td>
+      <td>${esc(r.unit)}</td>
+      <td>${money(r.rate)}${r.estimated?'<div class="subtext">Estimated rate</div>':""}</td>
+      <td><strong>${money(r.value)}</strong></td>
+      <td><span class="badge info">${esc(settings.method==="FIFO"?"FIFO":"Weighted Avg.")}</span></td>
+      <td><span class="badge ${r.status==="In Stock"?"good":r.status==="Low Stock"?"low":"empty"}">${esc(r.status)}</span></td>
+      <td><button class="icon-btn" title="View details" onclick="viewDetails('${esc(r.itemId)}','${esc(r.warehouseId)}')"><i data-lucide="eye"></i></button></td>
+    </tr>`).join(""):`<tr><td colspan="9"><div class="empty-state">No stock valuation records found. Add items and stock balances first.</div></td></tr>`;
+
+  $("resultNote").textContent=`Showing ${rows.length} of ${valuationRows.length} warehouse-item balances. Valuation method: ${settings.method}.`;
+  renderHistory();
+  lucide.createIcons();
+}
+
+function changeMethod(method){
+  if(!["FIFO","Weighted Average"].includes(method))return;
+  settings.method=method;
+  write(KEY.settings,settings);
+  render();
+  showToast(`Valuation recalculated using ${method}.`);
+}
+
+function openSettings(){
+  $("settingsMethod").value=settings.method;
+  $("settingsScope").value=settings.scope;
+  $("precision").value=String(settings.precision||2);
+  $("settingsModal").classList.add("show");
+}
+function saveSettings(){
+  settings.method=$("settingsMethod").value;
+  settings.scope=$("settingsScope").value;
+  settings.precision=Number($("precision").value)||2;
+  write(KEY.settings,settings);
+  closeModal("settingsModal");
+  render();
+  showToast("Valuation settings saved.");
+}
+
+function viewDetails(id,warehouseId){
+  const row=valuationRows.find(r=>r.itemId===String(id)&&r.warehouseId===String(warehouseId));
+  if(!row)return;
+  const balance=getBalance(row.item,warehouseId);
+  const lots=getLots(balance);
+  $("detailContent").innerHTML=`
+    <div style="font-size:18px;font-weight:800;margin-bottom:5px">${esc(row.itemName)}</div>
+    <div class="subtext" style="margin-bottom:18px">${esc(row.code)} · ${esc(row.category)}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Warehouse</label><input value="${esc(row.warehouseName)}" disabled></div>
+      <div class="form-group"><label>Valuation Method</label><input value="${esc(settings.method)}" disabled></div>
+      <div class="form-group"><label>Available Quantity</label><input value="${row.quantity} ${esc(row.unit)}" disabled></div>
+      <div class="form-group"><label>Reorder Level</label><input value="${row.reorder} ${esc(row.unit)}" disabled></div>
+      <div class="form-group"><label>Valuation Rate</label><input value="${money(row.rate)}" disabled></div>
+      <div class="form-group"><label>Total Stock Value</label><input value="${money(row.value)}" disabled></div>
+    </div>
+    <div style="font-weight:800;margin:22px 0 10px">Available Stock Lots</div>
+    ${lots.length?`<div class="table-wrap"><table><thead><tr><th>LOT / BATCH</th><th>RECEIVED DATE</th><th>QUANTITY</th><th>UNIT RATE</th><th>LOT VALUE</th></tr></thead><tbody>
+    ${lots.map(l=>`<tr><td>${esc(l.lotNo||l.batchNo||l.reference||"—")}</td><td>${esc(l.receivedAt||l.receivedDate||l.date||"—")}</td><td>${lotQty(l)}</td><td>${money(lotRate(l))}</td><td>${money(lotQty(l)*lotRate(l))}</td></tr>`).join("")}
+    </tbody></table></div>`:'<div class="notice">No lot-level data found for this balance. Valuation uses the stored average rate where necessary.</div>'}
+    <div class="notice">Calculation source: ${esc(row.source)}. ${row.estimated?"This value is an estimate because complete lot-level rate data is unavailable.":"Lot-level valuation data is available for this calculation."}</div>`;
+  $("detailModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function renderHistory(){
+  const selected=$("historyItem").value;
+  if(!selected){
+    $("historyContent").innerHTML='<div class="empty-state">Select an item to view its purchase and movement rate history.</div>';
+    return;
+  }
+  const history=allMovements().filter(m=>String(m.itemId??m.item??"")===selected)
+    .sort((a,b)=>new Date(b.date||b.createdAt||0)-new Date(a.date||a.createdAt||0));
+  const item=getItem(selected);
+  if(!history.length){
+    $("historyContent").innerHTML='<div class="empty-state">No stock movement history available for this item.</div>';
+    return;
+  }
+  $("historyContent").innerHTML=`
+    <div style="font-weight:800;margin-bottom:12px">${esc(itemName(item))} — Rate & Movement History</div>
+    <div class="table-wrap"><table><thead><tr><th>DATE</th><th>TRANSACTION</th><th>REFERENCE</th><th>WAREHOUSE</th><th>QUANTITY</th><th>UNIT RATE</th><th>VALUE</th></tr></thead><tbody>
+    ${history.map(m=>{
+      const qty=num(m.quantity??m.qty);
+      const rate=num(m.rate??m.unitRate??m.unitCost);
+      const wh=getWarehouse(m.warehouseId);
+      return `<tr>
+        <td>${esc(m.date||m.createdAt||"—")}</td>
+        <td>${esc(m.type||m.movementType||"Movement")}</td>
+        <td>${esc(m.reference||m.referenceNo||"—")}</td>
+        <td>${esc(wh?warehouseName(wh):"—")}</td>
+        <td style="color:${qty<0?"#c62828":"#16834a"}">${qty>0?"+":""}${qty}</td>
+        <td>${money(rate)}</td><td>${money(Math.abs(qty)*rate)}</td>
+      </tr>`;
+    }).join("")}
+    </tbody></table></div>`;
+}
+
+function exportCSV(){
+  const rows=[["Item","Item Code","Category","Warehouse","Quantity","Unit","Valuation Rate","Stock Value","Method","Status","Rate Source"]];
+  valuationRows.forEach(r=>rows.push([
+    r.itemName,r.code,r.category,r.warehouseName,r.quantity,r.unit,r.rate,r.value,settings.method,r.status,r.source
+  ]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="stock-valuation.csv";a.click();
+  URL.revokeObjectURL(url);
+  showToast("Valuation report exported.");
+}
+
+function closeModal(id){$(id).classList.remove("show")}
+function showToast(message){
+  const toast=$("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>toast.classList.remove("show"),3000);
+}
+document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
+  backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.classList.remove("show")});
+});
+
+function init(){
+  getSettings();
+  render();
+  lucide.createIcons();
+}
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item / BOQ Catalog | Real Estate ERP</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary:#fff;
+      --secondary:#F3000E;
+      --third:#600D07;
+      --bg:#f6f6f7;
+      --border:#e9e9eb;
+      --muted:#777;
+      --text:#242424;
+      --soft-red:#fff0f0;
+      --shadow:0 4px 18px rgba(0,0,0,.05);
+    }
+    *{box-sizing:border-box;border-radius:0!important}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:245px;background:var(--third);color:#fff;padding:24px 16px;flex-shrink:0}
+    .brand{font-size:19px;font-weight:800;padding:4px 10px 28px;display:flex;align-items:center;gap:10px}
+    .brand-icon{background:var(--secondary);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+    .nav-label{font-size:10px;letter-spacing:1.5px;color:#d6b9b7;padding:12px 10px}
+    .nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#f4dddd;text-decoration:none;font-size:13px;margin:3px 0}
+    .nav a:hover,.nav a.active{background:rgba(255,255,255,.14);color:#fff}
+    .nav a.active{border-left:3px solid var(--secondary)}
+    .main{flex:1;min-width:0}
+    .topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+    .topbar small{color:var(--muted)}
+    .user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+    .avatar{height:34px;width:34px;border-radius:50%;background:var(--soft-red);color:var(--third);display:grid;place-items:center;font-weight:800}
+    .content{padding:28px 30px;max-width:1600px;margin:auto}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+    h1{font-size:24px;margin:0 0 7px}
+    .subtitle{font-size:13px;color:var(--muted)}
+    .btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#333}
+    .btn:hover{border-color:var(--secondary);color:var(--secondary)}
+    .btn-primary{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+    .btn-primary:hover{background:var(--third);color:#fff;border-color:var(--third)}
+    .btn-danger{color:var(--secondary)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+    .stat,.panel{background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+    .stat{padding:18px}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+    .stat-icon{width:35px;height:35px;border-radius:9px;background:var(--soft-red);color:var(--secondary);display:grid;place-items:center}
+    .stat strong{display:block;font-size:25px;margin-top:12px}
+    .stat small{color:var(--muted);font-size:11px}
+    .panel{overflow:hidden}
+    .panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .panel-head h2{font-size:15px;margin:0}
+    .toolbar{padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .field label{font-size:11px;font-weight:700;color:#555}
+    .field input,.field select,.field textarea,.toolbar input,.toolbar select{
+      border:1px solid #dedee1;border-radius:7px;padding:10px 11px;background:#fff;outline:none;font-size:12px;color:#333;width:100%;min-width:0
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--secondary)!important;box-shadow:0 0 0 2px rgba(243,0,14,.08)}
+    .search{position:relative;flex:1;min-width:200px}
+    .search input{padding-left:35px}
+    .search i{position:absolute;left:11px;top:10px;color:#888;width:15px}
+    .toolbar select{width:auto;min-width:135px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;white-space:nowrap}
+    th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#777;background:#fafafa;text-align:left;padding:13px 16px}
+    td{padding:14px 16px;border-top:1px solid #f0f0f0;font-size:12px}
+    tbody tr:hover{background:#fffafa}
+    .item-name{font-weight:700;color:#292929}
+    .item-code{font-size:10px;color:#888;margin-top:4px}
+    .tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
+    .tag-material{background:#fff0e5;color:#a34d00}
+    .tag-service{background:#f0eaff;color:#6942a8}
+    .tag-active{background:#e9f8ef;color:#16733b}
+    .tag-inactive{background:#eee;color:#666}
+    .tag-low{background:#fff0f0;color:var(--secondary)}
+    .actions{display:flex;gap:5px}
+    .icon-btn{border:0;background:#f6f6f6;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:#555}
+    .icon-btn:hover{background:var(--soft-red);color:var(--secondary)}
+    .empty{text-align:center;padding:45px 15px;color:#888;font-size:13px}
+    .empty i{display:block;margin:0 auto 12px;width:30px;height:30px}
+    .pagination{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;color:#777;font-size:11px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(20,10,10,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+    .modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .modal-head h3{margin:0;font-size:16px}
+    .modal-body{padding:20px 22px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .full{grid-column:1/-1}
+    textarea{resize:vertical;min-height:75px}
+    .modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+    .close{border:0;background:transparent;color:#777}
+    .section-label{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--third);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:4px}
+    .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .detail-cell{background:#fafafa;padding:12px;border-radius:8px;min-width:0}
+    .detail-cell small{display:block;color:#888;font-size:10px;margin-bottom:5px}
+    .detail-cell strong{font-size:12px;overflow-wrap:anywhere}
+    .toast{position:fixed;bottom:22px;right:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:8px;font-size:12px;z-index:50;display:none;box-shadow:var(--shadow)}
+    .toast.show{display:block}
+    @media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){.sidebar{display:none}.content{padding:20px 14px}.topbar{padding:0 15px}.stats{gap:10px}.stat{padding:13px}.stat strong{font-size:21px}.form-grid{grid-template-columns:1fr}.full,.section-label{grid-column:auto}.detail-grid{grid-template-columns:1fr}.page-head{margin-bottom:18px}}
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateERP</div>
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="nav">
+      <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    </nav>
+    <div class="nav-label">PROCUREMENT</div>
+    <nav class="nav">
+      <a href="vendor-management.html"><i data-lucide="users"></i> Vendor Management</a>
+      <a class="active" href="item-catalog.html"><i data-lucide="package"></i> Item / BOQ Catalog</a>
+      <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Purchase Requisition</a>
+      <a href="rfq-comparison.html"><i data-lucide="scale"></i> RFQ & Comparison</a>
+      <a href="purchase-orders.html"><i data-lucide="file-check"></i> Purchase Orders</a>
+      <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+      <a href="vendor-invoices.html"><i data-lucide="receipt"></i> Vendor Invoices</a>
+      <a href="payment-requests.html"><i data-lucide="wallet"></i> Payment Requests</a>
+      <a href="vendor-ledger.html"><i data-lucide="book-open"></i> Vendor Ledger</a>
+    </nav>
+    <div class="nav-label">INVENTORY</div>
+    <nav class="nav">
+      <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouses & Stores</a>
+      <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+      <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><strong>Procurement</strong><br><small>Catalog & BOQ Management</small></div>
+      <div class="user"><span class="avatar">MH</span><span>Mehedi Hasan<br><small>Procurement</small></span></div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Item / BOQ Catalog</h1>
+          <div class="subtitle">Manage material and service items, standard rates and specifications.</div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+          <button class="btn btn-primary" id="addBtn"><i data-lucide="plus"></i> Add Catalog Item</button>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="stat"><div class="stat-top">Total Catalog Items <span class="stat-icon"><i data-lucide="package"></i></span></div><strong id="totalCount">0</strong><small>Materials and services</small></div>
+        <div class="stat"><div class="stat-top">Materials <span class="stat-icon"><i data-lucide="boxes"></i></span></div><strong id="materialCount">0</strong><small>Physical goods and supplies</small></div>
+        <div class="stat"><div class="stat-top">Services <span class="stat-icon"><i data-lucide="briefcase-business"></i></span></div><strong id="serviceCount">0</strong><small>Professional and site services</small></div>
+        <div class="stat"><div class="stat-top">Active Items <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="activeCount">0</strong><small>Available for procurement use</small></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Catalog Register</h2>
+          <span class="subtitle" id="resultCount">0 records</span>
+        </div>
+        <div class="toolbar">
+          <div class="search"><i data-lucide="search"></i><input id="searchInput" placeholder="Search item name, code, brand or specification..."></div>
+          <select id="typeFilter">
+            <option value="">All Types</option><option value="Material">Material</option><option value="Service">Service</option>
+          </select>
+          <select id="categoryFilter"><option value="">All Categories</option></select>
+          <select id="statusFilter">
+            <option value="">All Statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option>
+          </select>
+          <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i> Reset</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item / Code</th><th>Type</th><th>Category</th><th>Unit</th>
+                <th>Standard Rate</th><th>Brand</th><th>Preferred Vendor</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+          <div class="empty" id="emptyState" style="display:none"><i data-lucide="package-open"></i>No catalog items found.</div>
+        </div>
+        <div class="pagination"><span id="pageInfo">Showing 0 items</span><span>Catalog data is stored in this browser.</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Add Catalog Item</h3><button class="close" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+    <form id="itemForm">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="section-label">Basic Information</div>
+          <div class="field"><label>Item / Service Name *</label><input id="itemName" required maxlength="120" placeholder="e.g. Portland Cement"></div>
+          <div class="field"><label>Item Code *</label><input id="itemCode" required maxlength="40" placeholder="e.g. MAT-CEM-001"></div>
+          <div class="field"><label>Item Type *</label><select id="itemType" required><option value="Material">Material</option><option value="Service">Service</option></select></div>
+          <div class="field"><label>Category *</label><input id="category" required list="categoryOptions" placeholder="Select or type category"><datalist id="categoryOptions"></datalist></div>
+          <div class="field"><label>Unit of Measurement *</label><select id="unit" required>
+            <option value="">Select unit</option>
+            <option>Piece</option><option>Nos</option><option>Bag</option><option>Kg</option><option>Gram</option>
+            <option>Ton</option><option>MT</option><option>Liter</option><option>Gallon</option><option>Meter</option>
+            <option>Sq.ft</option><option>Sq.m</option><option>Cft</option><option>Cum</option><option>Set</option>
+            <option>Roll</option><option>Box</option><option>Packet</option><option>Hour</option><option>Day</option>
+            <option>Month</option><option>Job</option><option>Lot</option><option>LS</option>
+          </select></div>
+          <div class="field"><label>Standard Rate (৳) *</label><input id="standardRate" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+          <div class="field"><label>Brand</label><input id="brand" maxlength="100" placeholder="Brand / Manufacturer"></div>
+          <div class="field"><label>Preferred Vendor</label><select id="preferredVendor"><option value="">No preferred vendor</option></select></div>
+          <div class="field"><label>Status</label><select id="itemStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+
+          <div class="section-label">Specification & BOQ Details</div>
+          <div class="field full"><label>Specification / Description</label><textarea id="specification" maxlength="1500" placeholder="Technical specification, grade, size, quality standard, service scope..."></textarea></div>
+          <div class="field"><label>BOQ Reference (Optional)</label><input id="boqReference" maxlength="80" placeholder="e.g. BOQ-STR-01"></div>
+          <div class="field"><label>Budget Head (Optional)</label><input id="budgetHead" maxlength="100" placeholder="e.g. Structural Work"></div>
+          <div class="field full"><label>Internal Notes</label><textarea id="notes" maxlength="1000" placeholder="Additional notes for procurement team..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Catalog Item Details</h3><button class="close" onclick="closeView()"><i data-lucide="x"></i></button></div>
+    <div class="modal-body"><div class="detail-grid" id="detailContent"></div></div>
+    <div class="modal-foot"><button class="btn" onclick="closeView()">Close</button><button class="btn btn-primary" id="viewEditBtn"><i data-lucide="edit"></i> Edit Item</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "estateERP_inventoryItems";
+  const VENDOR_KEY = "estateERP_vendors";
+
+  const $ = id => document.getElementById(id);
+  let items = [];
+  let vendors = [];
+  let editingId = null;
+  let viewingId = null;
+
+  const categoryDefaults = {
+    Material: ["Cement","Steel & Rod","Bricks & Blocks","Sand & Aggregate","Electrical","Plumbing","Tiles & Flooring","Paint & Finishing","Hardware","Safety Equipment","Other Materials"],
+    Service: ["Construction","Consultancy","Architecture & Design","Engineering","Transportation","Installation","Maintenance","Security","Cleaning","Other Services"]
+  };
+
+  function readArray(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  }
+
+  function saveItems() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function uid(prefix="ITEM") {
+    return prefix + "-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+  }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[ch]));
+  }
+
+  function money(value) {
+    return "৳ " + Number(value || 0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+
+  function vendorId(v) {
+    return String(v.id ?? v._id ?? v.vendorId ?? "");
+  }
+
+  function vendorName(id) {
+    if (!id) return "—";
+    const v = vendors.find(x => vendorId(x) === String(id));
+    return v ? (v.name || v.vendorName || v.companyName || "Unnamed Vendor") : "Vendor not found";
+  }
+
+  function itemId(item) {
+    return String(item.id ?? item._id ?? item.itemId ?? "");
+  }
+
+  function seedData() {
+    if (localStorage.getItem(STORAGE_KEY) !== null) return;
+
+    const now = new Date().toISOString();
+    items = [
+      {id:uid(),itemCode:"MAT-CEM-001",name:"Portland Cement",itemType:"Material",category:"Cement",unit:"Bag",standardRate:550,brand:"Crown Cement",specification:"OPC / PCC cement, 50 kg bag. Standard construction grade.",boqReference:"BOQ-STR-001",budgetHead:"Structural Work",preferredVendorId:"",status:"Active",notes:"Demo catalog item",createdAt:now,updatedAt:now},
+      {id:uid(),itemCode:"MAT-ROD-001",name:"MS Reinforcement Rod",itemType:"Material",category:"Steel & Rod",unit:"Ton",standardRate:98000,brand:"BSRM",specification:"Deformed steel reinforcement bar. Grade and diameter as per approved drawing.",boqReference:"BOQ-STR-002",budgetHead:"Structural Work",preferredVendorId:"",status:"Active",notes:"Demo catalog item",createdAt:now,updatedAt:now},
+      {id:uid(),itemCode:"MAT-SND-001",name:"Coarse Sand",itemType:"Material",category:"Sand & Aggregate",unit:"Cft",standardRate:65,brand:"Local Supply",specification:"Washed coarse sand, subject to site quality inspection.",boqReference:"BOQ-STR-003",budgetHead:"Structural Work",preferredVendorId:"",status:"Active",notes:"Demo catalog item",createdAt:now,updatedAt:now},
+      {id:uid(),itemCode:"SRV-ARC-001",name:"Architectural Consultancy",itemType:"Service",category:"Architecture & Design",unit:"Job",standardRate:75000,brand:"",specification:"Architectural drawing and design consultancy as per agreed scope.",boqReference:"BOQ-DES-001",budgetHead:"Design & Consultancy",preferredVendorId:"",status:"Active",notes:"Demo catalog item",createdAt:now,updatedAt:now}
+    ];
+    saveItems();
+  }
+
+  function normalizeItem(item) {
+    return {
+      ...item,
+      id: itemId(item) || uid(),
+      itemCode: item.itemCode || item.code || "",
+      name: item.name || item.itemName || item.title || "",
+      itemType: item.itemType || item.type || "Material",
+      category: item.category || "Uncategorized",
+      unit: item.unit || item.measurementUnit || "Nos",
+      standardRate: Number(item.standardRate ?? item.rate ?? item.unitRate ?? 0),
+      brand: item.brand || item.manufacturer || "",
+      preferredVendorId: String(item.preferredVendorId ?? item.vendorId ?? ""),
+      specification: item.specification || item.description || "",
+      status: item.status || "Active"
+    };
+  }
+
+  function loadData() {
+    vendors = readArray(VENDOR_KEY);
+    seedData();
+    items = readArray(STORAGE_KEY).map(normalizeItem);
+    populateVendorOptions();
+    populateCategoryFilters();
+    render();
+  }
+
+  function populateVendorOptions() {
+    const select = $("preferredVendor");
+    select.innerHTML = '<option value="">No preferred vendor</option>' +
+      vendors.map(v => {
+        const id = vendorId(v);
+        const name = v.name || v.vendorName || v.companyName || "Unnamed Vendor";
+        return `<option value="${esc(id)}">${esc(name)}</option>`;
+      }).join("");
+  }
+
+  function allCategories() {
+    return [...new Set([
+      ...Object.values(categoryDefaults).flat(),
+      ...items.map(x => x.category).filter(Boolean)
+    ])].sort((a,b)=>a.localeCompare(b));
+  }
+
+  function populateCategoryFilters() {
+    const current = $("categoryFilter").value;
+    $("categoryFilter").innerHTML = '<option value="">All Categories</option>' +
+      allCategories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    $("categoryFilter").value = current;
+
+    $("categoryOptions").innerHTML = allCategories().map(c=>`<option value="${esc(c)}"></option>`).join("");
+  }
+
+  function filteredItems() {
+    const query = $("searchInput").value.trim().toLowerCase();
+    const type = $("typeFilter").value;
+    const category = $("categoryFilter").value;
+    const status = $("statusFilter").value;
+
+    return items.filter(item => {
+      const searchable = [
+        item.name,item.itemCode,item.brand,item.category,item.specification,
+        item.boqReference,item.budgetHead
+      ].join(" ").toLowerCase();
+
+      return (!query || searchable.includes(query))
+        && (!type || item.itemType === type)
+        && (!category || item.category === category)
+        && (!status || item.status === status);
+    }).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }
+
+  function renderStats() {
+    $("totalCount").textContent = items.length;
+    $("materialCount").textContent = items.filter(x=>x.itemType==="Material").length;
+    $("serviceCount").textContent = items.filter(x=>x.itemType==="Service").length;
+    $("activeCount").textContent = items.filter(x=>x.status==="Active").length;
+  }
+
+  function render() {
+    renderStats();
+    const data = filteredItems();
+    $("resultCount").textContent = `${data.length} records`;
+    $("pageInfo").textContent = `Showing ${data.length} of ${items.length} items`;
+
+    $("catalogBody").innerHTML = data.map(item => {
+      const id = itemId(item);
+      const typeClass = item.itemType === "Service" ? "tag-service" : "tag-material";
+      const statusClass = item.status === "Active" ? "tag-active" : "tag-inactive";
+
+      return `<tr>
+        <td><div class="item-name">${esc(item.name)}</div><div class="item-code">${esc(item.itemCode)}</div></td>
+        <td><span class="tag ${typeClass}">${esc(item.itemType)}</span></td>
+        <td>${esc(item.category)}</td>
+        <td>${esc(item.unit)}</td>
+        <td><strong>${money(item.standardRate)}</strong></td>
+        <td>${esc(item.brand || "—")}</td>
+        <td>${esc(vendorName(item.preferredVendorId))}</td>
+        <td><span class="tag ${statusClass}">${esc(item.status)}</span></td>
+        <td><div class="actions">
+          <button class="icon-btn" title="View" onclick="viewItem('${esc(id)}')"><i data-lucide="eye"></i></button>
+          <button class="icon-btn" title="Edit" onclick="editItem('${esc(id)}')"><i data-lucide="edit-3"></i></button>
+          <button class="icon-btn" title="Delete" onclick="deleteItem('${esc(id)}')"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`;
+    }).join("");
+
+    $("emptyState").style.display = data.length ? "none" : "block";
+    lucide.createIcons();
+  }
+
+  function openCreate() {
+    editingId = null;
+    $("itemForm").reset();
+    $("modalTitle").textContent = "Add Catalog Item";
+    $("itemStatus").value = "Active";
+    $("itemModal").classList.add("show");
+    lucide.createIcons();
+  }
+
+  function closeModal() {
+    $("itemModal").classList.remove("show");
+    editingId = null;
+  }
+
+  function editItem(id) {
+    const item = items.find(x=>itemId(x)===String(id));
+    if (!item) return;
+
+    editingId = String(id);
+    $("modalTitle").textContent = "Edit Catalog Item";
+    $("itemName").value = item.name;
+    $("itemCode").value = item.itemCode;
+    $("itemType").value = item.itemType;
+    $("category").value = item.category;
+    $("unit").value = item.unit;
+    $("standardRate").value = item.standardRate;
+    $("brand").value = item.brand;
+    $("preferredVendor").value = item.preferredVendorId || "";
+    $("itemStatus").value = item.status;
+    $("specification").value = item.specification;
+    $("boqReference").value = item.boqReference || "";
+    $("budgetHead").value = item.budgetHead || "";
+    $("notes").value = item.notes || "";
+
+    $("itemModal").classList.add("show");
+    lucide.createIcons();
+  }
+
+  $("itemForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const code = $("itemCode").value.trim();
+    const duplicate = items.find(x =>
+      x.itemCode.toLowerCase() === code.toLowerCase() &&
+      itemId(x) !== String(editingId || "")
+    );
+
+    if (duplicate) {
+      notify("This item code already exists.");
+      $("itemCode").focus();
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const existing = editingId ? items.find(x=>itemId(x)===String(editingId)) : null;
+
+    const data = {
+      ...(existing || {}),
+      id: existing ? itemId(existing) : uid(),
+      itemCode: code,
+      name: $("itemName").value.trim(),
+      itemType: $("itemType").value,
+      category: $("category").value.trim(),
+      unit: $("unit").value,
+      standardRate: Number($("standardRate").value),
+      brand: $("brand").value.trim(),
+      preferredVendorId: $("preferredVendor").value,
+      status: $("itemStatus").value,
+      specification: $("specification").value.trim(),
+      boqReference: $("boqReference").value.trim(),
+      budgetHead: $("budgetHead").value.trim(),
+      notes: $("notes").value.trim(),
+      createdAt: existing?.createdAt || now,
+      updatedAt: now
+    };
+
+    if (existing) {
+      items = items.map(x=>itemId(x)===String(editingId) ? data : x);
+    } else {
+      items.unshift(data);
+    }
+
+    saveItems();
+    populateCategoryFilters();
+    render();
+    closeModal();
+    notify(existing ? "Catalog item updated." : "Catalog item added.");
+  });
+
+  function deleteItem(id) {
+    const item = items.find(x=>itemId(x)===String(id));
+    if (!item) return;
+
+    const confirmed = confirm(`Delete "${item.name}" from the catalog? This will not delete any existing stock or transaction records.`);
+    if (!confirmed) return;
+
+    items = items.filter(x=>itemId(x)!==String(id));
+    saveItems();
+    populateCategoryFilters();
+    render();
+    notify("Catalog item deleted.");
+  }
+
+  function viewItem(id) {
+    const item = items.find(x=>itemId(x)===String(id));
+    if (!item) return;
+    viewingId = String(id);
+
+    const fields = [
+      ["Item Name",item.name],["Item Code",item.itemCode],
+      ["Type",item.itemType],["Category",item.category],
+      ["Unit",item.unit],["Standard Rate",money(item.standardRate)],
+      ["Brand",item.brand || "—"],["Preferred Vendor",vendorName(item.preferredVendorId)],
+      ["Status",item.status],["BOQ Reference",item.boqReference || "—"],
+      ["Budget Head",item.budgetHead || "—"],["Created",formatDate(item.createdAt)],
+      ["Last Updated",formatDate(item.updatedAt)]
+    ];
+
+    $("detailContent").innerHTML = fields.map(([label,value])=>
+      `<div class="detail-cell"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`
+    ).join("") +
+      `<div class="detail-cell full"><small>Specification / Description</small><strong>${esc(item.specification || "—")}</strong></div>`+
+      `<div class="detail-cell full"><small>Internal Notes</small><strong>${esc(item.notes || "—")}</strong></div>`;
+
+    $("viewModal").classList.add("show");
+    $("viewEditBtn").onclick = () => {
+      closeView();
+      editItem(id);
+    };
+    lucide.createIcons();
+  }
+
+  function closeView() {
+    $("viewModal").classList.remove("show");
+    viewingId = null;
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB");
+  }
+
+  function notify(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(()=>toast.classList.remove("show"),2600);
+  }
+
+  function exportCSV() {
+    const data = filteredItems();
+    if (!data.length) return notify("No catalog records to export.");
+
+    const headers = [
+      "Item Code","Item Name","Type","Category","Unit","Standard Rate",
+      "Brand","Preferred Vendor","Status","Specification","BOQ Reference","Budget Head","Notes"
+    ];
+
+    const rows = data.map(x=>[
+      x.itemCode,x.name,x.itemType,x.category,x.unit,x.standardRate,
+      x.brand,vendorName(x.preferredVendorId),x.status,x.specification,
+      x.boqReference,x.budgetHead,x.notes
+    ]);
+
+    const csv = [headers,...rows].map(row=>
+      row.map(value=>`"${String(value ?? "").replace(/"/g,'""')}"`).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "item-boq-catalog.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Catalog exported.");
+  }
+
+  $("addBtn").addEventListener("click",openCreate);
+  $("exportBtn").addEventListener("click",exportCSV);
+  ["searchInput","typeFilter","categoryFilter","statusFilter"].forEach(id=>{
+    $(id).addEventListener(id==="searchInput"?"input":"change",render);
+  });
+
+  $("resetBtn").addEventListener("click",()=>{
+    $("searchInput").value="";
+    $("typeFilter").value="";
+    $("categoryFilter").value="";
+    $("statusFilter").value="";
+    render();
+  });
+
+  $("itemType").addEventListener("change",()=>{
+    const type = $("itemType").value;
+    const datalist = $("categoryOptions");
+    datalist.innerHTML = [...new Set([
+      ...categoryDefaults[type],
+      ...items.filter(x=>x.itemType===type).map(x=>x.category)
+    ])].map(x=>`<option value="${esc(x)}"></option>`).join("");
+  });
+
+  $("itemModal").addEventListener("click",e=>{
+    if (e.target === $("itemModal")) closeModal();
+  });
+  $("viewModal").addEventListener("click",e=>{
+    if (e.target === $("viewModal")) closeView();
+  });
+
+  window.closeModal = closeModal;
+  window.closeView = closeView;
+  window.editItem = editItem;
+  window.viewItem = viewItem;
+  window.deleteItem = deleteItem;
+
+  loadData();
+  lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

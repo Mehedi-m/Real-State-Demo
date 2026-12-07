@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warehouse & Stores | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;--dark:#600D07;--bg:#f7f7f8;--white:#fff;
+  --text:#252525;--muted:#777;--border:#e9e9e9;
+  --green:#16834a;--orange:#d97706;--red:#dc2626;--blue:#2863b5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:white;border-right:1px solid var(--border);padding:22px 15px;flex-shrink:0}
+.brand{font-size:20px;font-weight:800;color:var(--dark);padding:8px 10px 28px}
+.brand span{color:var(--primary)}
+.nav-label{font-size:11px;color:#999;font-weight:700;margin:18px 10px 9px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 11px;margin:3px 0;border-radius:7px;color:#555;text-decoration:none;font-size:13px}
+.nav a.active,.nav a:hover{background:#fff0f0;color:var(--primary)}
+.nav i{width:17px}
+.main{flex:1;min-width:0}
+.topbar{height:67px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.topbar small{color:var(--muted)}
+.user{font-size:13px;font-weight:700}
+.content{padding:27px;max-width:1500px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+h1{font-size:23px;margin:0 0 6px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:6px;padding:10px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--primary);color:white}
+.btn-dark{background:var(--dark);color:white}
+.btn-light{background:white;border:1px solid var(--border);color:#444}
+.btn-danger{background:#fff0f0;color:var(--red)}
+.btn-success{background:#e8f7ee;color:var(--green)}
+.btn-sm{padding:7px 10px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:9px}
+.stat{padding:18px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:25px;font-weight:800;margin-top:9px}
+.stat-foot{font-size:11px;color:#999;margin-top:5px}
+.tabs{display:flex;gap:5px;overflow-x:auto;background:white;padding:7px;border:1px solid var(--border);border-radius:8px;margin-bottom:20px}
+.tab{border:0;background:transparent;color:#666;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.tab.active{background:#fff0f0;color:var(--primary)}
+.panel{padding:20px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.panel-title{font-size:15px;font-weight:800}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:12px;font-weight:700;color:#555}
+.field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:6px;padding:11px;background:white;font-size:12px;outline:none;color:#333}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{min-height:75px;resize:vertical}
+.full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:11px;color:#888;font-weight:700;padding:12px 10px;background:#fafafa;border-bottom:1px solid var(--border)}
+td{padding:13px 10px;border-bottom:1px solid #eee;font-size:12px;vertical-align:middle}
+td strong{font-size:12px}
+.muted{color:var(--muted);font-size:11px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#555;white-space:nowrap}
+.badge.green{background:#e8f7ee;color:var(--green)}
+.badge.orange{background:#fff4df;color:#a16207}
+.badge.red{background:#ffebeb;color:#c62828}
+.badge.blue{background:#eaf2ff;color:var(--blue)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input,.toolbar select{padding:9px 11px;border:1px solid #ddd;border-radius:6px;background:white;font-size:12px}
+.toolbar input{min-width:190px}
+.hidden{display:none!important}
+.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f6dfad;border-radius:7px;color:#875b10;font-size:11px;line-height:1.6;margin-bottom:15px}
+.empty{text-align:center;color:#999;padding:35px;font-size:13px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal.open{display:flex}
+.modal-card{background:white;width:700px;max-width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{margin:0;font-size:17px}
+.close{border:0;background:#f3f3f3;border-radius:50%;width:30px;height:30px}
+.kpi-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:12px}
+.progress{height:7px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:var(--primary)}
+@media(max-width:950px){.sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .sidebar{display:none}.content{padding:15px}.topbar{padding:0 15px}
+ .grid,.grid-3{grid-template-columns:1fr}.page-head{align-items:flex-start;flex-direction:column}
+ .stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand">REAL<span>STATE</span> ERP</div>
+ <div class="nav-label">Main Menu</div>
+ <nav class="nav">
+  <a href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+  <a href="projects.html"><i data-lucide="building-2"></i>Projects</a>
+  <a href="procurement.html"><i data-lucide="shopping-cart"></i>Procurement</a>
+  <a class="active" href="warehouse-stores.html"><i data-lucide="warehouse"></i>Warehouse & Stores</a>
+  <a href="unit-inventory.html"><i data-lucide="boxes"></i>Unit Inventory</a>
+  <a href="crm.html"><i data-lucide="users"></i>CRM</a>
+ </nav>
+ <div class="nav-label">Inventory</div>
+ <nav class="nav">
+  <a href="goods-receipt.html"><i data-lucide="package-check"></i>Goods Receipt (GRN)</a>
+  <a href="material-issue.html"><i data-lucide="package-minus"></i>Material Issue Note</a>
+  <a href="asset-management.html"><i data-lucide="wrench"></i>Asset Management</a>
+  <a href="inventory-analytics.html"><i data-lucide="chart-no-axes-combined"></i>Inventory Analytics</a>
+ </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div><strong>Warehouse & Stores</strong><br><small>Inventory · Stock · Material Issues · Assets</small></div>
+ <div class="user">Mehedi Hasan &nbsp; <span class="badge blue">Inventory Admin</span></div>
+</header>
+
+<div class="content">
+ <div class="page-head">
+  <div><h1>Warehouse & Stores</h1><div class="subtitle">Manage site stores, stock movements, material issues and assets.</div></div>
+  <button class="btn btn-primary" onclick="showTab('warehouses')">+ Add Warehouse</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><div class="stat-label">Active Warehouses</div><div class="stat-value" id="statWarehouses">0</div><div class="stat-foot">Project and site stores</div></div>
+  <div class="stat"><div class="stat-label">Stock Items</div><div class="stat-value" id="statItems">0</div><div class="stat-foot">Unique item records</div></div>
+  <div class="stat"><div class="stat-label">Low Stock Alerts</div><div class="stat-value" id="statLow">0</div><div class="stat-foot">At or below reorder level</div></div>
+  <div class="stat"><div class="stat-label">Inventory Value</div><div class="stat-value" id="statValue">৳0</div><div class="stat-foot">Current stock valuation</div></div>
+ </div>
+
+ <div class="tabs">
+  <button class="tab active" data-tab="overview" onclick="showTab('overview')">Overview</button>
+  <button class="tab" data-tab="warehouses" onclick="showTab('warehouses')">Warehouses & Stores</button>
+  <button class="tab" data-tab="stock" onclick="showTab('stock')">Item Stock</button>
+  <button class="tab" data-tab="grn" onclick="showTab('grn')">GRN / Stock In</button>
+  <button class="tab" data-tab="issues" onclick="showTab('issues')">Material Issue Notes</button>
+  <button class="tab" data-tab="valuation" onclick="showTab('valuation')">Stock Valuation</button>
+  <button class="tab" data-tab="assets" onclick="showTab('assets')">Asset Management</button>
+  <button class="tab" data-tab="analytics" onclick="showTab('analytics')">Analytics</button>
+ </div>
+
+ <!-- OVERVIEW -->
+ <section id="tab-overview">
+  <div class="grid">
+   <div class="panel">
+    <div class="panel-head"><div><div class="panel-title">Low Stock Alerts</div><div class="panel-sub">Items that need replenishment</div></div><button class="btn btn-light btn-sm" onclick="showTab('stock')">View Stock</button></div>
+    <div id="lowStockPreview"></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><div><div class="panel-title">Pending Material Issues</div><div class="panel-sub">Issue requests waiting for approval</div></div><button class="btn btn-light btn-sm" onclick="showTab('issues')">Review</button></div>
+    <div id="pendingPreview"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Recent Stock Movements</div><div class="panel-sub">Latest stock-in and stock-out transactions</div></div><button class="btn btn-light btn-sm" onclick="showTab('stock')">Stock Register</button></div>
+   <div id="movementPreview"></div>
+  </div>
+ </section>
+
+ <!-- WAREHOUSES -->
+ <section id="tab-warehouses" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Warehouse / Store Register</div><div class="panel-sub">Set up multiple stores for projects and sites</div></div><button class="btn btn-primary" onclick="openWarehouseModal()">+ Add Store</button></div>
+   <div class="toolbar"><input id="warehouseSearch" placeholder="Search warehouse or project..." oninput="renderWarehouses()"><select id="warehouseStatus" onchange="renderWarehouses()"><option value="">All Status</option><option>Active</option><option>Inactive</option></select></div>
+   <div id="warehouseTable" class="table-wrap"></div>
+  </div>
+ </section>
+
+ <!-- STOCK -->
+ <section id="tab-stock" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Item Stock Register</div><div class="panel-sub">Stock balance by warehouse, item and batch / lot</div></div><button class="btn btn-primary" onclick="openItemModal()">+ Add Item</button></div>
+   <div class="toolbar">
+    <input id="stockSearch" placeholder="Search item, SKU or batch..." oninput="renderStock()">
+    <select id="stockWarehouseFilter" onchange="renderStock()"><option value="">All Warehouses</option></select>
+    <select id="stockAlertFilter" onchange="renderStock()"><option value="">All Stock Levels</option><option value="low">Low Stock</option><option value="normal">Normal Stock</option><option value="out">Out of Stock</option></select>
+    <button class="btn btn-light btn-sm" onclick="exportStock()">Export CSV</button>
+   </div>
+   <div id="stockTable" class="table-wrap"></div>
+  </div>
+ </section>
+
+ <!-- GRN -->
+ <section id="tab-grn" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Goods Receipt Notes</div><div class="panel-sub">Stock-in transactions imported from Procurement GRN</div></div><button class="btn btn-light btn-sm" onclick="importGRNs()">Sync GRNs</button></div>
+   <div class="notice">Stock should be received through an accepted GRN. The manual stock-in form below is provided for opening balances and approved adjustments only.</div>
+   <div id="grnTable" class="table-wrap"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Opening Balance / Manual Stock In</div><div class="panel-sub">Use for initial stock or authorised corrections, not normal purchase receipts</div></div></div>
+   <form id="stockInForm" class="grid">
+    <div class="field"><label>Warehouse *</label><select id="inWarehouse" required></select></div>
+    <div class="field"><label>Item *</label><select id="inItem" required></select></div>
+    <div class="field"><label>Batch / Lot Number</label><input id="inBatch" placeholder="Batch reference"></div>
+    <div class="field"><label>Quantity *</label><input id="inQty" type="number" min="0.001" step="0.001" required></div>
+    <div class="field"><label>Unit Rate (৳) *</label><input id="inRate" type="number" min="0" step="0.01" required></div>
+    <div class="field"><label>Receipt Date</label><input id="inDate" type="date" required></div>
+    <div class="field full"><label>Reason / Reference</label><textarea id="inReason" required placeholder="Opening balance or adjustment reference..."></textarea></div>
+    <div class="form-actions full"><button class="btn btn-primary">Record Stock In</button></div>
+   </form>
+  </div>
+ </section>
+
+ <!-- ISSUES -->
+ <section id="tab-issues" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Material Issue Notes (MIN)</div><div class="panel-sub">Request materials for project sites or contractors</div></div><button class="btn btn-primary" onclick="openIssueModal()">+ Create Issue Note</button></div>
+   <div class="toolbar"><input id="issueSearch" placeholder="Search issue, project or item..." oninput="renderIssues()"><select id="issueFilter" onchange="renderIssues()"><option value="">All Status</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Issued</option></select></div>
+   <div id="issueTable" class="table-wrap"></div>
+  </div>
+ </section>
+
+ <!-- VALUATION -->
+ <section id="tab-valuation" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Stock Valuation</div><div class="panel-sub">Inventory value based on cost flow method</div></div></div>
+   <div class="grid">
+    <div class="field"><label>Valuation Method</label><select id="valuationMethod" onchange="saveValuationMethod();renderValuation()"><option value="FIFO">FIFO (First In, First Out)</option><option value="WAC">Weighted Average Cost</option></select></div>
+    <div class="field"><label>Valuation Currency</label><input value="BDT (৳)" disabled></div>
+   </div>
+   <div class="notice" style="margin-top:15px">FIFO values remaining quantities from the oldest available lots first. Weighted Average uses the weighted cost of available stock. This is a demo valuation calculation, not an accounting ledger posting.</div>
+   <div class="grid-3" style="margin-bottom:18px">
+    <div class="stat"><div class="stat-label">Total Quantity</div><div class="stat-value" id="valQty">0</div></div>
+    <div class="stat"><div class="stat-label">Stock Value</div><div class="stat-value" id="valValue">৳0</div></div>
+    <div class="stat"><div class="stat-label">Average Unit Cost</div><div class="stat-value" id="valAverage">৳0</div></div>
+   </div>
+   <div id="valuationTable" class="table-wrap"></div>
+  </div>
+ </section>
+
+ <!-- ASSETS -->
+ <section id="tab-assets" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Tools & Equipment Assets</div><div class="panel-sub">Track assignment, condition and maintenance</div></div><button class="btn btn-primary" onclick="openAssetModal()">+ Add Asset</button></div>
+   <div class="toolbar"><input id="assetSearch" placeholder="Search asset or serial..." oninput="renderAssets()"><select id="assetStatusFilter" onchange="renderAssets()"><option value="">All Status</option><option>Available</option><option>Assigned</option><option>Under Maintenance</option><option>Retired</option></select></div>
+   <div id="assetTable" class="table-wrap"></div>
+  </div>
+ </section>
+
+ <!-- ANALYTICS -->
+ <section id="tab-analytics" class="hidden">
+  <div class="grid">
+   <div class="panel">
+    <div class="panel-head"><div><div class="panel-title">Stock Health</div><div class="panel-sub">Current stock level against reorder thresholds</div></div></div>
+    <div id="stockHealth"></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><div><div class="panel-title">Inventory Movement</div><div class="panel-sub">Movement totals recorded in this demo</div></div></div>
+    <div id="movementStats"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Fast-moving Items</div><div class="panel-sub">Ranked by quantity issued</div></div></div>
+   <div id="fastMoving" class="table-wrap"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><div><div class="panel-title">Wastage & Shrinkage</div><div class="panel-sub">Based on recorded adjustment movements only</div></div></div>
+   <div id="wastageStats"></div>
+  </div>
+ </section>
+</div>
+</main>
+</div>
+
+<!-- WAREHOUSE MODAL -->
+<div class="modal" id="warehouseModal"><div class="modal-card">
+ <div class="modal-head"><h3 id="warehouseModalTitle">Add Warehouse / Store</h3><button class="close" onclick="closeModal('warehouseModal')">×</button></div>
+ <form id="warehouseForm" class="grid">
+  <input type="hidden" id="warehouseEditId">
+  <div class="field"><label>Store Name *</label><input id="whName" required placeholder="Main Site Store"></div>
+  <div class="field"><label>Store Code *</label><input id="whCode" required placeholder="WH-001"></div>
+  <div class="field"><label>Project / Site *</label><input id="whProject" required placeholder="Project name"></div>
+  <div class="field"><label>Location *</label><input id="whLocation" required placeholder="Site location"></div>
+  <div class="field"><label>Storekeeper</label><input id="whKeeper" placeholder="Employee name"></div>
+  <div class="field"><label>Store Type</label><select id="whType"><option>Main Warehouse</option><option>Site Store</option><option>Temporary Store</option><option>Equipment Store</option></select></div>
+  <div class="field"><label>Status</label><select id="whStatus"><option>Active</option><option>Inactive</option></select></div>
+  <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('warehouseModal')">Cancel</button><button class="btn btn-primary">Save Store</button></div>
+ </form>
+</div></div>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="itemModal"><div class="modal-card">
+ <div class="modal-head"><h3 id="itemModalTitle">Add Inventory Item</h3><button class="close" onclick="closeModal('itemModal')">×</button></div>
+ <form id="itemForm" class="grid">
+  <input type="hidden" id="itemEditId">
+  <div class="field"><label>Item Name *</label><input id="itemName" required placeholder="Cement / Rod / Sand"></div>
+  <div class="field"><label>SKU / Item Code *</label><input id="itemSku" required placeholder="MAT-001"></div>
+  <div class="field"><label>Category</label><select id="itemCategory"><option>Construction Material</option><option>Electrical</option><option>Plumbing</option><option>Finishing</option><option>Safety</option><option>Tools</option><option>Other</option></select></div>
+  <div class="field"><label>Unit of Measure *</label><select id="itemUnit"><option>Bag</option><option>Kg</option><option>Ton</option><option>CFT</option><option>Piece</option><option>Meter</option><option>Liter</option><option>Box</option><option>Set</option></select></div>
+  <div class="field"><label>Reorder Level *</label><input id="itemReorder" type="number" min="0" step="0.001" value="10" required></div>
+  <div class="field"><label>Minimum Stock</label><input id="itemMinimum" type="number" min="0" step="0.001" value="5"></div>
+  <div class="field"><label>Preferred Brand</label><input id="itemBrand" placeholder="Brand / manufacturer"></div>
+  <div class="field"><label>Status</label><select id="itemStatus"><option>Active</option><option>Inactive</option></select></div>
+  <div class="field full"><label>Specification / Description</label><textarea id="itemDescription"></textarea></div>
+  <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('itemModal')">Cancel</button><button class="btn btn-primary">Save Item</button></div>
+ </form>
+</div></div>
+
+<!-- ISSUE MODAL -->
+<div class="modal" id="issueModal"><div class="modal-card">
+ <div class="modal-head"><h3>Create Material Issue Note</h3><button class="close" onclick="closeModal('issueModal')">×</button></div>
+ <form id="issueForm" class="grid">
+  <div class="field"><label>Source Warehouse *</label><select id="issueWarehouse" required onchange="populateIssueItems()"></select></div>
+  <div class="field"><label>Project / Site *</label><input id="issueProject" required placeholder="Receiving project / site"></div>
+  <div class="field"><label>Issue To *</label><select id="issueToType"><option>Site Team</option><option>Contractor</option><option>Engineer</option><option>Department</option></select></div>
+  <div class="field"><label>Recipient Name *</label><input id="issueRecipient" required></div>
+  <div class="field"><label>Item *</label><select id="issueItem" required></select></div>
+  <div class="field"><label>Batch / Lot</label><select id="issueBatch"></select></div>
+  <div class="field"><label>Available Quantity</label><input id="issueAvailable" disabled></div>
+  <div class="field"><label>Issue Quantity *</label><input id="issueQty" type="number" min="0.001" step="0.001" required></div>
+  <div class="field"><label>Required Date</label><input id="issueDate" type="date" required></div>
+  <div class="field"><label>BOQ / Work Order Reference</label><input id="issueBOQ" placeholder="BOQ reference"></div>
+  <div class="field full"><label>Purpose / Justification *</label><textarea id="issueReason" required placeholder="Describe the work or consumption purpose..."></textarea></div>
+  <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('issueModal')">Cancel</button><button class="btn btn-primary">Submit for Approval</button></div>
+ </form>
+</div></div>
+
+<!-- ASSET MODAL -->
+<div class="modal" id="assetModal"><div class="modal-card">
+ <div class="modal-head"><h3 id="assetModalTitle">Add Asset</h3><button class="close" onclick="closeModal('assetModal')">×</button></div>
+ <form id="assetForm" class="grid">
+  <input type="hidden" id="assetEditId">
+  <div class="field"><label>Asset Name *</label><input id="assetName" required placeholder="Concrete Mixer"></div>
+  <div class="field"><label>Asset Code *</label><input id="assetCode" required placeholder="AST-001"></div>
+  <div class="field"><label>Category</label><select id="assetCategory"><option>Tools</option><option>Heavy Equipment</option><option>Safety Equipment</option><option>Electrical Equipment</option><option>Vehicle</option><option>Other</option></select></div>
+  <div class="field"><label>Serial Number</label><input id="assetSerial"></div>
+  <div class="field"><label>Purchase Date</label><input id="assetPurchaseDate" type="date"></div>
+  <div class="field"><label>Purchase Value (৳)</label><input id="assetValue" type="number" min="0"></div>
+  <div class="field"><label>Assigned To / Site</label><input id="assetAssigned"></div>
+  <div class="field"><label>Condition</label><select id="assetCondition"><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Damaged</option></select></div>
+  <div class="field"><label>Asset Status</label><select id="assetStatus"><option>Available</option><option>Assigned</option><option>Under Maintenance</option><option>Retired</option></select></div>
+  <div class="field"><label>Next Maintenance Date</label><input id="assetMaintenance" type="date"></div>
+  <div class="field full"><label>Notes</label><textarea id="assetNotes"></textarea></div>
+  <div class="form-actions full"><button type="button" class="btn btn-light" onclick="closeModal('assetModal')">Cancel</button><button class="btn btn-primary">Save Asset</button></div>
+ </form>
+</div></div>
+
+<script>
+const K={
+ warehouses:"estateERP_warehouses",
+ items:"estateERP_inventoryItems",
+ lots:"estateERP_stockLots",
+ movements:"estateERP_stockMovements",
+ issues:"estateERP_materialIssues",
+ grns:"estateERP_grns",
+ imported:"estateERP_importedGRNs",
+ valuation:"estateERP_valuationMethod",
+ assets:"estateERP_assets"
+};
+const $=id=>document.getElementById(id);
+const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const warehouses=()=>read(K.warehouses);
+const items=()=>read(K.items);
+const lots=()=>read(K.lots);
+const movements=()=>read(K.movements);
+const issues=()=>read(K.issues);
+const assets=()=>read(K.assets);
+const whName=id=>warehouses().find(w=>w.id===id)?.name||"Unknown Store";
+const itemName=id=>items().find(i=>i.id===id)?.name||"Unknown Item";
+const itemSku=id=>items().find(i=>i.id===id)?.sku||"";
+const qtyFmt=n=>Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:3});
+const badge=s=>{
+ const v=String(s||"").toLowerCase();
+ const c=v.includes("approved")||v==="issued"||v==="active"||v==="available"||v==="good"?"green":
+ v.includes("pending")||v.includes("maintenance")||v==="fair"?"orange":
+ v.includes("reject")||v.includes("inactive")||v.includes("retired")||v==="damaged"?"red":"blue";
+ return `<span class="badge ${c}">${esc(s)}</span>`;
+};
+function showTab(tab){
+ document.querySelectorAll("[id^='tab-']").forEach(x=>x.classList.add("hidden"));
+ $("tab-"+tab).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+ renderAll();
+}
+function openModal(id){$(id).classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+function activeWarehouses(){return warehouses().filter(w=>String(w.status||"").toLowerCase()==="active")}
+function totalStock(itemId,whId){
+ return lots().filter(l=>l.itemId===itemId&&(!whId||l.warehouseId===whId)).reduce((s,l)=>s+Number(l.remainingQty||0),0);
+}
+function itemStockRows(){
+ return items().map(i=>{
+  const stock=totalStock(i.id);
+  return {...i,stock,level:stock<=0?"out":stock<=Number(i.reorderLevel||0)?"low":"normal"};
+ });
+}
+function init(){
+ if(localStorage.getItem(K.warehouses)===null){
+  write(K.warehouses,[
+   {id:uid("WH"),name:"Central Warehouse",code:"WH-001",project:"Green Valley Residency",location:"Dhaka",keeper:"Rahim Ahmed",type:"Main Warehouse",status:"Active"},
+   {id:uid("WH"),name:"Green Valley Site Store",code:"WH-002",project:"Green Valley Residency",location:"Project Site",keeper:"Sabbir Hossain",type:"Site Store",status:"Active"}
+  ]);
+ }
+ if(localStorage.getItem(K.items)===null){
+  write(K.items,[
+   {id:uid("IT"),name:"Portland Cement",sku:"MAT-001",category:"Construction Material",unit:"Bag",reorderLevel:100,minimumStock:50,brand:"Seven Rings",status:"Active"},
+   {id:uid("IT"),name:"MS Rod 16mm",sku:"MAT-002",category:"Construction Material",unit:"Ton",reorderLevel:5,minimumStock:2,brand:"BSRM",status:"Active"},
+   {id:uid("IT"),name:"Sand",sku:"MAT-003",category:"Construction Material",unit:"CFT",reorderLevel:500,minimumStock:200,brand:"Local",status:"Active"},
+   {id:uid("IT"),name:"PVC Pipe",sku:"PLB-001",category:"Plumbing",unit:"Piece",reorderLevel:50,minimumStock:20,brand:"RFL",status:"Active"}
+  ]);
+ }
+ if(localStorage.getItem(K.lots)===null){
+  const wh=warehouses(),it=items();
+  if(wh.length&&it.length){
+   write(K.lots,[
+    {id:uid("LOT"),itemId:it[0].id,warehouseId:wh[0].id,batch:"CEM-OPEN-01",receivedQty:250,remainingQty:250,unitCost:520,receivedDate:today(),source:"Opening Balance"},
+    {id:uid("LOT"),itemId:it[1].id,warehouseId:wh[0].id,batch:"ROD-OPEN-01",receivedQty:12,remainingQty:12,unitCost:92000,receivedDate:today(),source:"Opening Balance"},
+    {id:uid("LOT"),itemId:it[2].id,warehouseId:wh[1].id,batch:"SAND-OPEN-01",receivedQty:900,remainingQty:900,unitCost:45,receivedDate:today(),source:"Opening Balance"},
+    {id:uid("LOT"),itemId:it[3].id,warehouseId:wh[1].id,batch:"PVC-OPEN-01",receivedQty:30,remainingQty:30,unitCost:180,receivedDate:today(),source:"Opening Balance"}
+   ]);
+  }
+ }
+ if(localStorage.getItem(K.assets)===null){
+  write(K.assets,[
+   {id:uid("AST"),name:"Concrete Mixer",code:"AST-001",category:"Heavy Equipment",serial:"CM-2026-01",purchaseDate:"2026-01-10",value:180000,assignedTo:"Green Valley Site",condition:"Good",status:"Assigned",maintenanceDate:"2027-01-10"},
+   {id:uid("AST"),name:"Electric Drill",code:"AST-002",category:"Tools",serial:"DR-2026-02",purchaseDate:"2026-02-01",value:12000,assignedTo:"Central Warehouse",condition:"Good",status:"Available",maintenanceDate:"2027-02-01"}
+  ]);
+ }
+ if(localStorage.getItem(K.valuation)===null)write(K.valuation,"FIFO");
+ $("inDate").value=today();$("issueDate").value=today();
+ populateSelects();importGRNs(false);renderAll();
+}
+function populateSelects(){
+ const wh=activeWarehouses();
+ const options=wh.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} · ${esc(w.project)}</option>`).join("");
+ ["inWarehouse","issueWarehouse"].forEach(id=>$(id).innerHTML=options||'<option value="">No active warehouse</option>');
+ $("stockWarehouseFilter").innerHTML='<option value="">All Warehouses</option>'+wh.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("");
+ const itemOptions=items().filter(i=>i.status==="Active").map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (${esc(i.sku)})</option>`).join("");
+ $("inItem").innerHTML=itemOptions;
+ $("valuationMethod").value=read(K.valuation,"FIFO");
+ populateIssueItems();
+}
+function renderAll(){
+ populateSelects();renderStats();renderOverview();renderWarehouses();renderStock();renderGRNs();renderIssues();renderValuation();renderAssets();renderAnalytics();
+}
+function renderStats(){
+ const rows=itemStockRows(),low=rows.filter(x=>x.level!=="normal");
+ const total=rows.reduce((s,i)=>s+i.stock,0);
+ $("statWarehouses").textContent=activeWarehouses().length;
+ $("statItems").textContent=items().filter(i=>i.status==="Active").length;
+ $("statLow").textContent=low.length;
+ $("statValue").textContent=money(calculateTotalValue());
+}
+function renderOverview(){
+ const low=itemStockRows().filter(x=>x.level!=="normal").slice(0,6);
+ $("lowStockPreview").innerHTML=low.length?low.map(i=>`<div class="kpi-line"><div><strong>${esc(i.name)}</strong><div class="muted">${esc(i.sku)}</div></div><div style="text-align:right">${badge(i.level==="out"?"Out of Stock":"Low Stock")}<div style="margin-top:5px">${qtyFmt(i.stock)} ${esc(i.unit)}</div></div></div>`).join(""):'<div class="empty">No low stock alerts.</div>';
+ const pending=issues().filter(i=>i.status==="Pending Approval").slice(0,5);
+ $("pendingPreview").innerHTML=pending.length?pending.map(i=>`<div class="kpi-line"><div><strong>${esc(i.reference)}</strong><div class="muted">${esc(i.project)} · ${esc(i.itemName)}</div></div><div>${badge(i.status)}</div></div>`).join(""):'<div class="empty">No pending material issues.</div>';
+ const recent=movements().slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+ $("movementPreview").innerHTML=recent.length?`<table><thead><tr><th>Date</th><th>Reference</th><th>Item</th><th>Warehouse</th><th>Movement</th><th>Quantity</th></tr></thead><tbody>${recent.map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.reference)}</td><td>${esc(m.itemName)}</td><td>${esc(whName(m.warehouseId))}</td><td>${badge(m.type)}</td><td>${qtyFmt(m.quantity)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No stock movements recorded.</div>';
+}
+function renderWarehouses(){
+ const q=($("warehouseSearch")?.value||"").toLowerCase(),status=$("warehouseStatus")?.value||"";
+ const list=warehouses().filter(w=>(!q||[w.name,w.code,w.project,w.location,w.keeper].join(" ").toLowerCase().includes(q))&&(!status||w.status===status));
+ $("warehouseTable").innerHTML=list.length?`<table><thead><tr><th>Store</th><th>Code</th><th>Project / Site</th><th>Location</th><th>Storekeeper</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(w=>`<tr><td><strong>${esc(w.name)}</strong></td><td>${esc(w.code)}</td><td>${esc(w.project)}</td><td>${esc(w.location)}</td><td>${esc(w.keeper||"Unassigned")}</td><td>${esc(w.type)}</td><td>${badge(w.status)}</td><td><button class="btn btn-light btn-sm" onclick="editWarehouse('${esc(w.id)}')">Edit</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No warehouses found.</div>';
+}
+function openWarehouseModal(){
+ $("warehouseForm").reset();$("warehouseEditId").value="";$("warehouseModalTitle").textContent="Add Warehouse / Store";openModal("warehouseModal");
+}
+function editWarehouse(id){
+ const w=warehouses().find(x=>x.id===id);if(!w)return;
+ $("warehouseEditId").value=id;$("whName").value=w.name;$("whCode").value=w.code;$("whProject").value=w.project;
+ $("whLocation").value=w.location;$("whKeeper").value=w.keeper||"";$("whType").value=w.type;$("whStatus").value=w.status;
+ $("warehouseModalTitle").textContent="Edit Warehouse / Store";openModal("warehouseModal");
+}
+$("warehouseForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=$("warehouseEditId").value,list=warehouses();
+ const code=$("whCode").value.trim();
+ if(list.some(w=>w.code.toLowerCase()===code.toLowerCase()&&w.id!==id)){alert("Warehouse code already exists.");return}
+ const obj={id:id||uid("WH"),name:$("whName").value.trim(),code,project:$("whProject").value.trim(),location:$("whLocation").value.trim(),keeper:$("whKeeper").value.trim(),type:$("whType").value,status:$("whStatus").value};
+ const idx=list.findIndex(w=>w.id===id);if(idx>=0)list[idx]=obj;else list.unshift(obj);
+ write(K.warehouses,list);closeModal("warehouseModal");renderAll();
+});
+function openItemModal(){
+ $("itemForm").reset();$("itemEditId").value="";$("itemModalTitle").textContent="Add Inventory Item";openModal("itemModal");
+}
+function editItem(id){
+ const i=items().find(x=>x.id===id);if(!i)return;
+ $("itemEditId").value=id;$("itemName").value=i.name;$("itemSku").value=i.sku;$("itemCategory").value=i.category;
+ $("itemUnit").value=i.unit;$("itemReorder").value=i.reorderLevel;$("itemMinimum").value=i.minimumStock;
+ $("itemBrand").value=i.brand||"";$("itemStatus").value=i.status;$("itemDescription").value=i.description||"";
+ $("itemModalTitle").textContent="Edit Inventory Item";openModal("itemModal");
+}
+$("itemForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=$("itemEditId").value,list=items(),sku=$("itemSku").value.trim();
+ if(list.some(i=>i.sku.toLowerCase()===sku.toLowerCase()&&i.id!==id)){alert("Item SKU already exists.");return}
+ const obj={id:id||uid("IT"),name:$("itemName").value.trim(),sku,category:$("itemCategory").value,unit:$("itemUnit").value,reorderLevel:Number($("itemReorder").value),minimumStock:Number($("itemMinimum").value),brand:$("itemBrand").value.trim(),status:$("itemStatus").value,description:$("itemDescription").value};
+ const idx=list.findIndex(i=>i.id===id);if(idx>=0)list[idx]=obj;else list.unshift(obj);
+ write(K.items,list);closeModal("itemModal");renderAll();
+});
+function renderStock(){
+ const q=($("stockSearch")?.value||"").toLowerCase(),wh=$("stockWarehouseFilter")?.value||"",filter=$("stockAlertFilter")?.value||"";
+ const rows=[];
+ items().forEach(i=>{
+  const selectedLots=lots().filter(l=>l.itemId===i.id&&(!wh||l.warehouseId===wh));
+  if(!selectedLots.length&&wh)return;
+  const grouped=new Map();
+  selectedLots.forEach(l=>{
+   const key=l.warehouseId;
+   if(!grouped.has(key))grouped.set(key,{warehouseId:key,qty:0,value:0});
+   const g=grouped.get(key);g.qty+=Number(l.remainingQty||0);g.value+=Number(l.remainingQty||0)*Number(l.unitCost||0);
+  });
+  if(!selectedLots.length)grouped.set("",{warehouseId:"",qty:0,value:0});
+  grouped.forEach(g=>{
+   const level=g.qty<=0?"out":g.qty<=Number(i.reorderLevel||0)?"low":"normal";
+   rows.push({...i,...g,level});
+  });
+ });
+ const list=rows.filter(i=>(!q||[i.name,i.sku].join(" ").toLowerCase().includes(q))&&(!filter||i.level===filter));
+ $("stockTable").innerHTML=list.length?`<table><thead><tr><th>Item</th><th>Warehouse</th><th>Category</th><th>Batch Count</th><th>Available Stock</th><th>Reorder Level</th><th>Stock Status</th><th>Actions</th></tr></thead><tbody>${list.map(i=>`<tr><td><strong>${esc(i.name)}</strong><div class="muted">${esc(i.sku)}</div></td><td>${esc(i.warehouseId?whName(i.warehouseId):"—")}</td><td>${esc(i.category)}</td><td>${lots().filter(l=>l.itemId===i.id&&(!wh||l.warehouseId===wh)&&Number(l.remainingQty)>0).length}</td><td>${qtyFmt(i.qty)} ${esc(i.unit)}</td><td>${qtyFmt(i.reorderLevel)} ${esc(i.unit)}</td><td>${badge(i.level==="normal"?"Normal":i.level==="low"?"Low Stock":"Out of Stock")}</td><td><button class="btn btn-light btn-sm" onclick="viewItemLots('${esc(i.id)}','${esc(i.warehouseId)}')">Lots</button> <button class="btn btn-light btn-sm" onclick="editItem('${esc(i.id)}')">Edit</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No stock records found.</div>';
+}
+function viewItemLots(itemId,whId){
+ const i=items().find(x=>x.id===itemId);if(!i)return;
+ const list=lots().filter(l=>l.itemId===itemId&&(!whId||l.warehouseId===whId));
+ const rows=list.map(l=>`<tr><td>${esc(l.batch||"—")}</td><td>${esc(whName(l.warehouseId))}</td><td>${qtyFmt(l.receivedQty)}</td><td>${qtyFmt(l.remainingQty)}</td><td>${money(l.unitCost)}</td><td>${esc(l.receivedDate)}</td><td>${esc(l.source||"—")}</td></tr>`).join("");
+ alert("Item: "+i.name+"\n\n"+list.map(l=>`${l.batch}: ${qtyFmt(l.remainingQty)} ${i.unit} · ${money(l.unitCost)} per unit`).join("\n")||"No lot records");
+}
+function addStockLot(data){
+ const list=lots();
+ const lot={id:uid("LOT"),itemId:data.itemId,warehouseId:data.warehouseId,batch:data.batch||uid("BATCH"),receivedQty:Number(data.quantity),remainingQty:Number(data.quantity),unitCost:Number(data.rate),receivedDate:data.date||today(),source:data.source||"Manual Stock In",sourceId:data.sourceId||""};
+ list.push(lot);write(K.lots,list);
+ recordMovement({type:"Stock In",itemId:lot.itemId,warehouseId:lot.warehouseId,quantity:lot.receivedQty,unitCost:lot.unitCost,batch:lot.batch,reference:data.reference||lot.source,date:lot.receivedDate,sourceId:lot.sourceId});
+}
+function recordMovement(m){
+ const list=movements();list.unshift({id:uid("MOV"),date:m.date||today(),type:m.type,itemId:m.itemId,itemName:itemName(m.itemId),warehouseId:m.warehouseId,quantity:Number(m.quantity),unitCost:Number(m.unitCost||0),batch:m.batch||"",reference:m.reference||"",sourceId:m.sourceId||"",reason:m.reason||""});write(K.movements,list);
+}
+$("stockInForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const itemId=$("inItem").value,whId=$("inWarehouse").value,qty=Number($("inQty").value),rate=Number($("inRate").value);
+ if(!itemId||!whId||qty<=0||rate<0){alert("Enter valid stock-in details.");return}
+ addStockLot({itemId,warehouseId:whId,quantity:qty,rate,batch:$("inBatch").value,date:$("inDate").value,source:"Opening Balance / Adjustment",reference:$("inReason").value});
+ alert("Stock-in recorded successfully.");
+ $("stockInForm").reset();$("inDate").value=today();renderAll();
+});
+function importGRNs(showMessage=true){
+ const grns=read(K.grns,[]),imported=read(K.imported,[]);
+ let count=0;
+ grns.forEach(g=>{
+  const status=String(g.status??g.grnStatus??"").toLowerCase();
+  if(!["received","accepted","completed","approved","partially received"].includes(status))return;
+  const gid=String(g.id??g._id??g.grnNumber??"");
+  if(!gid||imported.includes(gid))return;
+  const lines=g.items??g.lines??g.receivedItems??g.products??[];
+  if(!Array.isArray(lines)||!lines.length)return;
+  let added=false;
+  lines.forEach(line=>{
+   const sku=String(line.sku??line.itemCode??line.code??"");
+   const name=String(line.itemName??line.name??line.description??"");
+   let item=items().find(i=>(sku&&String(i.sku||"").toLowerCase()===sku.toLowerCase())||(!sku&&name&&String(i.name||"").toLowerCase()===name.toLowerCase()));
+   if(!item&&name){
+    item={id:uid("IT"),name,sku:sku||uid("SKU"),category:line.category||"Construction Material",unit:line.unit||line.uom||"Piece",reorderLevel:0,minimumStock:0,status:"Active"};
+    const list=items();list.push(item);write(K.items,list);
+   }
+   if(!item)return;
+   const qty=Number(line.acceptedQty??line.receivedQty??line.quantityReceived??line.quantity??line.qty??0);
+   const rate=Number(line.unitPrice??line.rate??line.unitCost??line.price??0);
+   if(qty<=0)return;
+   const whId=String(g.warehouseId??g.storeId??g.warehouse??"")||activeWarehouses()[0]?.id;
+   if(!whId)return;
+   addStockLot({itemId:item.id,warehouseId:whId,quantity:qty,rate,batch:line.batchNumber??line.lotNumber??gid,date:g.receivedDate??g.date??today(),source:"GRN",sourceId:gid,reference:g.grnNumber??gid});
+   added=true;count++;
+  });
+  if(added){imported.push(gid);write(K.imported,imported)}
+ });
+ if(showMessage)alert(count?count+" GRN item line(s) imported into stock.":"No new compatible received GRN records found.");
+ renderAll();
+}
+function renderGRNs(){
+ const list=read(K.grns,[]),imported=read(K.imported,[]);
+ $("grnTable").innerHTML=list.length?`<table><thead><tr><th>GRN Reference</th><th>Vendor</th><th>Date</th><th>Status</th><th>Stock Sync</th></tr></thead><tbody>${list.map(g=>{
+ const id=String(g.id??g._id??g.grnNumber??"");
+ return `<tr><td><strong>${esc(g.grnNumber??g.reference??id)}</strong></td><td>${esc(g.vendorName??g.supplierName??"—")}</td><td>${esc(g.receivedDate??g.date??"—")}</td><td>${badge(g.status??"Unknown")}</td><td>${imported.includes(id)?badge("Imported"):badge("Not Imported")}</td></tr>`;
+ }).join("")}</tbody></table>`:'<div class="empty">No GRN records found. Create GRNs in the Procurement module, then sync them here.</div>';
+}
+function populateIssueItems(){
+ const whId=$("issueWarehouse").value;
+ const available=items().filter(i=>i.status==="Active"&&totalStock(i.id,whId)>0);
+ $("issueItem").innerHTML=available.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${qtyFmt(totalStock(i.id,whId))} ${esc(i.unit)}</option>`).join("")||'<option value="">No stock available</option>';
+ updateIssueAvailability();
+}
+function updateIssueAvailability(){
+ const id=$("issueItem").value,wh=$("issueWarehouse").value,i=items().find(x=>x.id===id);
+ $("issueAvailable").value=i?qtyFmt(totalStock(id,wh))+" "+i.unit:"";
+ const batches=lots().filter(l=>l.itemId===id&&l.warehouseId===wh&&Number(l.remainingQty)>0);
+ $("issueBatch").innerHTML='<option value="">FIFO (Automatic)</option>'+batches.map(l=>`<option value="${esc(l.id)}">${esc(l.batch)} · ${qtyFmt(l.remainingQty)} available</option>`).join("");
+}
+$("issueWarehouse").addEventListener("change",populateIssueItems);
+$("issueItem").addEventListener("change",updateIssueAvailability);
+function openIssueModal(){
+ $("issueForm").reset();$("issueDate").value=today();populateSelects();populateIssueItems();openModal("issueModal");
+}
+$("issueForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const whId=$("issueWarehouse").value,itemId=$("issueItem").value,qty=Number($("issueQty").value);
+ const available=totalStock(itemId,whId);
+ if(!whId||!itemId||qty<=0||qty>available){alert("Requested quantity exceeds available stock.");return}
+ const i=items().find(x=>x.id===itemId);
+ const list=issues();
+ list.unshift({
+  id:uid("MIN"),reference:"MIN-"+new Date().getFullYear()+"-"+String(list.length+1).padStart(4,"0"),
+  warehouseId:whId,itemId,itemName:i.name,itemSku:i.sku,unit:i.unit,quantity:qty,
+  project:$("issueProject").value.trim(),recipientType:$("issueToType").value,recipient:$("issueRecipient").value.trim(),
+  batchId:$("issueBatch").value||"",date:$("issueDate").value,boq:$("issueBOQ").value.trim(),
+  reason:$("issueReason").value.trim(),status:"Pending Approval",requestedBy:"Storekeeper",
+  createdAt:new Date().toISOString(),approvalHistory:[]
+ });
+ write(K.issues,list);closeModal("issueModal");renderAll();
+ alert("Material Issue Note submitted for approval. Stock has not been deducted yet.");
+});
+function renderIssues(){
+ const q=($("issueSearch")?.value||"").toLowerCase(),filter=$("issueFilter")?.value||"";
+ const list=issues().filter(i=>(!q||[i.reference,i.project,i.itemName,i.recipient].join(" ").toLowerCase().includes(q))&&(!filter||i.status===filter));
+ $("issueTable").innerHTML=list.length?`<table><thead><tr><th>MIN Reference</th><th>Project / Site</th><th>Item</th><th>Quantity</th><th>Recipient</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(i=>`<tr><td><strong>${esc(i.reference)}</strong></td><td>${esc(i.project)}</td><td>${esc(i.itemName)}</td><td>${qtyFmt(i.quantity)} ${esc(i.unit)}</td><td>${esc(i.recipient)}</td><td>${esc(i.date)}</td><td>${badge(i.status)}</td><td>${i.status==="Pending Approval"?`<button class="btn btn-success btn-sm" onclick="approveIssue('${esc(i.id)}')">Approve</button> <button class="btn btn-danger btn-sm" onclick="rejectIssue('${esc(i.id)}')">Reject</button>`:i.status==="Approved"?`<button class="btn btn-primary btn-sm" onclick="issueMaterial('${esc(i.id)}')">Issue Stock</button>`:`<button class="btn btn-light btn-sm" onclick="viewIssue('${esc(i.id)}')">View</button>`}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No material issue notes found.</div>';
+}
+function approveIssue(id){
+ const list=issues(),i=list.find(x=>x.id===id);if(!i)return;
+ if(i.status!=="Pending Approval")return;
+ if(totalStock(i.itemId,i.warehouseId)<i.quantity){alert("Insufficient stock. This request cannot be approved.");return}
+ if(!confirm("Approve this Material Issue Note?"))return;
+ i.status="Approved";i.approvedBy="Demo Project Manager";i.approvedAt=new Date().toISOString();
+ i.approvalHistory.push({action:"Approved",actor:i.approvedBy,date:i.approvedAt});
+ write(K.issues,list);renderAll();
+}
+function rejectIssue(id){
+ const list=issues(),i=list.find(x=>x.id===id);if(!i)return;
+ const reason=prompt("Enter rejection reason:");if(reason===null)return;
+ if(!reason.trim()){alert("Rejection reason is required.");return}
+ i.status="Rejected";i.rejectionReason=reason;i.approvalHistory.push({action:"Rejected",actor:"Demo Project Manager",date:new Date().toISOString(),reason});
+ write(K.issues,list);renderAll();
+}
+function issueMaterial(id){
+ const list=issues(),i=list.find(x=>x.id===id);if(!i||i.status!=="Approved")return;
+ if(totalStock(i.itemId,i.warehouseId)<i.quantity){alert("Stock has changed. Not enough stock to issue.");return}
+ if(!confirm("Confirm material issue and deduct stock?"))return;
+ const chosen=lots().filter(l=>l.itemId===i.itemId&&l.warehouseId===i.warehouseId&&Number(l.remainingQty)>0).sort((a,b)=>new Date(a.receivedDate)-new Date(b.receivedDate));
+ let remaining=i.quantity,cost=0;
+ for(const lot of chosen){
+  if(remaining<=0)break;
+  const take=Math.min(remaining,Number(lot.remainingQty));
+  lot.remainingQty=Number(lot.remainingQty)-take;
+  cost+=take*Number(lot.unitCost||0);remaining-=take;
+ }
+ if(remaining>0){alert("Could not allocate the full quantity. No issue was recorded.");return}
+ write(K.lots,lots());
+ i.status="Issued";i.issuedAt=new Date().toISOString();i.issuedBy="Storekeeper";i.issueValue=cost;
+ i.approvalHistory.push({action:"Material Issued",actor:i.issuedBy,date:i.issuedAt});
+ write(K.issues,list);
+ recordMovement({type:"Stock Out",itemId:i.itemId,warehouseId:i.warehouseId,quantity:i.quantity,unitCost:cost/i.quantity,reference:i.reference,date:today(),reason:i.reason});
+ renderAll();
+}
+function viewIssue(id){
+ const i=issues().find(x=>x.id===id);if(!i)return;
+ alert(`${i.reference}\n${i.itemName} · ${qtyFmt(i.quantity)} ${i.unit}\nProject: ${i.project}\nRecipient: ${i.recipient}\nStatus: ${i.status}\nReason: ${i.reason}`);
+}
+function saveValuationMethod(){write(K.valuation,$("valuationMethod").value)}
+function lotValuation(lotList,method){
+ const available=lotList.filter(l=>Number(l.remainingQty)>0);
+ const qty=available.reduce((s,l)=>s+Number(l.remainingQty),0);
+ if(!qty)return {qty:0,value:0,average:0};
+ if(method==="WAC"){
+  const value=available.reduce((s,l)=>s+Number(l.remainingQty)*Number(l.unitCost),0);
+  return {qty,value,average:value/qty};
+ }
+ let value=0;
+ available.sort((a,b)=>new Date(a.receivedDate)-new Date(b.receivedDate)).forEach(l=>value+=Number(l.remainingQty)*Number(l.unitCost));
+ return {qty,value,average:value/qty};
+}
+function calculateTotalValue(){
+ const method=read(K.valuation,"FIFO");
+ return items().reduce((sum,i)=>sum+lotValuation(lots().filter(l=>l.itemId===i.id),method).value,0);
+}
+function renderValuation(){
+ const method=$("valuationMethod").value||read(K.valuation,"FIFO");
+ const rows=items().map(i=>{
+  const result=lotValuation(lots().filter(l=>l.itemId===i.id),method);
+  return {...i,...result};
+ });
+ const qty=rows.reduce((s,i)=>s+i.qty,0),value=rows.reduce((s,i)=>s+i.value,0);
+ $("valQty").textContent=qtyFmt(qty);$("valValue").textContent=money(value);$("valAverage").textContent=money(qty?value/qty:0);
+ $("valuationTable").innerHTML=rows.length?`<table><thead><tr><th>Item</th><th>SKU</th><th>Available Quantity</th><th>Average Unit Cost</th><th>Stock Value</th></tr></thead><tbody>${rows.map(i=>`<tr><td><strong>${esc(i.name)}</strong></td><td>${esc(i.sku)}</td><td>${qtyFmt(i.qty)} ${esc(i.unit)}</td><td>${money(i.average)}</td><td><strong>${money(i.value)}</strong></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No inventory items.</div>';
+}
+function openAssetModal(){
+ $("assetForm").reset();$("assetEditId").value="";$("assetModalTitle").textContent="Add Asset";openModal("assetModal");
+}
+function editAsset(id){
+ const a=assets().find(x=>x.id===id);if(!a)return;
+ $("assetEditId").value=id;$("assetName").value=a.name;$("assetCode").value=a.code;$("assetCategory").value=a.category;
+ $("assetSerial").value=a.serial||"";$("assetPurchaseDate").value=a.purchaseDate||"";$("assetValue").value=a.value||0;
+ $("assetAssigned").value=a.assignedTo||"";$("assetCondition").value=a.condition;$("assetStatus").value=a.status;
+ $("assetMaintenance").value=a.maintenanceDate||"";$("assetNotes").value=a.notes||"";
+ $("assetModalTitle").textContent="Edit Asset";openModal("assetModal");
+}
+$("assetForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=$("assetEditId").value,list=assets(),code=$("assetCode").value.trim();
+ if(list.some(a=>a.code.toLowerCase()===code.toLowerCase()&&a.id!==id)){alert("Asset code already exists.");return}
+ const obj={id:id||uid("AST"),name:$("assetName").value.trim(),code,category:$("assetCategory").value,serial:$("assetSerial").value.trim(),purchaseDate:$("assetPurchaseDate").value,value:Number($("assetValue").value||0),assignedTo:$("assetAssigned").value.trim(),condition:$("assetCondition").value,status:$("assetStatus").value,maintenanceDate:$("assetMaintenance").value,notes:$("assetNotes").value};
+ const idx=list.findIndex(a=>a.id===id);if(idx>=0)list[idx]=obj;else list.unshift(obj);
+ write(K.assets,list);closeModal("assetModal");renderAll();
+});
+function renderAssets(){
+ const q=($("assetSearch")?.value||"").toLowerCase(),filter=$("assetStatusFilter")?.value||"";
+ const list=assets().filter(a=>(!q||[a.name,a.code,a.serial,a.assignedTo].join(" ").toLowerCase().includes(q))&&(!filter||a.status===filter));
+ $("assetTable").innerHTML=list.length?`<table><thead><tr><th>Asset</th><th>Code / Serial</th><th>Category</th><th>Assigned To</th><th>Condition</th><th>Status</th><th>Next Maintenance</th><th>Actions</th></tr></thead><tbody>${list.map(a=>`<tr><td><strong>${esc(a.name)}</strong><div class="muted">${money(a.value)}</div></td><td>${esc(a.code)}<div class="muted">${esc(a.serial)}</div></td><td>${esc(a.category)}</td><td>${esc(a.assignedTo||"Unassigned")}</td><td>${badge(a.condition)}</td><td>${badge(a.status)}</td><td>${esc(a.maintenanceDate||"—")}</td><td><button class="btn btn-light btn-sm" onclick="editAsset('${esc(a.id)}')">Edit</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No assets found.</div>';
+}
+function renderAnalytics(){
+ const rows=itemStockRows(),normal=rows.filter(i=>i.level==="normal").length,low=rows.filter(i=>i.level==="low").length,out=rows.filter(i=>i.level==="out").length,total=rows.length||1;
+ $("stockHealth").innerHTML=[
+  ["Normal Stock",normal,"#16834a"],["Low Stock",low,"#d97706"],["Out of Stock",out,"#dc2626"]
+ ].map(([label,n,color])=>`<div class="kpi-line"><strong>${label}</strong><span>${n} (${Math.round(n/total*100)}%)</span></div><div class="progress"><span style="width:${n/total*100}%;background:${color}"></span></div>`).join("");
+ const mov=movements(),inQty=mov.filter(m=>m.type==="Stock In").reduce((s,m)=>s+m.quantity,0),outQty=mov.filter(m=>m.type==="Stock Out").reduce((s,m)=>s+m.quantity,0),adjust=mov.filter(m=>m.type==="Adjustment Out").reduce((s,m)=>s+m.quantity,0);
+ $("movementStats").innerHTML=`<div class="kpi-line"><span>Stock Received</span><strong>${qtyFmt(inQty)}</strong></div><div class="kpi-line"><span>Material Issued</span><strong>${qtyFmt(outQty)}</strong></div><div class="kpi-line"><span>Adjustment / Wastage Out</span><strong>${qtyFmt(adjust)}</strong></div><div class="kpi-line"><span>Net Movement</span><strong>${qtyFmt(inQty-outQty-adjust)}</strong></div>`;
+ const itemTotals={};
+ issues().filter(i=>i.status==="Issued").forEach(i=>itemTotals[i.itemId]=(itemTotals[i.itemId]||0)+Number(i.quantity));
+ const fast=Object.entries(itemTotals).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ $("fastMoving").innerHTML=fast.length?`<table><thead><tr><th>Item</th><th>SKU</th><th>Total Issued</th></tr></thead><tbody>${fast.map(([id,q])=>`<tr><td>${esc(itemName(id))}</td><td>${esc(itemSku(id))}</td><td>${qtyFmt(q)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No issued materials yet.</div>';
+ const totalOut=mov.filter(m=>m.type==="Stock Out"||m.type==="Adjustment Out").reduce((s,m)=>s+m.quantity,0);
+ $("wastageStats").innerHTML=`<div class="kpi-line"><span>Recorded Stock Out</span><strong>${qtyFmt(totalOut)}</strong></div><div class="kpi-line"><span>Recorded Adjustment Out</span><strong>${qtyFmt(adjust)}</strong></div><div class="kpi-line"><span>Recorded Adjustment as % of Stock Out</span><strong>${totalOut?((adjust/totalOut)*100).toFixed(2)+"%":"—"}</strong></div><div class="muted" style="margin-top:12px">Wastage and shrinkage are only measured when a stock adjustment-out transaction is recorded. No unrecorded loss is estimated.</div>`;
+}
+function exportStock(){
+ const rows=[["Item","SKU","Warehouse","Quantity","Unit","Reorder Level","Status","Value"]];
+ items().forEach(i=>warehouses().forEach(w=>{
+  const q=totalStock(i.id,w.id),level=q<=0?"Out":q<=Number(i.reorderLevel)?"Low":"Normal";
+  rows.push([i.name,i.sku,w.name,q,i.unit,i.reorderLevel,level,lotValuation(lots().filter(l=>l.itemId===i.id&&l.warehouseId===w.id),read(K.valuation,"FIFO")).value]);
+ }));
+ downloadCSV(rows,"inventory-stock-register.csv");
+}
+function downloadCSV(rows,name){
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+init();
+if(window.lucide)lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

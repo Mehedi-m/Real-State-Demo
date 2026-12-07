@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance & KPI | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--red:#F3000E;--dark:#600D07;--bg:#F6F6F7;--border:#E5E5E5;--text:#252A34;--muted:#858B96;--sidebar:260px;--nav:72px}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+.navbar{height:var(--nav);position:fixed;top:0;left:0;right:0;z-index:100;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.nav-left,.nav-right{display:flex;align-items:center;gap:18px}.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--red);letter-spacing:-.7px}.brand p{font-size:11px;color:var(--muted);margin-top:3px}
+.page-info h3{font-size:15px}.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:#555}
+.avatar{width:34px;height:34px;background:#FCE8E9;color:var(--red);display:grid;place-items:center;font-weight:700}
+.user{display:flex;align-items:center;gap:9px}.user strong{font-size:12px;display:block}.user small{font-size:10px;color:var(--muted)}
+.mobile-toggle{display:none}
+.sidebar{position:fixed;top:var(--nav);bottom:0;left:0;width:var(--sidebar);background:#fff;border-right:1px solid var(--border);z-index:90;overflow-y:auto}
+.sidebar-inner{padding:20px 14px}.nav-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:1px;padding:12px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:2px 0;color:#626873;font-size:13px;font-weight:500}
+.nav-link svg{width:17px;height:17px}.nav-link:hover,.nav-link.active{background:#FFF0F0;color:var(--red)}
+.subnav{margin:2px 0 8px 28px;border-left:1px solid var(--border);padding-left:10px}
+.subnav a{display:block;padding:9px 10px;font-size:12px;color:#777}.subnav a.active,.subnav a:hover{color:var(--red);font-weight:600}
+.sidebar-user{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.sidebar-user strong{font-size:12px}.sidebar-user small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.main{margin-left:var(--sidebar);padding:calc(var(--nav) + 26px) 28px 40px}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:18px}.breadcrumb a{color:var(--red)}.breadcrumb svg{width:13px}
+.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}
+.heading h1{font-size:23px;letter-spacing:-.5px}.heading p{font-size:12px;color:var(--muted);margin-top:7px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;font-size:12px;font-weight:600;color:#4F5661;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:15px;height:15px}.btn-primary{background:var(--red);border-color:var(--red);color:#fff}.btn-primary:hover{background:var(--dark)}
+.btn-danger{color:var(--red);border-color:#F5C9CB}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--border);padding:18px}.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600}.stat-icon{width:34px;height:34px;background:#FFF0F0;color:var(--red);display:grid;place-items:center}.stat-icon svg{width:17px}
+.stat-value{font-size:25px;font-weight:700;margin-top:13px}.stat-note{font-size:10px;color:var(--muted);margin-top:5px}
+.panel{background:#fff;border:1px solid var(--border);margin-bottom:20px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head h3{font-size:14px}.panel-head p{font-size:11px;color:var(--muted);margin-top:4px}
+.panel-body{padding:18px 20px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);padding:0 20px;overflow-x:auto}
+.tab{background:none;border:0;padding:14px 2px;color:var(--muted);font-size:12px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-bottom-color:var(--red)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:190px}.search svg{position:absolute;left:11px;top:11px;width:15px;color:var(--muted)}
+.search input{width:100%;height:38px;padding:0 12px 0 34px}
+input,select,textarea{border:1px solid var(--border);background:#fff;padding:10px 11px;outline:none;font-size:12px;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--red)}
+.toolbar select{height:38px;min-width:140px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}
+th{text-align:left;background:#FAFAFA;color:#777;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:12px 14px;font-weight:700}
+td{padding:13px 14px;border-top:1px solid #EFEFEF;font-size:11px;vertical-align:middle}
+td strong{font-size:11px}td small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.badge{display:inline-flex;padding:5px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.badge-green{background:#E8F6ED;color:#26834A}.badge-yellow{background:#FFF3DC;color:#A66A00}.badge-red{background:#FCE8E9;color:var(--red)}.badge-gray{background:#F0F1F3;color:#707782}
+.score{font-weight:700}.score-high{color:#26834A}.score-mid{color:#A66A00}.score-low{color:var(--red)}
+.progress{height:6px;background:#EFEFEF;min-width:75px}.progress div{height:100%;background:var(--red)}
+.actions{display:flex;gap:6px}.action-btn{width:29px;height:29px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;color:#626873}.action-btn svg{width:14px}.action-btn:hover{color:var(--red);border-color:var(--red)}
+.empty{text-align:center;padding:42px 20px;color:var(--muted)}.empty svg{width:34px;height:34px;margin-bottom:10px}.empty h3{font-size:14px;color:var(--text);margin-bottom:6px}.empty p{font-size:11px;line-height:1.7}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi-card{border:1px solid var(--border);padding:16px}.kpi-card h4{font-size:13px;margin-bottom:7px}.kpi-card p{font-size:11px;color:var(--muted);line-height:1.5}
+.kpi-meta{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:12px;border-top:1px solid #EFEFEF;font-size:10px;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-bg.show{display:flex}.modal{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:15px}.modal-close{border:0;background:none;color:var(--muted)}
+.modal-body{padding:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:flex;flex-direction:column;gap:6px}.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%}.form-group textarea{resize:vertical;min-height:70px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:15px 20px;border-top:1px solid var(--border)}
+.rating-row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.rating-row strong{font-size:11px}.rating-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.notice{padding:12px 14px;background:#FFF4F4;border-left:3px solid var(--red);font-size:11px;color:#6E3B3D;line-height:1.6;margin-bottom:15px}
+.summary-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}
+.summary-item{padding:13px;background:#FAFAFA;border:1px solid var(--border)}.summary-item span{display:block;color:var(--muted);font-size:10px}.summary-item strong{display:block;font-size:17px;margin-top:6px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.show{transform:translateX(0)}.main{margin-left:0}.mobile-toggle{display:grid}.brand{width:auto;border:0}.page-info{display:none}}
+@media(max-width:650px){.navbar{padding:0 14px}.nav-right{gap:9px}.user>div:last-child{display:none}.main{padding:calc(var(--nav) + 20px) 14px 30px}.heading{flex-direction:column}.heading h1{font-size:21px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}.kpi-grid{grid-template-columns:1fr}.panel-head,.panel-body{padding:14px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.summary-box{grid-template-columns:1fr 1fr}.rating-row{grid-template-columns:1fr 1fr}.rating-row>:last-child{grid-column:1/-1}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <button class="icon-btn mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+    <div class="brand"><h2>ESTATE ERP</h2><p>Enterprise Resource Planning</p></div>
+    <div class="page-info"><h3>Human Resource Management</h3><p>People operations and workforce management</p></div>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i></button>
+    <div class="user"><div class="avatar">HR</div><div><strong>HR Administrator</strong><small>Human Resources</small></div></div>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <div class="nav-label">PEOPLE MANAGEMENT</div>
+    <a class="nav-link" href="hrms.html"><i data-lucide="users"></i>HRMS Overview</a>
+    <div class="subnav">
+      <a href="recruitment.html">Recruitment</a>
+      <a href="onboarding.html">Onboarding</a>
+      <a href="hrms.html?page=employees">Employee Master</a>
+      <a href="attendance.html">Attendance</a>
+      <a href="leave.html">Leave Management</a>
+      <a href="payroll.html">Payroll</a>
+      <a href="performance.html" class="active">Performance & KPI</a>
+      <a href="employee-self-service.html">Employee Self Service</a>
+    </div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link" href="chat-notice.html"><i data-lucide="megaphone"></i>Notices</a>
+    <a class="nav-link" href="hrms.html?page=meetings"><i data-lucide="calendar-days"></i>Meeting Rooms</a>
+    <a class="nav-link" href="hrms.html?page=analytics"><i data-lucide="chart-no-axes-combined"></i>HR Analytics</a>
+  </div>
+  <div class="sidebar-user"><div class="avatar">HR</div><div><strong>HR Administrator</strong><small>Administrator Account</small></div></div>
+</aside>
+
+<main class="main">
+  <div class="breadcrumb"><a href="hrms.html">HRMS</a><i data-lucide="chevron-right"></i><span>Performance & KPI</span></div>
+  <div class="heading">
+    <div><h1>Performance & KPI</h1><p>Set employee KPIs, run appraisal cycles and maintain performance review history.</p></div>
+    <button class="btn btn-primary" onclick="openReviewModal()"><i data-lucide="plus"></i>Start Appraisal</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Employees</span><div class="stat-icon"><i data-lucide="users"></i></div></div><div class="stat-value" id="totalEmployees">0</div><div class="stat-note">Employees in Employee Master</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Active Appraisals</span><div class="stat-icon"><i data-lucide="clipboard-list"></i></div></div><div class="stat-value" id="activeAppraisals">0</div><div class="stat-note">Reviews in progress</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Reviews Completed</span><div class="stat-icon"><i data-lucide="check-circle"></i></div></div><div class="stat-value" id="completedReviews">0</div><div class="stat-note">Submitted appraisal records</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Average Performance</span><div class="stat-icon"><i data-lucide="trending-up"></i></div></div><div class="stat-value" id="averageScore">—</div><div class="stat-note">Average of completed reviews</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="reviews" onclick="switchTab('reviews',this)">Appraisal Reviews</button>
+      <button class="tab" data-tab="kpis" onclick="switchTab('kpis',this)">KPI Setup</button>
+      <button class="tab" data-tab="cycles" onclick="switchTab('cycles',this)">Appraisal Cycles</button>
+    </div>
+    <div class="panel-head">
+      <div><h3 id="sectionTitle">Performance Review History</h3><p id="sectionDescription">View employee appraisal records and performance ratings.</p></div>
+      <button class="btn btn-primary" id="sectionAction" onclick="openReviewModal()"><i data-lucide="plus"></i>Start Appraisal</button>
+    </div>
+    <div class="panel-body" id="sectionContent"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Add Record</h3><button class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="modalSave">Save</button></div>
+  </div>
+</div>
+
+<script>
+const EMP_KEY='estateERP_employees';
+const KPI_KEY='estateERP_kpis';
+const CYCLE_KEY='estateERP_appraisalCycles';
+const REVIEW_KEY='estateERP_performanceReviews';
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let employees=read(EMP_KEY),kpis=read(KPI_KEY),cycles=read(CYCLE_KEY),reviews=read(REVIEW_KEY);
+let activeTab='reviews';
+
+const defaultKpis=[
+ {id:'KPI-001',name:'Task Completion',description:'Completes assigned tasks within agreed timelines.',category:'Productivity',weight:30,target:100,unit:'%',department:'All'},
+ {id:'KPI-002',name:'Work Quality',description:'Accuracy, quality and completeness of work.',category:'Quality',weight:30,target:100,unit:'%',department:'All'},
+ {id:'KPI-003',name:'Communication',description:'Clear communication and team collaboration.',category:'Behaviour',weight:20,target:100,unit:'%',department:'All'},
+ {id:'KPI-004',name:'Attendance & Punctuality',description:'Attendance consistency and punctuality.',category:'Discipline',weight:20,target:100,unit:'%',department:'All'}
+];
+function init(){
+ employees=read(EMP_KEY);
+ kpis=read(KPI_KEY);
+ cycles=read(CYCLE_KEY);
+ reviews=read(REVIEW_KEY);
+ if(!kpis.length){kpis=defaultKpis;write(KPI_KEY,kpis)}
+ if(!cycles.length){
+   cycles=[{id:'CYCLE-001',name:'Annual Performance Review 2026',period:'2026',startDate:'2026-01-01',endDate:'2026-12-31',status:'Active',createdAt:new Date().toISOString()}];
+   write(CYCLE_KEY,cycles);
+ }
+ renderAll();
+}
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function employee(id){return employees.find(x=>x.id===id)}
+function cycle(id){return cycles.find(x=>x.id===id)}
+function averageScore(review){
+ const items=review.ratings||[];
+ const totalWeight=items.reduce((s,x)=>s+Number(x.weight||0),0);
+ if(!totalWeight)return 0;
+ return items.reduce((s,x)=>s+(Number(x.rating||0)*Number(x.weight||0)),0)/totalWeight;
+}
+function scoreLabel(score){
+ if(score>=4.5)return 'Outstanding';
+ if(score>=3.5)return 'Exceeds Expectations';
+ if(score>=2.5)return 'Meets Expectations';
+ if(score>=1.5)return 'Needs Improvement';
+ return 'Unsatisfactory';
+}
+function scoreClass(score){return score>=3.5?'score-high':score>=2.5?'score-mid':'score-low'}
+function statusBadge(status){
+ const cls=status==='Completed'?'badge-green':status==='Active'?'badge-green':status==='In Progress'?'badge-yellow':status==='Draft'?'badge-gray':'badge-red';
+ return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+function renderAll(){renderStats();renderTab()}
+function renderStats(){
+ const done=reviews.filter(x=>x.status==='Completed');
+ const active=reviews.filter(x=>x.status==='In Progress'||x.status==='Draft');
+ const avg=done.length?done.reduce((s,x)=>s+averageScore(x),0)/done.length:0;
+ $('totalEmployees').textContent=employees.length;
+ $('activeAppraisals').textContent=active.length;
+ $('completedReviews').textContent=done.length;
+ $('averageScore').textContent=done.length?avg.toFixed(2)+'/5':'—';
+}
+function switchTab(tab,button){
+ activeTab=tab;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===button));
+ renderTab();
+}
+function renderTab(){
+ const title={
+ reviews:['Performance Review History','View employee appraisal records and performance ratings.','Start Appraisal'],
+ kpis:['KPI Configuration','Define measurable performance indicators and their weightage.','Add KPI'],
+ cycles:['Appraisal Cycles','Create and manage performance review periods.','Create Cycle']
+ }[activeTab];
+ $('sectionTitle').textContent=title[0];$('sectionDescription').textContent=title[1];
+ $('sectionAction').innerHTML=`<i data-lucide="plus"></i>${title[2]}`;
+ $('sectionAction').onclick=activeTab==='reviews'?openReviewModal:activeTab==='kpis'?openKpiModal:openCycleModal;
+ if(activeTab==='reviews')renderReviews();
+ if(activeTab==='kpis')renderKpis();
+ if(activeTab==='cycles')renderCycles();
+ lucide.createIcons();
+}
+function renderReviews(){
+ const rows=[...reviews].sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));
+ $('sectionContent').innerHTML=`
+ <div class="toolbar" style="margin-bottom:15px">
+  <div class="search"><i data-lucide="search"></i><input id="reviewSearch" placeholder="Search employee or appraisal..." oninput="filterReviews()"></div>
+  <select id="reviewStatus" onchange="filterReviews()"><option value="all">All Status</option><option>Draft</option><option>In Progress</option><option>Completed</option></select>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Appraisal Cycle</th><th>Review Date</th><th>Weighted Score</th><th>Performance Rating</th><th>Status</th><th>Action</th></tr></thead><tbody id="reviewRows"></tbody></table></div>`;
+ filterReviews();
+}
+function filterReviews(){
+ const q=($('reviewSearch')?.value||'').toLowerCase();
+ const status=$('reviewStatus')?.value||'all';
+ const rows=reviews.filter(r=>{
+  const e=employee(r.employeeId),c=cycle(r.cycleId);
+  return ((e?.name||'').toLowerCase().includes(q)||(c?.name||'').toLowerCase().includes(q))&&(status==='all'||r.status===status);
+ });
+ $('reviewRows').innerHTML=rows.length?rows.map(r=>{
+  const e=employee(r.employeeId),c=cycle(r.cycleId),score=averageScore(r);
+  return `<tr>
+   <td><strong>${esc(e?.name||'Unknown Employee')}</strong><small>${esc(e?.designation||'')} · ${esc(e?.department||'')}</small></td>
+   <td>${esc(c?.name||'Deleted Cycle')}</td>
+   <td>${formatDate(r.reviewDate||r.createdAt)}</td>
+   <td><strong class="score ${scoreClass(score)}">${r.status==='Completed'?score.toFixed(2)+'/5':'—'}</strong></td>
+   <td>${r.status==='Completed'?esc(scoreLabel(score)):'Not rated'}</td>
+   <td>${statusBadge(r.status)}</td>
+   <td><div class="actions"><button class="action-btn" title="View / Edit" onclick="editReview('${r.id}')"><i data-lucide="eye"></i></button><button class="action-btn" title="Delete" onclick="deleteReview('${r.id}')"><i data-lucide="trash-2"></i></button></div></td>
+  </tr>`;
+ }).join(''):'<tr><td colspan="7"><div class="empty"><i data-lucide="clipboard-list"></i><h3>No appraisal records</h3><p>Start an appraisal to record employee performance against the configured KPIs.</p></div></td></tr>';
+ lucide.createIcons();
+}
+function renderKpis(){
+ const total=kpis.reduce((s,k)=>s+Number(k.weight||0),0);
+ $('sectionContent').innerHTML=`
+ <div class="notice">KPI weights should total 100% for a standard appraisal. The weighted score is calculated automatically from each KPI rating.</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px"><strong style="font-size:12px">Configured KPIs (${kpis.length})</strong><span class="badge ${total===100?'badge-green':'badge-yellow'}">Total weight: ${total}%</span></div>
+ <div class="kpi-grid">${kpis.map(k=>`<article class="kpi-card">
+  <div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(k.name)}</h4><span class="badge badge-gray">${esc(k.category)}</span></div>
+  <p>${esc(k.description||'No description')}</p>
+  <div class="kpi-meta"><span>Weight: <strong>${Number(k.weight)}%</strong></span><span>Target: <strong>${esc(k.target)} ${esc(k.unit||'')}</strong></span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small style="color:var(--muted);font-size:10px">${esc(k.department||'All Departments')}</small><div class="actions"><button class="action-btn" onclick="editKpi('${k.id}')"><i data-lucide="edit"></i></button><button class="action-btn" onclick="deleteKpi('${k.id}')"><i data-lucide="trash-2"></i></button></div></div>
+ </article>`).join('')}</div>
+ ${kpis.length?'':'<div class="empty"><i data-lucide="target"></i><h3>No KPIs configured</h3><p>Create KPI indicators before starting an appraisal.</p></div>'}`;
+}
+function renderCycles(){
+ $('sectionContent').innerHTML=`
+ <div class="notice">Appraisal cycles define the period during which employee performance is reviewed. Select an active cycle when creating a new appraisal.</div>
+ <div class="table-wrap"><table><thead><tr><th>Cycle Name</th><th>Period</th><th>Start Date</th><th>End Date</th><th>Reviews</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${cycles.length?cycles.map(c=>`<tr>
+ <td><strong>${esc(c.name)}</strong></td><td>${esc(c.period||'—')}</td><td>${formatDate(c.startDate)}</td><td>${formatDate(c.endDate)}</td>
+ <td>${reviews.filter(r=>r.cycleId===c.id).length}</td><td>${statusBadge(c.status)}</td>
+ <td><div class="actions"><button class="action-btn" onclick="editCycle('${c.id}')"><i data-lucide="edit"></i></button><button class="action-btn" onclick="deleteCycle('${c.id}')"><i data-lucide="trash-2"></i></button></div></td>
+ </tr>`).join(''):'<tr><td colspan="7"><div class="empty"><h3>No appraisal cycles</h3><p>Create a cycle to organize employee reviews.</p></div></td></tr>'}
+ </tbody></table></div>`;
+}
+function formatDate(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?v:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+function openModal(title,html,save){
+ $('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modalSave').onclick=save;$('modalBg').classList.add('show');lucide.createIcons();
+}
+function closeModal(){$('modalBg').classList.remove('show')}
+function backdropClose(e){if(e.target===$('modalBg'))closeModal()}
+function formField(label,name,value='',type='text',placeholder=''){
+ return `<div class="form-group"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" placeholder="${placeholder}"></div>`;
+}
+function openKpiModal(id=null){
+ const old=kpis.find(x=>x.id===id);
+ openModal(old?'Edit KPI':'Create KPI',`<form id="kpiForm"><div class="form-grid">
+ ${formField('KPI Name','name',old?.name||'','','e.g. Sales Target Achievement')}
+ <div class="form-group"><label>Category</label><select name="category">${['Productivity','Quality','Behaviour','Discipline','Leadership','Customer Service','Other'].map(x=>`<option ${old?.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ ${formField('Weight (%)','weight',old?.weight??20,'number')}
+ ${formField('Target Value','target',old?.target??100,'number')}
+ <div class="form-group"><label>Target Unit</label><select name="unit">${['%','Points','Tasks','BDT','Days','Other'].map(x=>`<option ${old?.unit===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="form-group"><label>Department</label><select name="department"><option>All</option>${[...new Set(employees.map(e=>e.department).filter(Boolean))].map(x=>`<option ${old?.department===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+ <div class="form-group full"><label>Description</label><textarea name="description">${esc(old?.description||'')}</textarea></div>
+ </div></form>`,()=>{
+  const d=Object.fromEntries(new FormData($('kpiForm')).entries());
+  if(!d.name.trim()||!Number.isFinite(Number(d.weight))||Number(d.weight)<=0||Number(d.weight)>100){alert('Enter a KPI name and a weight between 1 and 100.');return}
+  d.weight=Number(d.weight);d.target=Number(d.target)||0;
+  if(old)Object.assign(old,d);else kpis.push({id:'KPI-'+Date.now(),...d});
+  write(KPI_KEY,kpis);closeModal();renderTab();
+ });
+}
+function editKpi(id){openKpiModal(id)}
+function deleteKpi(id){
+ if(reviews.some(r=>(r.ratings||[]).some(x=>x.kpiId===id))){alert('This KPI is used in an appraisal. Keep it to preserve review history.');return}
+ if(!confirm('Delete this KPI?'))return;
+ kpis=kpis.filter(x=>x.id!==id);write(KPI_KEY,kpis);renderTab();
+}
+function openCycleModal(id=null){
+ const old=cycles.find(x=>x.id===id);
+ openModal(old?'Edit Appraisal Cycle':'Create Appraisal Cycle',`<form id="cycleForm"><div class="form-grid">
+ <div class="form-group full"><label>Cycle Name</label><input name="name" value="${esc(old?.name||'')}" placeholder="e.g. Mid-Year Review 2027" required></div>
+ ${formField('Period / Year','period',old?.period||new Date().getFullYear(),'text','2027')}
+ ${formField('Start Date','startDate',old?.startDate||'','date')}
+ ${formField('End Date','endDate',old?.endDate||'','date')}
+ <div class="form-group"><label>Status</label><select name="status">${['Draft','Active','Completed'].map(x=>`<option ${old?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ </div></form>`,()=>{
+  const d=Object.fromEntries(new FormData($('cycleForm')).entries());
+  if(!d.name.trim()||!d.startDate||!d.endDate||d.endDate<d.startDate){alert('Enter a cycle name and valid start/end dates.');return}
+  if(old)Object.assign(old,d);else cycles.push({id:'CYCLE-'+Date.now(),...d,createdAt:new Date().toISOString()});
+  write(CYCLE_KEY,cycles);closeModal();renderTab();
+ });
+}
+function editCycle(id){openCycleModal(id)}
+function deleteCycle(id){
+ if(reviews.some(r=>r.cycleId===id)){alert('This cycle has appraisal records. Keep it to preserve review history.');return}
+ if(!confirm('Delete this appraisal cycle?'))return;
+ cycles=cycles.filter(x=>x.id!==id);write(CYCLE_KEY,cycles);renderTab();
+}
+function openReviewModal(id=null){
+ employees=read(EMP_KEY);
+ kpis=read(KPI_KEY);
+ cycles=read(CYCLE_KEY);
+ const old=reviews.find(x=>x.id===id);
+ const activeCycles=cycles.filter(c=>c.status==='Active'||c.id===old?.cycleId);
+ if(!employees.length){alert('No Employee Master records found. Add employees first.');return}
+ if(!kpis.length){alert('Please configure at least one KPI first.');return}
+ if(!activeCycles.length){alert('Create or activate an appraisal cycle first.');return}
+ const employeeOptions=employees.map(e=>`<option value="${esc(e.id)}" ${old?.employeeId===e.id?'selected':''}>${esc(e.name)} — ${esc(e.id)}</option>`).join('');
+ const cycleOptions=activeCycles.map(c=>`<option value="${esc(c.id)}" ${old?.cycleId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+ const ratingRows=kpis.map(k=>{
+  const previous=old?.ratings?.find(r=>r.kpiId===k.id);
+  return `<div class="rating-row">
+   <div><strong>${esc(k.name)}</strong><small>Weight: ${k.weight}%</small></div>
+   <select name="rating_${esc(k.id)}"><option value="">Not rated</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(previous?.rating)===n?'selected':''}>${n} — ${['','Unsatisfactory','Needs Improvement','Meets Expectations','Exceeds Expectations','Outstanding'][n]}</option>`).join('')}</select>
+   <input name="comment_${esc(k.id)}" value="${esc(previous?.comment||'')}" placeholder="KPI comment">
+  </div>`;
+ }).join('');
+ openModal(old?'Edit Appraisal':'Start Employee Appraisal',`<form id="reviewForm">
+ <div class="form-grid">
+ <div class="form-group"><label>Employee</label><select name="employeeId" required>${employeeOptions}</select></div>
+ <div class="form-group"><label>Appraisal Cycle</label><select name="cycleId" required>${cycleOptions}</select></div>
+ ${formField('Review Date','reviewDate',old?.reviewDate||new Date().toISOString().slice(0,10),'date')}
+ <div class="form-group"><label>Review Status</label><select name="status">${['Draft','In Progress','Completed'].map(x=>`<option ${old?.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ </div>
+ <div style="margin-top:18px"><strong style="font-size:12px">KPI Ratings</strong><p style="font-size:10px;color:var(--muted);margin:5px 0 8px">Rate each KPI from 1 (Unsatisfactory) to 5 (Outstanding). Weights come from KPI Setup.</p>${ratingRows}</div>
+ <div class="form-group" style="margin-top:15px"><label>Manager's Overall Comments</label><textarea name="comments" placeholder="Strengths, improvement areas and feedback...">${esc(old?.comments||'')}</textarea></div>
+ </form>`,()=>{
+  const form=$('reviewForm'),data=Object.fromEntries(new FormData(form).entries());
+  const ratings=kpis.map(k=>({kpiId:k.id,name:k.name,weight:Number(k.weight),rating:Number(data['rating_'+k.id])||0,comment:data['comment_'+k.id]||''}));
+  if(!data.employeeId||!data.cycleId){alert('Select an employee and appraisal cycle.');return}
+  if(data.status==='Completed'&&ratings.some(r=>!r.rating)){alert('Rate every KPI before completing the appraisal.');return}
+  const record={employeeId:data.employeeId,cycleId:data.cycleId,reviewDate:data.reviewDate,ratings,comments:data.comments,status:data.status,updatedAt:new Date().toISOString()};
+  if(old)Object.assign(old,record);else reviews.push({id:'REV-'+Date.now(),...record,createdAt:new Date().toISOString()});
+  write(REVIEW_KEY,reviews);closeModal();renderAll();renderTab();
+ });
+}
+function editReview(id){openReviewModal(id)}
+function deleteReview(id){
+ if(!confirm('Delete this appraisal record?'))return;
+ reviews=reviews.filter(x=>x.id!==id);write(REVIEW_KEY,reviews);renderAll();renderTab();
+}
+function toggleSidebar(){$('sidebar').classList.toggle('show')}
+document.addEventListener('click',e=>{
+ const sidebar=$('sidebar'),toggle=document.querySelector('.mobile-toggle');
+ if(toggle&&window.innerWidth<=900&&!sidebar.contains(e.target)&&!toggle.contains(e.target))sidebar.classList.remove('show');
+});
+window.addEventListener('storage',e=>{
+ if(e.key===EMP_KEY)init();
+});
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

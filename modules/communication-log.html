@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communication Log | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --primary:#F3000E;--dark-red:#600D07;--white:#fff;
+  --background:#F6F6F7;--border:#E5E5E5;--text:#252A34;
+  --muted:#858B96;--sidebar-width:260px;--navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button,a{font-family:inherit;text-decoration:none}
+button{cursor:pointer}
+.navbar{height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{color:var(--primary);font-size:21px;font-weight:700;letter-spacing:-.7px}
+.brand p{color:var(--muted);font-size:11px;margin-top:3px}
+.page-info h3{font-size:15px;font-weight:600}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.navbar-right{display:flex;align-items:center;gap:22px}
+.icon-button{background:transparent;border:0;color:#525966;display:flex;align-items:center;padding:5px}
+.icon-button svg{width:19px;height:19px}
+.sidebar{width:var(--sidebar-width);background:#fff;border-right:1px solid var(--border);position:fixed;top:var(--navbar-height);bottom:0;left:0;z-index:90;display:flex;flex-direction:column}
+.sidebar-content{padding:20px 14px;overflow-y:auto;flex:1}
+.sidebar-label{font-size:10px;color:#9CA3AF;font-weight:700;letter-spacing:1px;padding:14px 12px 8px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#626875;font-size:13px;margin-bottom:3px}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FFF0F0;color:var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:#FDE7E8;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.sidebar-user strong{font-size:12px;display:block}
+.sidebar-user small{font-size:10px;color:var(--muted)}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--navbar-height) + 28px) 28px 35px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:22px;font-weight:700}
+.page-heading p{color:var(--muted);font-size:12px;margin-top:6px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-danger{color:var(--primary);border-color:#F5C6C8}
+.btn:hover{opacity:.88}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat-card,.panel{background:#fff;border:1px solid var(--border)}
+.stat-card{padding:18px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:600}
+.stat-icon{width:34px;height:34px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:17px;height:17px}
+.stat-value{font-size:25px;font-weight:700;margin-top:12px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:4px}
+.panel{margin-bottom:18px}
+.panel-header{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-header h3{font-size:14px}
+.panel-header p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{padding:15px 18px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:11px;font-weight:600;color:#555D69}
+.field input,.field select,.field textarea,.filter-input{border:1px solid var(--border);padding:10px 11px;background:#fff;color:var(--text);outline:none;font-size:12px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus,.filter-input:focus{border-color:var(--primary)}
+.filter-input{max-width:260px}
+.filters select{border:1px solid var(--border);padding:9px 11px;background:#fff;font-size:12px;min-width:150px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th{text-align:left;background:#FAFAFA;color:#737B87;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:13px 17px;font-weight:700}
+td{padding:14px 17px;border-top:1px solid #F0F0F0;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#FCFCFC}
+.lead-name{font-weight:600}
+.sub-text{font-size:10px;color:var(--muted);margin-top:4px}
+.type-badge,.status-badge{display:inline-flex;align-items:center;padding:5px 8px;font-size:10px;font-weight:600;background:#F3F4F6;color:#596170}
+.type-call{background:#EAF2FF;color:#2459A6}
+.type-whatsapp{background:#E8F7ED;color:#217A43}
+.type-email{background:#F1ECFF;color:#6846A5}
+.type-meeting,.type-site-visit{background:#FFF2E6;color:#A85A13}
+.type-other{background:#F2F2F2;color:#555}
+.action-btn{border:0;background:transparent;color:#667085;padding:5px}
+.action-btn svg{width:16px;height:16px}
+.empty{text-align:center;padding:45px 20px;color:var(--muted)}
+.empty svg{width:35px;height:35px;margin-bottom:12px;color:#B9BEC7}
+.empty strong{display:block;color:var(--text);font-size:13px;margin-bottom:5px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:16px}
+.modal-body{padding:22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field.full{grid-column:1/-1}
+.field textarea{resize:vertical;min-height:100px}
+.modal-footer{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.close-btn{border:0;background:transparent;color:#667085}
+.close-btn svg{width:19px}
+.file-note{font-size:10px;color:var(--muted);line-height:1.5}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.detail-item label{font-size:10px;color:var(--muted);display:block;margin-bottom:6px}
+.detail-item p{font-size:12px;line-height:1.6;white-space:pre-wrap}
+.detail-item.full{grid-column:1/-1}
+.attachment{padding:10px;border:1px solid var(--border);font-size:11px;margin-top:6px;display:flex;gap:8px;align-items:center}
+.toast{position:fixed;right:22px;bottom:22px;background:#252A34;color:#fff;padding:13px 18px;font-size:12px;z-index:300;display:none}
+.toast.show{display:block}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.show{transform:translateX(0)}
+ .main{margin-left:0}
+ .brand{width:auto;border:0}
+ .page-info{display:none}
+ .mobile-toggle{display:flex!important}
+}
+@media(max-width:600px){
+ .navbar{padding:0 15px}.navbar-right{gap:10px}
+ .main{padding:calc(var(--navbar-height) + 20px) 14px 25px}
+ .page-heading{align-items:flex-start;flex-direction:column}
+ .stats{grid-template-columns:1fr 1fr;gap:9px}
+ .stat-card{padding:13px}.stat-value{font-size:21px}
+ .form-grid,.detail-grid{grid-template-columns:1fr}
+ .field.full,.detail-item.full{grid-column:auto}
+ .filters>*{width:100%;max-width:none}
+}
+.mobile-toggle{display:none}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+ <div class="navbar-left">
+  <button class="icon-button mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><h2>ESTATE ERP</h2><p>Real Estate Management System</p></div>
+  <div class="page-info"><h3>Communication Log</h3><p>CRM / Communication History</p></div>
+ </div>
+ <div class="navbar-right">
+  <button class="icon-button" title="Notifications"><i data-lucide="bell"></i></button>
+  <button class="icon-button" title="Settings"><i data-lucide="settings"></i></button>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="sidebar-content">
+  <div class="sidebar-label">MAIN MENU</div>
+  <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+  <div class="sidebar-label">HUMAN RESOURCES</div>
+  <a class="nav-link" href="hrms.html"><i data-lucide="users"></i> Employee Master</a>
+  <a class="nav-link" href="employee-self-service.html"><i data-lucide="user-round"></i> Employee Self Service</a>
+
+  <div class="sidebar-label">CRM & SALES</div>
+  <a class="nav-link" href="crm.html"><i data-lucide="target"></i> CRM Overview</a>
+  <a class="nav-link" href="crm.html?page=leads"><i data-lucide="users-round"></i> Lead Management</a>
+  <a class="nav-link" href="followups.html"><i data-lucide="calendar-clock"></i> Follow-ups</a>
+  <a class="nav-link active" href="communication-log.html"><i data-lucide="messages-square"></i> Communication Log</a>
+  <a class="nav-link" href="quotation-offer.html"><i data-lucide="file-text"></i> Quotations & Offers</a>
+  <a class="nav-link" href="booking.html"><i data-lucide="calendar-check"></i> Reservations</a>
+
+  <div class="sidebar-label">WORKPLACE</div>
+  <a class="nav-link" href="meeting-rooms.html"><i data-lucide="door-open"></i> Meeting Rooms</a>
+  <a class="nav-link" href="chat.html"><i data-lucide="message-circle"></i> Internal Chat</a>
+  <a class="nav-link" href="notices.html"><i data-lucide="megaphone"></i> Notices</a>
+ </div>
+ <div class="sidebar-user">
+  <div class="avatar">MH</div>
+  <div><strong>Mehedi Hasan</strong><small>Administrator</small></div>
+ </div>
+</aside>
+
+<main class="main">
+ <div class="page-heading">
+  <div><h1>Communication Log</h1><p>Track every interaction with buyers and sellers in one place.</p></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap">
+   <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+   <button class="btn btn-primary" onclick="openCreateModal()"><i data-lucide="plus"></i> Add Communication</button>
+  </div>
+ </div>
+
+ <section class="stats">
+  <div class="stat-card"><div class="stat-top">TOTAL COMMUNICATIONS <span class="stat-icon"><i data-lucide="messages-square"></i></span></div><div class="stat-value" id="totalCount">0</div><div class="stat-note">All recorded interactions</div></div>
+  <div class="stat-card"><div class="stat-top">CALLS <span class="stat-icon"><i data-lucide="phone"></i></span></div><div class="stat-value" id="callCount">0</div><div class="stat-note">Phone conversations</div></div>
+  <div class="stat-card"><div class="stat-top">MESSAGES & EMAILS <span class="stat-icon"><i data-lucide="mail"></i></span></div><div class="stat-value" id="messageCount">0</div><div class="stat-note">WhatsApp and email records</div></div>
+  <div class="stat-card"><div class="stat-top">MEETINGS & VISITS <span class="stat-icon"><i data-lucide="calendar"></i></span></div><div class="stat-value" id="meetingCount">0</div><div class="stat-note">Meetings and site visits</div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header">
+   <div><h3>Communication History</h3><p>All communication records linked with CRM leads</p></div>
+   <span class="sub-text" id="resultCount">0 records</span>
+  </div>
+  <div class="filters">
+   <input class="filter-input" id="searchInput" placeholder="Search lead, subject or notes..." oninput="renderTable()">
+   <select id="typeFilter" onchange="renderTable()">
+    <option value="">All Types</option><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option><option>Site Visit</option><option>Other</option>
+   </select>
+   <select id="leadFilter" onchange="renderTable()"><option value="">All Leads</option></select>
+   <select id="agentFilter" onchange="renderTable()"><option value="">All Agents</option></select>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Lead / Contact</th><th>Type</th><th>Subject</th><th>Date & Time</th><th>Assigned Agent</th><th>Outcome</th><th>Attachments</th><th>Action</th></tr></thead>
+    <tbody id="communicationTable"></tbody>
+   </table>
+   <div class="empty" id="emptyState" style="display:none"><i data-lucide="messages-square"></i><strong>No communication records found</strong><span>Add a communication or change your filters.</span></div>
+  </div>
+ </section>
+</main>
+
+<!-- CREATE MODAL -->
+<div class="modal-backdrop" id="createModal">
+ <div class="modal">
+  <div class="modal-header"><h2 id="formTitle">Add Communication</h2><button class="close-btn" onclick="closeModal('createModal')"><i data-lucide="x"></i></button></div>
+  <form id="communicationForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="field"><label for="leadId">CRM Lead *</label><select id="leadId" required></select></div>
+     <div class="field"><label for="type">Communication Type *</label><select id="type" required><option value="">Select type</option><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option><option>Site Visit</option><option>Other</option></select></div>
+     <div class="field full"><label for="subject">Subject / Purpose *</label><input id="subject" required maxlength="140" placeholder="e.g. Discussed 3-bedroom apartment requirements"></div>
+     <div class="field"><label for="date">Date *</label><input type="date" id="date" required></div>
+     <div class="field"><label for="time">Time *</label><input type="time" id="time" required></div>
+     <div class="field"><label for="agent">Assigned Agent *</label><select id="agent" required></select></div>
+     <div class="field"><label for="outcome">Outcome</label><select id="outcome"><option value="Completed">Completed</option><option value="Interested">Interested</option><option value="Follow-up Required">Follow-up Required</option><option value="No Response">No Response</option><option value="Not Interested">Not Interested</option><option value="Rescheduled">Rescheduled</option></select></div>
+     <div class="field full"><label for="notes">Communication Notes *</label><textarea id="notes" required placeholder="Write discussion summary, customer response and important details..."></textarea></div>
+     <div class="field full"><label for="attachments">Attachments</label><input type="file" id="attachments" multiple><span class="file-note">Demo limitation: selected file names, types and sizes are recorded. Actual files are not uploaded or stored.</span></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('createModal')">Cancel</button><button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Communication</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-backdrop" id="viewModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Communication Details</h2><button class="close-btn" onclick="closeModal('viewModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="viewContent"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('viewModal')">Close</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "estateERP_crmCommunications";
+const LEADS_KEY = "estateERP_crmLeads";
+const DEMO_AGENTS = [
+ "Mehedi Hasan","Rahim Ahmed","Nusrat Jahan",
+ "Sabbir Hossain","Tanvir Islam"
+];
+
+let communications = loadJSON(STORAGE_KEY, []);
+let leads = loadJSON(LEADS_KEY, []);
+
+function loadJSON(key, fallback){
+ try{
+  const value = JSON.parse(localStorage.getItem(key));
+  return Array.isArray(value) ? value : fallback;
+ }catch(error){return fallback;}
+}
+function saveCommunications(){
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(communications));
+}
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[char]));
+}
+function getLeadId(lead){return String(lead.id ?? lead._id ?? lead.leadId ?? "");}
+function getLeadName(lead){return lead.name || lead.fullName || lead.customerName || lead.contactName || "Unnamed Lead";}
+function getLeadPhone(lead){return lead.phone || lead.mobile || lead.phoneNumber || "";}
+function getLeadById(id){return leads.find(lead => getLeadId(lead) === String(id));}
+function getLeadLabel(lead){
+ return getLeadName(lead) + (getLeadPhone(lead) ? " · " + getLeadPhone(lead) : "");
+}
+function showToast(message){
+ const toast=document.getElementById("toast");
+ toast.textContent=message;toast.classList.add("show");
+ setTimeout(()=>toast.classList.remove("show"),2600);
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("show");}
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+function refreshLeads(){
+ leads=loadJSON(LEADS_KEY,[]);
+}
+function populateSelects(){
+ refreshLeads();
+ const leadOptions=leads.map(lead=>{
+  const id=getLeadId(lead);
+  return `<option value="${escapeHTML(id)}">${escapeHTML(getLeadLabel(lead))}</option>`;
+ }).join("");
+ document.getElementById("leadId").innerHTML =
+  `<option value="">Select a lead</option>${leadOptions}`;
+ document.getElementById("leadFilter").innerHTML =
+  `<option value="">All Leads</option>${leads.map(lead=>
+   `<option value="${escapeHTML(getLeadId(lead))}">${escapeHTML(getLeadName(lead))}</option>`
+  ).join("")}`;
+ const agents=[...new Set([...DEMO_AGENTS,...communications.map(item=>item.agent).filter(Boolean)])];
+ document.getElementById("agent").innerHTML =
+  `<option value="">Select agent</option>${agents.map(agent=>
+   `<option value="${escapeHTML(agent)}">${escapeHTML(agent)}</option>`
+  ).join("")}`;
+ document.getElementById("agentFilter").innerHTML =
+  `<option value="">All Agents</option>${agents.map(agent=>
+   `<option value="${escapeHTML(agent)}">${escapeHTML(agent)}</option>`
+  ).join("")}`;
+}
+function openCreateModal(){
+ populateSelects();
+ if(!leads.length){
+  showToast("No CRM leads found. Add a lead first in Lead Management.");
+  return;
+ }
+ document.getElementById("communicationForm").reset();
+ document.getElementById("date").value=new Date().toISOString().slice(0,10);
+ document.getElementById("time").value=new Date().toTimeString().slice(0,5);
+ document.getElementById("formTitle").textContent="Add Communication";
+ document.getElementById("createModal").classList.add("show");
+}
+document.getElementById("communicationForm").addEventListener("submit",function(event){
+ event.preventDefault();
+ refreshLeads();
+ const leadId=document.getElementById("leadId").value;
+ const lead=getLeadById(leadId);
+ if(!lead){showToast("Please select a valid CRM lead.");return;}
+ const files=[...document.getElementById("attachments").files].map(file=>({
+  name:file.name,type:file.type || "Unknown",size:file.size
+ }));
+ const record={
+  id:"COM-"+Date.now(),
+  leadId,
+  leadName:getLeadName(lead),
+  leadPhone:getLeadPhone(lead),
+  type:document.getElementById("type").value,
+  subject:document.getElementById("subject").value.trim(),
+  date:document.getElementById("date").value,
+  time:document.getElementById("time").value,
+  agent:document.getElementById("agent").value,
+  outcome:document.getElementById("outcome").value,
+  notes:document.getElementById("notes").value.trim(),
+  attachments:files,
+  createdAt:new Date().toISOString()
+ };
+ if(!record.subject || !record.notes){showToast("Please complete the required fields.");return;}
+ communications.unshift(record);
+ saveCommunications();
+ closeModal("createModal");
+ renderAll();
+ showToast("Communication saved successfully.");
+});
+
+function getTypeClass(type){
+ return "type-"+String(type||"other").toLowerCase().replace(/\s+/g,"-");
+}
+function formatDate(date){
+ if(!date)return "—";
+ const parsed=new Date(date+"T00:00:00");
+ return Number.isNaN(parsed.getTime())?date:parsed.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function renderStats(){
+ document.getElementById("totalCount").textContent=communications.length;
+ document.getElementById("callCount").textContent=communications.filter(x=>x.type==="Call").length;
+ document.getElementById("messageCount").textContent=communications.filter(x=>["WhatsApp","Email"].includes(x.type)).length;
+ document.getElementById("meetingCount").textContent=communications.filter(x=>["Meeting","Site Visit"].includes(x.type)).length;
+}
+function renderTable(){
+ const query=document.getElementById("searchInput").value.toLowerCase().trim();
+ const type=document.getElementById("typeFilter").value;
+ const leadId=document.getElementById("leadFilter").value;
+ const agent=document.getElementById("agentFilter").value;
+ const filtered=communications.filter(item=>{
+  const haystack=[item.leadName,item.leadPhone,item.subject,item.notes,item.agent,item.outcome].join(" ").toLowerCase();
+  return (!query||haystack.includes(query)) &&
+   (!type||item.type===type) &&
+   (!leadId||String(item.leadId)===leadId) &&
+   (!agent||item.agent===agent);
+ });
+ document.getElementById("resultCount").textContent=filtered.length+" records";
+ const tbody=document.getElementById("communicationTable");
+ const empty=document.getElementById("emptyState");
+ if(!filtered.length){
+  tbody.innerHTML="";empty.style.display="block";
+ }else{
+  empty.style.display="none";
+  tbody.innerHTML=filtered.map(item=>`
+   <tr>
+    <td><div class="lead-name">${escapeHTML(item.leadName)}</div><div class="sub-text">${escapeHTML(item.leadPhone||"No phone")}</div></td>
+    <td><span class="type-badge ${getTypeClass(item.type)}">${escapeHTML(item.type)}</span></td>
+    <td><div class="lead-name">${escapeHTML(item.subject)}</div><div class="sub-text">${escapeHTML(item.outcome||"")}</div></td>
+    <td>${formatDate(item.date)}<div class="sub-text">${escapeHTML(item.time||"")}</div></td>
+    <td>${escapeHTML(item.agent)}</td>
+    <td>${escapeHTML(item.outcome||"—")}</td>
+    <td>${(item.attachments||[]).length} file(s)</td>
+    <td>
+     <button class="action-btn" title="View details" onclick="viewCommunication('${item.id}')"><i data-lucide="eye"></i></button>
+     <button class="action-btn" title="Delete" onclick="deleteCommunication('${item.id}')"><i data-lucide="trash-2"></i></button>
+    </td>
+   </tr>`).join("");
+ }
+ if(window.lucide)lucide.createIcons();
+}
+function viewCommunication(id){
+ const item=communications.find(x=>x.id===id);
+ if(!item)return;
+ const attachments=(item.attachments||[]).length
+  ? item.attachments.map(file=>`<div class="attachment"><i data-lucide="paperclip"></i><div>${escapeHTML(file.name)}<div class="sub-text">${escapeHTML(file.type)} · ${Math.ceil(file.size/1024)} KB</div></div></div>`).join("")
+  : "<p>No attachments</p>";
+ document.getElementById("viewContent").innerHTML=`
+  <div class="detail-grid">
+   <div class="detail-item"><label>LEAD / CONTACT</label><p>${escapeHTML(item.leadName)}</p></div>
+   <div class="detail-item"><label>PHONE</label><p>${escapeHTML(item.leadPhone||"—")}</p></div>
+   <div class="detail-item"><label>COMMUNICATION TYPE</label><p>${escapeHTML(item.type)}</p></div>
+   <div class="detail-item"><label>DATE & TIME</label><p>${formatDate(item.date)} · ${escapeHTML(item.time||"")}</p></div>
+   <div class="detail-item"><label>ASSIGNED AGENT</label><p>${escapeHTML(item.agent)}</p></div>
+   <div class="detail-item"><label>OUTCOME</label><p>${escapeHTML(item.outcome||"—")}</p></div>
+   <div class="detail-item full"><label>SUBJECT</label><p>${escapeHTML(item.subject)}</p></div>
+   <div class="detail-item full"><label>NOTES</label><p>${escapeHTML(item.notes)}</p></div>
+   <div class="detail-item full"><label>ATTACHMENTS</label>${attachments}</div>
+  </div>`;
+ document.getElementById("viewModal").classList.add("show");
+ if(window.lucide)lucide.createIcons();
+}
+function deleteCommunication(id){
+ const item=communications.find(x=>x.id===id);
+ if(!item)return;
+ if(!confirm("Delete this communication record? This action cannot be undone."))return;
+ communications=communications.filter(x=>x.id!==id);
+ saveCommunications();renderAll();showToast("Communication record deleted.");
+}
+function exportCSV(){
+ if(!communications.length){showToast("No records to export.");return;}
+ const headers=["ID","Lead","Phone","Type","Subject","Date","Time","Agent","Outcome","Notes","Attachments"];
+ const rows=communications.map(item=>[
+  item.id,item.leadName,item.leadPhone,item.type,item.subject,item.date,item.time,
+  item.agent,item.outcome,item.notes,(item.attachments||[]).map(file=>file.name).join("; ")
+ ]);
+ const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download="estate-erp-communication-log.csv";link.click();
+ URL.revokeObjectURL(url);
+ showToast("CSV exported successfully.");
+}
+function renderAll(){
+ renderStats();renderTable();
+}
+document.addEventListener("click",function(event){
+ const sidebar=document.getElementById("sidebar");
+ const toggle=document.querySelector(".mobile-toggle");
+ if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){
+  sidebar.classList.remove("show");
+ }
+});
+populateSelects();
+renderAll();
+if(window.lucide)lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

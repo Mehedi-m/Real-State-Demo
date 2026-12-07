@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Management | EstateFlow ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f7f7f8;--border:#ececec;--text:#252525;--muted:#888;--green:#16834a;--orange:#bd7600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-size:18px;font-weight:800;color:var(--dark)}
+.brand-icon{width:35px;height:35px;background:var(--red);border-radius:9px;color:#fff;display:grid;place-items:center}
+.nav-label{font-size:10px;font-weight:800;color:#aaa;letter-spacing:1px;padding:15px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#626262;padding:11px 12px;border-radius:7px;margin:3px 0;font-size:13px}
+.nav a:hover,.nav a.active{background:#fff0f0;color:var(--red)}
+.nav a.active{font-weight:700;border-left:3px solid var(--red)}
+.nav i{width:17px;height:17px}
+.main{flex:1;min-width:0}
+.topbar{height:65px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.breadcrumb{color:#888;font-size:13px}.breadcrumb strong{color:#333}
+.user{display:flex;align-items:center;gap:9px;font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:#ffe5e5;color:var(--dark);display:grid;place-items:center;font-weight:800}
+.content{padding:27px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}.subtitle{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:#444;padding:9px 13px;border-radius:6px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.btn:hover{border-color:#f5a4a4}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.small{padding:6px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:9px;padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:#777}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat-value{font-size:23px;font-weight:800;margin-top:12px}
+.stat-note{font-size:11px;color:#999;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:18px}
+.panel-head{padding:16px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-weight:800;font-size:14px}
+.panel-body{padding:17px 19px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.field{height:36px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px;background:#fff;color:#444;outline:none;min-width:130px}
+.field:focus{border-color:var(--red)}.search{min-width:210px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:11px;color:#888;background:#fafafa;padding:12px 14px;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid #f1f1f1;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.item-name{font-weight:700;color:#333}.subtext{font-size:10px;color:#999;margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.badge.good{background:#e8f7ee;color:#16834a}
+.badge.low{background:#fff3df;color:#b76a00}
+.badge.danger{background:#ffe8e8;color:#c62828}
+.badge.info{background:#edf2ff;color:#405bb5}
+.badge.neutral{background:#eee;color:#666}
+.tabs{display:flex;gap:18px;overflow-x:auto}
+.tab{border:0;background:none;color:#888;padding:0 0 10px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-color:var(--red)}
+.empty{text-align:center;padding:35px;color:#999}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:5px;padding:6px;color:#666;display:grid;place-items:center}
+.modal-backdrop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:10px}
+.modal-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-content{padding:20px}.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #e5e5e5;border-radius:6px;padding:10px;outline:none;background:#fff}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red)}
+.form-group textarea{min-height:75px;resize:vertical}
+.section-label{font-size:12px;font-weight:800;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-box{padding:12px;border:1px solid var(--border);border-radius:7px}
+.detail-box label{font-size:10px;color:#999;display:block;margin-bottom:6px}
+.detail-box strong{font-size:13px}
+.timeline{border-left:2px solid #eee;margin:12px 0 0 6px;padding-left:18px}
+.timeline-item{position:relative;padding:0 0 17px}
+.timeline-item:before{content:"";position:absolute;left:-24px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.timeline-item strong{font-size:12px}.timeline-item p{font-size:11px;color:#888;margin:5px 0}
+.notice{padding:11px 13px;background:#fff8eb;border:1px solid #f5dfb5;border-radius:7px;color:#865500;font-size:11px;margin:12px 0;line-height:1.6}
+.toast{position:fixed;right:22px;bottom:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:7px;z-index:50;display:none;font-size:12px}
+.toast.show{display:block}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:22px 18px}}
+@media(max-width:700px){.sidebar{display:none}.topbar{padding:0 15px}.content{padding:18px 12px}.page-head{flex-direction:column}.panel-head{align-items:flex-start;flex-direction:column}.form-grid,.detail-grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:19px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateFlow ERP</div>
+  <div class="nav">
+    <div class="nav-label">MAIN MENU</div>
+    <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a href="projects.html"><i data-lucide="land-plot"></i> Projects</a>
+    <div class="nav-label">PROCUREMENT</div>
+    <a href="vendors.html"><i data-lucide="truck"></i> Vendors</a>
+    <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Requisitions</a>
+    <a href="purchase-orders.html"><i data-lucide="shopping-cart"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <div class="nav-label">INVENTORY</div>
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouse & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a href="material-issue.html"><i data-lucide="package-minus"></i> Material Issue Note</a>
+    <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+    <a class="active" href="asset-management.html"><i data-lucide="wrench"></i> Asset Management</a>
+    <a href="inventory-analytics.html"><i data-lucide="chart-no-axes-combined"></i> Inventory Analytics</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="breadcrumb">Inventory / <strong>Asset Management</strong></div>
+  <div class="user"><span class="avatar">M</span><span>Mehedi Hasan</span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div>
+      <h1>Asset Management</h1>
+      <div class="subtitle">Track tools, equipment, assignments and maintenance schedules.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn primary" onclick="openAssetModal()"><i data-lucide="plus"></i> Add Asset</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Assets</span><span class="stat-icon"><i data-lucide="boxes"></i></span></div><div class="stat-value" id="totalAssets">0</div><div class="stat-note">Registered tools and equipment</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Available Assets</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div><div class="stat-value" id="availableAssets">0</div><div class="stat-note">Ready for assignment</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Assigned Assets</span><span class="stat-icon"><i data-lucide="user-check"></i></span></div><div class="stat-value" id="assignedAssets">0</div><div class="stat-note">Currently in use</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Maintenance Due</span><span class="stat-icon"><i data-lucide="wrench"></i></span></div><div class="stat-value" id="maintenanceDue">0</div><div class="stat-note">Due or overdue maintenance</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="assets" onclick="switchTab('assets')">Asset Register</button>
+        <button class="tab" data-tab="assignments" onclick="switchTab('assignments')">Assignments</button>
+        <button class="tab" data-tab="maintenance" onclick="switchTab('maintenance')">Maintenance</button>
+      </div>
+      <div class="actions">
+        <button class="btn small" id="tabAction" onclick="openAssetModal()"><i data-lucide="plus"></i> Add Asset</button>
+      </div>
+    </div>
+
+    <div id="assetsPanel">
+      <div class="panel-body">
+        <div class="filters">
+          <input class="field search" id="assetSearch" placeholder="Search asset, serial or code..." oninput="render()">
+          <select class="field" id="assetCategory" onchange="render()"><option value="">All Categories</option></select>
+          <select class="field" id="assetStatus" onchange="render()">
+            <option value="">All Status</option><option>Available</option><option>Assigned</option><option>Under Maintenance</option><option>Retired</option>
+          </select>
+          <select class="field" id="assetProject" onchange="render()"><option value="">All Projects</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ASSET / CODE</th><th>CATEGORY</th><th>PROJECT / SITE</th><th>CONDITION</th><th>ASSIGNED TO</th><th>NEXT MAINTENANCE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+          <tbody id="assetTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="assignmentsPanel" style="display:none">
+      <div class="panel-body">
+        <div class="filters">
+          <input class="field search" id="assignmentSearch" placeholder="Search asset or employee..." oninput="renderAssignments()">
+          <select class="field" id="assignmentStatus" onchange="renderAssignments()"><option value="">All Assignments</option><option value="Active">Active</option><option value="Returned">Returned</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ASSET</th><th>ASSIGNED TO</th><th>PROJECT / SITE</th><th>ISSUE DATE</th><th>EXPECTED RETURN</th><th>RETURN DATE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+          <tbody id="assignmentTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="maintenancePanel" style="display:none">
+      <div class="panel-body">
+        <div class="filters">
+          <input class="field search" id="maintenanceSearch" placeholder="Search asset or maintenance..." oninput="renderMaintenance()">
+          <select class="field" id="maintenanceStatus" onchange="renderMaintenance()"><option value="">All Maintenance</option><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select>
+          <button class="btn primary" onclick="openMaintenanceModal()"><i data-lucide="plus"></i> Schedule Maintenance</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ASSET</th><th>MAINTENANCE TYPE</th><th>SCHEDULED DATE</th><th>PROVIDER / TECHNICIAN</th><th>COST</th><th>STATUS</th><th>ACTION</th></tr></thead>
+          <tbody id="maintenanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <div class="notice">Demo mode: asset records, assignments and maintenance schedules are stored in this browser using localStorage. This page does not create real employee permissions, accounting depreciation entries or external maintenance notifications.</div>
+</div>
+</main>
+</div>
+
+<!-- ASSET MODAL -->
+<div class="modal-backdrop" id="assetModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="assetModalTitle">Add Asset</h3><button class="icon-btn" onclick="closeModal('assetModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="assetId">
+    <div class="section-label">Asset Information</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Asset Name *</label><input id="aName" placeholder="e.g. Concrete Mixer"></div>
+      <div class="form-group"><label>Asset Code *</label><input id="aCode" placeholder="e.g. AST-001"></div>
+      <div class="form-group"><label>Category *</label><select id="aCategory"><option value="">Select category</option><option>Construction Equipment</option><option>Power Tools</option><option>Safety Equipment</option><option>Vehicles</option><option>Electrical Equipment</option><option>Survey Equipment</option><option>Office Equipment</option><option>Other</option></select></div>
+      <div class="form-group"><label>Serial Number</label><input id="aSerial" placeholder="Serial number"></div>
+      <div class="form-group"><label>Brand / Model</label><input id="aModel" placeholder="Brand and model"></div>
+      <div class="form-group"><label>Purchase Date</label><input type="date" id="aPurchaseDate"></div>
+      <div class="form-group"><label>Purchase Cost (৳)</label><input type="number" id="aCost" min="0" step="0.01"></div>
+      <div class="form-group"><label>Condition</label><select id="aCondition"><option>New</option><option>Good</option><option>Fair</option><option>Damaged</option></select></div>
+    </div>
+    <div class="section-label">Location & Maintenance</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project / Site</label><select id="aProject"><option value="">Not assigned to project</option></select></div>
+      <div class="form-group"><label>Storage Location</label><input id="aLocation" placeholder="e.g. Main Store"></div>
+      <div class="form-group"><label>Maintenance Interval (Days)</label><input type="number" id="aInterval" min="0" value="90"></div>
+      <div class="form-group"><label>Next Maintenance Date</label><input type="date" id="aNextMaintenance"></div>
+      <div class="form-group"><label>Status</label><select id="aStatus"><option>Available</option><option>Under Maintenance</option><option>Retired</option></select></div>
+      <div class="form-group full"><label>Description / Notes</label><textarea id="aNotes" placeholder="Asset details, specifications or notes..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('assetModal')">Cancel</button><button class="btn primary" onclick="saveAsset()">Save Asset</button></div>
+</div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-backdrop" id="assignModal">
+<div class="modal">
+  <div class="modal-head"><h3>Assign Asset</h3><button class="icon-btn" onclick="closeModal('assignModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="assignAssetId">
+    <div class="form-grid">
+      <div class="form-group full"><label>Asset</label><input id="assignAssetName" disabled></div>
+      <div class="form-group"><label>Assigned To *</label><input id="assignPerson" placeholder="Employee or contractor name"></div>
+      <div class="form-group"><label>Employee / Contractor ID</label><input id="assignPersonId" placeholder="Optional ID"></div>
+      <div class="form-group"><label>Project / Site</label><select id="assignProject"><option value="">Select project</option></select></div>
+      <div class="form-group"><label>Issue Date *</label><input type="date" id="assignDate"></div>
+      <div class="form-group"><label>Expected Return Date</label><input type="date" id="assignReturn"></div>
+      <div class="form-group full"><label>Assignment Notes</label><textarea id="assignNotes" placeholder="Purpose, condition at issue, accessories..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('assignModal')">Cancel</button><button class="btn primary" onclick="saveAssignment()">Confirm Assignment</button></div>
+</div>
+</div>
+
+<!-- MAINTENANCE MODAL -->
+<div class="modal-backdrop" id="maintenanceModal">
+<div class="modal">
+  <div class="modal-head"><h3>Schedule Maintenance</h3><button class="icon-btn" onclick="closeModal('maintenanceModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="maintenanceId">
+    <div class="form-grid">
+      <div class="form-group full"><label>Asset *</label><select id="mAsset"><option value="">Select asset</option></select></div>
+      <div class="form-group"><label>Maintenance Type *</label><select id="mType"><option>Routine Service</option><option>Inspection</option><option>Repair</option><option>Calibration</option><option>Safety Check</option><option>Other</option></select></div>
+      <div class="form-group"><label>Scheduled Date *</label><input type="date" id="mDate"></div>
+      <div class="form-group"><label>Technician / Provider</label><input id="mProvider" placeholder="Technician or service provider"></div>
+      <div class="form-group"><label>Estimated / Actual Cost (৳)</label><input type="number" id="mCost" min="0" step="0.01" value="0"></div>
+      <div class="form-group"><label>Status</label><select id="mStatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select></div>
+      <div class="form-group"><label>Next Maintenance Date</label><input type="date" id="mNextDate"></div>
+      <div class="form-group full"><label>Work Details / Remarks</label><textarea id="mNotes" placeholder="Describe the maintenance work..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('maintenanceModal')">Cancel</button><button class="btn primary" onclick="saveMaintenance()">Save Schedule</button></div>
+</div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal">
+  <div class="modal-head"><h3>Asset Details</h3><button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content" id="detailContent"></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY={
+ assets:"estateERP_assets",
+ assignments:"estateERP_assetAssignments",
+ maintenance:"estateERP_assetMaintenance",
+ employees:"estateERP_employees",
+ projects:"estateERP_projects"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"৳"+(Number(v)||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-GB"):"—";
+let activeTab="assets";
+
+function assets(){return read(KEY.assets,[])}
+function assignments(){return read(KEY.assignments,[])}
+function maintenances(){return read(KEY.maintenance,[])}
+function projects(){return read(KEY.projects,[])}
+function employees(){return read(KEY.employees,[])}
+function assetId(a){return String(a.id??a._id??"")}
+function assetName(a){return a.name||a.assetName||"Unnamed Asset"}
+function assetCode(a){return a.code||a.assetCode||"—"}
+function projectName(p){return p.name||p.projectName||p.title||"Unnamed Project"}
+function projectId(p){return String(p.id??p._id??p.projectId??"")}
+function getProject(id){return projects().find(p=>projectId(p)===String(id))}
+function getAsset(id){return assets().find(a=>assetId(a)===String(id))}
+function getActiveAssignment(id){return assignments().find(x=>String(x.assetId)===String(id)&&x.status==="Active")}
+function projectLabel(id){const p=getProject(id);return p?projectName(p):"—"}
+function statusBadge(status){
+  const cls=status==="Available"||status==="Returned"||status==="Completed"?"good":
+    status==="Assigned"||status==="Scheduled"?"info":
+    status==="Under Maintenance"||status==="In Progress"?"low":
+    status==="Retired"||status==="Cancelled"?"neutral":"danger";
+  return `<span class="badge ${cls}">${esc(status||"—")}</span>`;
+}
+
+function seed(){
+  if(localStorage.getItem(KEY.assets)!==null)return;
+  const demo=[
+    {id:"AST-001",code:"AST-001",name:"Concrete Mixer",category:"Construction Equipment",serial:"CM-2025-001",model:"Crown 350L",purchaseDate:"2025-03-10",cost:85000,condition:"Good",projectId:"",location:"Main Store",maintenanceInterval:90,nextMaintenance:"2026-12-15",status:"Available",notes:"Site concrete mixing equipment."},
+    {id:"AST-002",code:"AST-002",name:"Electric Drill Machine",category:"Power Tools",serial:"DR-2025-018",model:"Bosch GSB",purchaseDate:"2025-05-20",cost:12500,condition:"Good",projectId:"",location:"Tool Store",maintenanceInterval:60,nextMaintenance:"2026-12-05",status:"Assigned",notes:"Portable drill."},
+    {id:"AST-003",code:"AST-003",name:"Total Station",category:"Survey Equipment",serial:"TS-2025-007",model:"Leica TS07",purchaseDate:"2025-01-12",cost:450000,condition:"Good",projectId:"",location:"Survey Store",maintenanceInterval:180,nextMaintenance:"2027-01-10",status:"Available",notes:"Survey and measurement equipment."},
+    {id:"AST-004",code:"AST-004",name:"Safety Harness Set",category:"Safety Equipment",serial:"SH-2025-040",model:"SafetyPro",purchaseDate:"2025-07-01",cost:18000,condition:"Fair",projectId:"",location:"Safety Store",maintenanceInterval:30,nextMaintenance:"2026-11-20",status:"Under Maintenance",notes:"Inspection required before next use."}
+  ];
+  write(KEY.assets,demo);
+  write(KEY.assignments,[
+    {id:uid(),assetId:"AST-002",person:"Rahim Ahmed",personId:"EMP-002",projectId:"",issueDate:"2026-11-20",expectedReturn:"2026-12-20",returnDate:"",status:"Active",notes:"Assigned for electrical work."}
+  ]);
+  write(KEY.maintenance,[
+    {id:uid(),assetId:"AST-004",type:"Safety Check",date:"2026-11-20",provider:"Internal Maintenance Team",cost:0,status:"Scheduled",nextDate:"2026-12-20",notes:"Inspect harness and safety hooks."}
+  ]);
+}
+
+function populateSelects(){
+  const ps=projects();
+  const projectOptions=ps.map(p=>`<option value="${esc(projectId(p))}">${esc(projectName(p))}</option>`).join("");
+  $("aProject").innerHTML='<option value="">Not assigned to project</option>'+projectOptions;
+  $("assignProject").innerHTML='<option value="">Select project</option>'+projectOptions;
+  $("assetProject").innerHTML='<option value="">All Projects</option>'+projectOptions;
+
+  const cats=[...new Set(assets().map(a=>a.category).filter(Boolean))];
+  const old=$("assetCategory").value;
+  $("assetCategory").innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("assetCategory").value=old;
+
+  const oldAsset=$("mAsset").value;
+  $("mAsset").innerHTML='<option value="">Select asset</option>'+assets().filter(a=>a.status!=="Retired").map(a=>`<option value="${esc(assetId(a))}">${esc(assetName(a))} (${esc(assetCode(a))})</option>`).join("");
+  $("mAsset").value=oldAsset;
+}
+
+function renderStats(){
+  const list=assets();
+  const active=assignments().filter(a=>a.status==="Active");
+  const due= list.filter(a=>a.status!=="Retired"&&a.nextMaintenance&&a.nextMaintenance<=today());
+  $("totalAssets").textContent=list.length;
+  $("availableAssets").textContent=list.filter(a=>a.status==="Available").length;
+  $("assignedAssets").textContent=active.length;
+  $("maintenanceDue").textContent=due.length;
+}
+
+function render(){
+  populateSelects();
+  renderStats();
+  const search=$("assetSearch").value.toLowerCase().trim();
+  const category=$("assetCategory").value;
+  const status=$("assetStatus").value;
+  const project=$("assetProject").value;
+  const list=assets().filter(a=>{
+    const assigned=getActiveAssignment(assetId(a));
+    const text=[assetName(a),assetCode(a),a.serial,a.category,a.model,assigned?.person].join(" ").toLowerCase();
+    return (!search||text.includes(search))&&(!category||a.category===category)&&(!status||a.status===status)&&(!project||String(a.projectId||"")===project);
+  });
+  $("assetTable").innerHTML=list.length?list.map(a=>{
+    const assigned=getActiveAssignment(assetId(a));
+    return `<tr>
+      <td><div class="item-name">${esc(assetName(a))}</div><div class="subtext">${esc(assetCode(a))} · ${esc(a.serial||"No serial")}</div></td>
+      <td>${esc(a.category||"—")}</td>
+      <td>${esc(projectLabel(a.projectId))}<div class="subtext">${esc(a.location||"")}</div></td>
+      <td>${esc(a.condition||"—")}</td>
+      <td>${assigned?esc(assigned.person):"—"}</td>
+      <td>${dateText(a.nextMaintenance)}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td><div style="display:flex;gap:5px">
+        <button class="icon-btn" title="View" onclick="viewAsset('${esc(assetId(a))}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Edit" onclick="editAsset('${esc(assetId(a))}')"><i data-lucide="pencil"></i></button>
+        ${a.status==="Available"?`<button class="icon-btn" title="Assign" onclick="openAssignModal('${esc(assetId(a))}')"><i data-lucide="user-plus"></i></button>`:""}
+      </div></td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="8"><div class="empty">No assets found.</div></td></tr>';
+  renderAssignments();
+  renderMaintenance();
+  lucide.createIcons();
+}
+
+function switchTab(tab){
+  activeTab=tab;
+  ["assets","assignments","maintenance"].forEach(t=>{
+    $(t+"Panel").style.display=t===tab?"block":"none";
+    document.querySelector(`[data-tab="${t}"]`).classList.toggle("active",t===tab);
+  });
+  $("tabAction").style.display=tab==="assets"?"inline-flex":"none";
+  $("tabAction").innerHTML=tab==="assets"?'<i data-lucide="plus"></i> Add Asset':"";
+  lucide.createIcons();
+}
+
+function openAssetModal(){
+  $("assetModalTitle").textContent="Add Asset";
+  $("assetId").value="";
+  ["aName","aCode","aSerial","aModel","aPurchaseDate","aCost","aLocation","aNextMaintenance","aNotes"].forEach(id=>$(id).value="");
+  $("aCategory").value="";
+  $("aCondition").value="New";
+  $("aProject").value="";
+  $("aInterval").value=90;
+  $("aStatus").value="Available";
+  $("aStatus").disabled=false;
+  $("assetModal").classList.add("show");
+}
+function editAsset(id){
+  const a=getAsset(id);if(!a)return;
+  $("assetModalTitle").textContent="Edit Asset";
+  $("assetId").value=assetId(a);
+  $("aName").value=assetName(a);
+  $("aCode").value=assetCode(a);
+  $("aCategory").value=a.category||"";
+  $("aSerial").value=a.serial||"";
+  $("aModel").value=a.model||"";
+  $("aPurchaseDate").value=a.purchaseDate||"";
+  $("aCost").value=a.cost||0;
+  $("aCondition").value=a.condition||"Good";
+  $("aProject").value=a.projectId||"";
+  $("aLocation").value=a.location||"";
+  $("aInterval").value=a.maintenanceInterval??90;
+  $("aNextMaintenance").value=a.nextMaintenance||"";
+  $("aStatus").value=a.status||"Available";
+  $("aStatus").disabled=!!getActiveAssignment(id);
+  $("aNotes").value=a.notes||"";
+  $("assetModal").classList.add("show");
+}
+
+function saveAsset(){
+  const id=$("assetId").value;
+  const name=$("aName").value.trim();
+  const code=$("aCode").value.trim();
+  const category=$("aCategory").value;
+  if(!name||!code||!category){showToast("Asset name, code and category are required.");return}
+  const list=assets();
+  if(list.some(a=>String(a.code||a.assetCode).toLowerCase()===code.toLowerCase()&&assetId(a)!==id)){
+    showToast("Asset code already exists.");return;
+  }
+  const old=id?getAsset(id):null;
+  const assigned=old?getActiveAssignment(id):null;
+  const asset={
+    ...(old||{}),
+    id:id||uid(),code,name,category,
+    serial:$("aSerial").value.trim(),
+    model:$("aModel").value.trim(),
+    purchaseDate:$("aPurchaseDate").value,
+    cost:Number($("aCost").value)||0,
+    condition:$("aCondition").value,
+    projectId:$("aProject").value,
+    location:$("aLocation").value.trim(),
+    maintenanceInterval:Number($("aInterval").value)||0,
+    nextMaintenance:$("aNextMaintenance").value,
+    status:assigned?"Assigned":$("aStatus").value,
+    notes:$("aNotes").value.trim(),
+    updatedAt:new Date().toISOString()
+  };
+  if(old)write(KEY.assets,list.map(a=>assetId(a)===id?asset:a));
+  else write(KEY.assets,[...list,asset]);
+  closeModal("assetModal");render();showToast(old?"Asset updated.":"Asset registered.");
+}
+
+function openAssignModal(id){
+  const a=getAsset(id);
+  if(!a||a.status!=="Available"){showToast("This asset is not available for assignment.");return}
+  $("assignAssetId").value=id;
+  $("assignAssetName").value=assetName(a)+" ("+assetCode(a)+")";
+  $("assignPerson").value="";
+  $("assignPersonId").value="";
+  $("assignProject").value=a.projectId||"";
+  $("assignDate").value=today();
+  $("assignReturn").value="";
+  $("assignNotes").value="";
+  $("assignModal").classList.add("show");
+}
+
+function saveAssignment(){
+  const id=$("assignAssetId").value;
+  const a=getAsset(id);
+  const person=$("assignPerson").value.trim();
+  const issueDate=$("assignDate").value;
+  if(!a||!person||!issueDate){showToast("Select an asset, assignee and issue date.");return}
+  if(a.status!=="Available"||getActiveAssignment(id)){showToast("Asset is no longer available.");return}
+  const record={
+    id:uid(),assetId:id,person,
+    personId:$("assignPersonId").value.trim(),
+    projectId:$("assignProject").value,
+    issueDate,expectedReturn:$("assignReturn").value,
+    returnDate:"",status:"Active",
+    notes:$("assignNotes").value.trim(),
+    createdAt:new Date().toISOString()
+  };
+  write(KEY.assignments,[record,...assignments()]);
+  write(KEY.assets,assets().map(x=>assetId(x)===id?{...x,status:"Assigned",projectId:record.projectId||x.projectId}:x));
+  closeModal("assignModal");render();showToast("Asset assigned successfully.");
+}
+
+function returnAsset(assignmentId){
+  const list=assignments();
+  const record=list.find(a=>a.id===assignmentId);
+  if(!record||record.status!=="Active")return;
+  if(!confirm("Confirm that this asset has been returned?"))return;
+  write(KEY.assignments,list.map(a=>a.id===assignmentId?{...a,status:"Returned",returnDate:today()}:a));
+  const asset=getAsset(record.assetId);
+  if(asset){
+    const nextStatus=asset.condition==="Damaged"?"Under Maintenance":"Available";
+    write(KEY.assets,assets().map(a=>assetId(a)===record.assetId?{...a,status:nextStatus}:a));
+  }
+  render();showToast("Asset return recorded.");
+}
+
+function renderAssignments(){
+  if(!$("assignmentTable"))return;
+  const search=$("assignmentSearch").value.toLowerCase().trim();
+  const status=$("assignmentStatus").value;
+  const list=assignments().filter(a=>{
+    const asset=getAsset(a.assetId);
+    const text=[asset?assetName(asset):"",asset?assetCode(asset):"",a.person,a.personId,projectLabel(a.projectId)].join(" ").toLowerCase();
+    return (!search||text.includes(search))&&(!status||a.status===status);
+  }).sort((a,b)=>String(b.issueDate).localeCompare(String(a.issueDate)));
+  $("assignmentTable").innerHTML=list.length?list.map(a=>{
+    const asset=getAsset(a.assetId);
+    return `<tr>
+      <td><div class="item-name">${esc(asset?assetName(asset):"Deleted Asset")}</div><div class="subtext">${esc(asset?assetCode(asset):"")}</div></td>
+      <td>${esc(a.person)}<div class="subtext">${esc(a.personId||"")}</div></td>
+      <td>${esc(projectLabel(a.projectId))}</td>
+      <td>${dateText(a.issueDate)}</td><td>${dateText(a.expectedReturn)}</td><td>${dateText(a.returnDate)}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>${a.status==="Active"?`<button class="btn small" onclick="returnAsset('${esc(a.id)}')">Return Asset</button>`:"—"}</td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="8"><div class="empty">No assignment records found.</div></td></tr>';
+}
+
+function openMaintenanceModal(){
+  $("maintenanceId").value="";
+  $("mAsset").value="";
+  $("mType").value="Routine Service";
+  $("mDate").value=today();
+  $("mProvider").value="";
+  $("mCost").value=0;
+  $("mStatus").value="Scheduled";
+  $("mNextDate").value="";
+  $("mNotes").value="";
+  $("maintenanceModal").classList.add("show");
+}
+
+function saveMaintenance(){
+  const id=$("maintenanceId").value;
+  const asset=getAsset($("mAsset").value);
+  const date=$("mDate").value;
+  if(!asset||!date){showToast("Select an asset and maintenance date.");return}
+  const record={
+    id:id||uid(),assetId:assetId(asset),
+    type:$("mType").value,date,
+    provider:$("mProvider").value.trim(),
+    cost:Number($("mCost").value)||0,
+    status:$("mStatus").value,
+    nextDate:$("mNextDate").value,
+    notes:$("mNotes").value.trim(),
+    updatedAt:new Date().toISOString()
+  };
+  const list=maintenances();
+  if(id)write(KEY.maintenance,list.map(m=>m.id===id?record:m));
+  else write(KEY.maintenance,[record,...list]);
+
+  if(record.status==="In Progress"){
+    write(KEY.assets,assets().map(a=>assetId(a)===record.assetId?{...a,status:"Under Maintenance"}:a));
+  }else if(record.status==="Completed"){
+    write(KEY.assets,assets().map(a=>assetId(a)===record.assetId?{
+      ...a,
+      status:a.status==="Under Maintenance"?"Available":a.status,
+      condition:a.condition==="Damaged"?"Good":a.condition,
+      nextMaintenance:record.nextDate||a.nextMaintenance,
+      lastMaintenance:record.date
+    }:a));
+  }
+  closeModal("maintenanceModal");render();showToast("Maintenance record saved.");
+}
+
+function updateMaintenanceStatus(id,status){
+  const record=maintenances().find(m=>m.id===id);
+  if(!record)return;
+  if(status==="Completed"){
+    const next=prompt("Enter next maintenance date (YYYY-MM-DD), or leave blank:");
+    if(next!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(next)&&next!==""){showToast("Use YYYY-MM-DD format.");return}
+    record.nextDate=next||record.nextDate;
+    const list=assets().map(a=>assetId(a)===record.assetId?{
+      ...a,
+      status:a.status==="Under Maintenance"?"Available":a.status,
+      condition:a.condition==="Damaged"?"Good":a.condition,
+      nextMaintenance:record.nextDate||a.nextMaintenance,
+      lastMaintenance:record.date
+    }:a);
+    write(KEY.assets,list);
+  }else if(status==="In Progress"){
+    write(KEY.assets,assets().map(a=>assetId(a)===record.assetId?{...a,status:"Under Maintenance"}:a));
+  }
+  write(KEY.maintenance,maintenances().map(m=>m.id===id?{...record,status,updatedAt:new Date().toISOString()}:m));
+  render();showToast("Maintenance status updated.");
+}
+
+function renderMaintenance(){
+  if(!$("maintenanceTable"))return;
+  const search=$("maintenanceSearch").value.toLowerCase().trim();
+  const status=$("maintenanceStatus").value;
+  const list=maintenances().filter(m=>{
+    const asset=getAsset(m.assetId);
+    const text=[asset?assetName(asset):"",asset?assetCode(asset):"",m.type,m.provider,m.notes].join(" ").toLowerCase();
+    return (!search||text.includes(search))&&(!status||m.status===status);
+  }).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  $("maintenanceTable").innerHTML=list.length?list.map(m=>{
+    const asset=getAsset(m.assetId);
+    return `<tr>
+      <td><div class="item-name">${esc(asset?assetName(asset):"Deleted Asset")}</div><div class="subtext">${esc(asset?assetCode(asset):"")}</div></td>
+      <td>${esc(m.type)}</td><td>${dateText(m.date)}</td><td>${esc(m.provider||"—")}</td><td>${money(m.cost)}</td><td>${statusBadge(m.status)}</td>
+      <td>${m.status==="Scheduled"?`<button class="btn small" onclick="updateMaintenanceStatus('${esc(m.id)}','In Progress')">Start</button>`:m.status==="In Progress"?`<button class="btn small" onclick="updateMaintenanceStatus('${esc(m.id)}','Completed')">Complete</button>`:"—"}</td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="7"><div class="empty">No maintenance records found.</div></td></tr>';
+}
+
+function viewAsset(id){
+  const a=getAsset(id);if(!a)return;
+  const history=assignments().filter(x=>String(x.assetId)===id).sort((x,y)=>String(y.issueDate).localeCompare(String(x.issueDate)));
+  const maint=maintenances().filter(x=>String(x.assetId)===id).sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  $("detailContent").innerHTML=`
+    <div style="font-size:19px;font-weight:800">${esc(assetName(a))}</div>
+    <div class="subtext" style="margin-bottom:17px">${esc(assetCode(a))} · ${esc(a.category||"")}</div>
+    <div class="detail-grid">
+      <div class="detail-box"><label>Serial Number</label><strong>${esc(a.serial||"—")}</strong></div>
+      <div class="detail-box"><label>Brand / Model</label><strong>${esc(a.model||"—")}</strong></div>
+      <div class="detail-box"><label>Purchase Cost</label><strong>${money(a.cost)}</strong></div>
+      <div class="detail-box"><label>Purchase Date</label><strong>${dateText(a.purchaseDate)}</strong></div>
+      <div class="detail-box"><label>Condition</label><strong>${esc(a.condition||"—")}</strong></div>
+      <div class="detail-box"><label>Status</label><strong>${esc(a.status||"—")}</strong></div>
+      <div class="detail-box"><label>Project / Site</label><strong>${esc(projectLabel(a.projectId))}</strong></div>
+      <div class="detail-box"><label>Storage Location</label><strong>${esc(a.location||"—")}</strong></div>
+      <div class="detail-box"><label>Maintenance Interval</label><strong>${Number(a.maintenanceInterval)||0} days</strong></div>
+      <div class="detail-box"><label>Next Maintenance</label><strong>${dateText(a.nextMaintenance)}</strong></div>
+    </div>
+    <div class="section-label">Assignment History</div>
+    ${history.length?`<div class="timeline">${history.map(x=>`<div class="timeline-item"><strong>${esc(x.person)} · ${esc(x.status)}</strong><p>${dateText(x.issueDate)} to ${dateText(x.returnDate||x.expectedReturn)}</p><p>${esc(x.notes||"")}</p></div>`).join("")}</div>`:'<div class="empty">No assignment history.</div>'}
+    <div class="section-label">Maintenance History</div>
+    ${maint.length?`<div class="timeline">${maint.map(x=>`<div class="timeline-item"><strong>${esc(x.type)} · ${esc(x.status)}</strong><p>${dateText(x.date)} · ${money(x.cost)}</p><p>${esc(x.notes||"")}</p></div>`).join("")}</div>`:'<div class="empty">No maintenance history.</div>'}
+    <div class="section-label">Notes</div><p style="font-size:12px;color:#777">${esc(a.notes||"No notes added.")}</p>`;
+  $("detailModal").classList.add("show");
+}
+
+function exportCSV(){
+  const rows=[["Asset Code","Asset Name","Category","Serial","Model","Project","Location","Condition","Purchase Date","Purchase Cost","Status","Assigned To","Next Maintenance"]];
+  assets().forEach(a=>{
+    const assigned=getActiveAssignment(assetId(a));
+    rows.push([assetCode(a),assetName(a),a.category,a.serial,a.model,projectLabel(a.projectId),a.location,a.condition,a.purchaseDate,a.cost,a.status,assigned?.person||"",a.nextMaintenance]);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="asset-register.csv";a.click();
+  URL.revokeObjectURL(url);showToast("Asset register exported.");
+}
+
+function closeModal(id){$(id).classList.remove("show")}
+function showToast(message){
+  const toast=$("toast");toast.textContent=message;toast.classList.add("show");
+  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),3000);
+}
+document.querySelectorAll(".modal-backdrop").forEach(el=>{
+  el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")});
+});
+
+function init(){
+  seed();
+  populateSelects();
+  render();
+  lucide.createIcons();
+}
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

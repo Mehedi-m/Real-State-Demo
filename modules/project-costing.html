@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Costing | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f6f6f7;--text:#242424;--muted:#777;--border:#e8e8e8;--green:#16834a;--orange:#ad6900}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.page{max-width:1550px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:23px}
+h1{font-size:25px;margin:0 0 6px}
+.subtitle{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:white;padding:10px 14px;border-radius:8px;font-weight:650;display:inline-flex;align-items:center;gap:7px;color:var(--text)}
+.btn.primary{background:var(--red);color:white;border-color:var(--red)}
+.btn.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:21px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;box-shadow:0 3px 14px #00000008}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}
+.stat-icon{width:34px;height:34px;border-radius:9px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat h2{font-size:23px;margin:12px 0 3px;font-variant-numeric:tabular-nums}
+.stat p{margin:0;color:var(--muted);font-size:12px}
+.panel{margin-bottom:20px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-head h3{margin:0;font-size:15px}
+.panel-body{padding:18px 20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:650;color:#555}
+.field input,.field select{width:100%;border:1px solid #ddd;border-radius:7px;padding:10px 11px;background:white;outline:none}
+.field input:focus,.field select:focus{border-color:var(--red);box-shadow:0 0 0 2px #f3000e12}
+.filters .field{min-width:145px;flex:1}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);background:white;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:650}
+.tab.active{background:var(--dark);color:white;border-color:var(--dark)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:#777;background:#fafafa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:12px 14px}
+td{padding:13px 14px;border-top:1px solid #eee;font-size:13px}
+tbody tr:hover{background:#fffafa}
+.amount{font-variant-numeric:tabular-nums;font-weight:650}
+.ref{font-weight:700;color:var(--dark)}
+.muted{color:var(--muted)}
+.badge{display:inline-flex;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#eee;color:#555}
+.badge.Posted{background:#e5f5eb;color:#14733d}
+.badge.Reversal{background:#fff1d8;color:#9b5d00}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.notice{background:#fff8e9;border:1px solid #f2dfb9;padding:12px;border-radius:8px;color:#76500c;font-size:12px;line-height:1.6}
+.info{background:#f0f5fb;border:1px solid #dce8f5;padding:12px;border-radius:8px;color:#34516f;font-size:12px;line-height:1.6}
+.progress{height:8px;border-radius:20px;background:#eee;overflow:hidden;min-width:100px}
+.progress span{display:block;height:100%;background:var(--red);border-radius:20px}
+.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:white;width:min(100%,850px);max-height:94vh;overflow:auto;border-radius:13px;box-shadow:0 20px 70px #0003}
+.modal-head{padding:17px 21px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:2}
+.modal-head h2{font-size:18px;margin:0}
+.icon-btn{border:0;background:#f4f4f4;border-radius:7px;width:32px;height:32px;display:grid;place-items:center}
+.modal-body{padding:20px}
+.modal-foot{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;position:sticky;bottom:0;background:white}
+.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:20px}
+.detail-item label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.detail-item strong{font-size:13px;overflow-wrap:anywhere}
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+.hidden{display:none!important}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.page{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat h2{font-size:19px}.detail-grid{grid-template-columns:1fr}.panel-body{padding:14px}h1{font-size:22px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1>Project Costing</h1>
+      <p class="subtitle">Track actual financial costs by project, tower, phase and budget head.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="refreshData()"><i data-lucide="refresh-cw"></i> Refresh</button>
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+    </div>
+  </div>
+
+  <div class="notice" style="margin-bottom:20px">
+    Project costs are calculated from posted Financial Log records. Payment settlements are not automatically treated as new costs. Reversal entries reduce the original cost where their journal lines identify the relevant expense account.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top">Total Project Cost <span class="stat-icon"><i data-lucide="wallet"></i></span></div>
+      <h2 id="totalCost">৳0</h2><p>Net recorded project cost</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Active Projects <span class="stat-icon"><i data-lucide="building-2"></i></span></div>
+      <h2 id="projectCount">0</h2><p>Projects with cost records</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Cost Transactions <span class="stat-icon"><i data-lucide="receipt"></i></span></div>
+      <h2 id="transactionCount">0</h2><p>Included financial entries</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Reversed Cost <span class="stat-icon"><i data-lucide="undo-2"></i></span></div>
+      <h2 id="reversedCost">৳0</h2><p>Cost reductions from reversals</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Cost Filters</h3><span class="muted">Apply filters to all reports</span></div>
+    <div class="panel-body">
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="search" placeholder="Project, reference, account..." oninput="renderAll()"></div>
+        <div class="field"><label>Project</label><select id="projectFilter" onchange="renderAll()"><option value="">All Projects</option></select></div>
+        <div class="field"><label>Tower / Block</label><select id="towerFilter" onchange="renderAll()"><option value="">All Towers</option></select></div>
+        <div class="field"><label>Phase</label><select id="phaseFilter" onchange="renderAll()"><option value="">All Phases</option></select></div>
+        <div class="field"><label>Budget Head</label><select id="headFilter" onchange="renderAll()"><option value="">All Budget Heads</option></select></div>
+        <div class="field"><label>From Date</label><input type="date" id="fromDate" onchange="renderAll()"></div>
+        <div class="field"><label>To Date</label><input type="date" id="toDate" onchange="renderAll()"></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn small" onclick="clearFilters()">Clear Filters</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Project Cost Summary</h3>
+      <span class="muted" id="summaryCount">0 projects</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Towers / Blocks</th><th>Phases</th><th>Transactions</th><th>Total Cost</th><th>Action</th></tr></thead>
+        <tbody id="projectRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Cost Breakdown</h3>
+      <div class="tabs">
+        <button class="tab active" data-mode="tower" onclick="setBreakdown('tower',this)">Tower / Block</button>
+        <button class="tab" data-mode="phase" onclick="setBreakdown('phase',this)">Phase</button>
+        <button class="tab" data-mode="head" onclick="setBreakdown('head',this)">Budget Head</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Category</th><th>Project</th><th>Transactions</th><th>Total Cost</th><th>Share</th></tr></thead>
+        <tbody id="breakdownRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Project Cost Transactions</h3>
+      <span class="muted" id="costRecordCount">0 records</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Reference</th><th>Project</th><th>Tower</th><th>Phase</th><th>Budget Head</th><th>Source</th><th>Cost Amount</th><th>Action</th></tr>
+        </thead>
+        <tbody id="costRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Cost Calculation Rules</h3></div>
+    <div class="panel-body" style="line-height:1.8;color:#666">
+      <strong>Included:</strong> Explicit project cost fields such as <code>costAmount</code> or expense-account debit balances from journal lines.<br>
+      <strong>Excluded:</strong> Bank/cash movements, AP settlement, AR collection and other balance-sheet movements that do not represent new project costs.<br>
+      <strong>Reversals:</strong> Reversal journal lines reduce the cost of the relevant expense account.<br>
+      <strong>Missing classification:</strong> Transactions without project, tower, phase or budget-head information may appear under "Unassigned".<br>
+      <strong>Budget comparison:</strong> Planned budget and variance reporting will be handled in the separate Budget vs Actual module.
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT DETAIL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Project Cost Details</h2>
+      <button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+  </div>
+</div>
+
+<script>
+const LOG_KEY="estateERP_financialLog";
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+};
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB"):"—";
+
+let entries=[];
+let costRecords=[];
+let breakdownMode="tower";
+
+function getLines(e){
+  return Array.isArray(e.lines)?e.lines:[];
+}
+function getProject(e){return String(e.project||e.projectName||"").trim()||"Unassigned"}
+function getTower(e){return String(e.tower||e.towerName||e.block||e.blockName||"").trim()||"Unassigned"}
+function getPhase(e){return String(e.phase||e.projectPhase||"").trim()||"Unassigned"}
+function getHead(e){return String(e.budgetHead||e.costHead||e.budgetCategory||e.costCategory||"").trim()||"Unassigned"}
+function getDate(e){return String(e.date||e.createdAt||"").slice(0,10)}
+function isReversal(e){return e.type==="Reversal"||Boolean(e.reversalOf)}
+
+function expenseAccount(name,code){
+  const n=String(name||"").toLowerCase();
+  const c=String(code||"").toLowerCase();
+
+  // Explicitly exclude balance-sheet accounts and cash movements.
+  if(/cash|bank|accounts payable|account payable|accounts receivable|account receivable|loan|capital|equity|tax payable|vat payable|receivable|payable|deposit|advance|inventory|stock|fixed asset/.test(n))return false;
+  if(/^(1001|1002|1101|2001)$/.test(c))return false;
+
+  return /expense|cost|construction|material consumption|labour|labor|contractor|subcontract|professional fee|utility|repair|maintenance|site overhead|project overhead|marketing|advertising|salary|wages|transport|rent|insurance|depreciation|legal fee|consultancy/.test(n);
+}
+
+function calculateCost(e){
+  if(!e||String(e.status||"").toLowerCase()!=="posted")return 0;
+  const lines=getLines(e);
+  const explicit=e.costAmount??e.projectCost??e.allocatedCost;
+  if(explicit!==undefined&&explicit!==null&&Number.isFinite(Number(explicit))){
+    const amount=Number(explicit);
+    return isReversal(e)?-Math.abs(amount):amount;
+  }
+
+  if(!lines.length)return 0;
+  let total=0;
+  lines.forEach(line=>{
+    if(expenseAccount(line.accountName,line.accountCode)){
+      total+=Number(line.debit||0)-Number(line.credit||0);
+    }
+  });
+  return total;
+}
+
+function refreshData(){
+  entries=read(LOG_KEY,[]);
+  if(!Array.isArray(entries))entries=[];
+  costRecords=entries.map(e=>{
+    const cost=calculateCost(e);
+    return {
+      ...e,
+      projectName:getProject(e),
+      towerName:getTower(e),
+      phaseName:getPhase(e),
+      budgetHeadName:getHead(e),
+      costAmount:cost,
+      costDate:getDate(e)
+    };
+  }).filter(e=>Math.abs(e.costAmount)>0.005);
+  renderAll();
+}
+
+function filteredRecords(){
+  const q=$("search").value.toLowerCase();
+  const project=$("projectFilter").value;
+  const tower=$("towerFilter").value;
+  const phase=$("phaseFilter").value;
+  const head=$("headFilter").value;
+  const from=$("fromDate").value;
+  const to=$("toDate").value;
+  return costRecords.filter(e=>{
+    const text=[
+      e.reference,e.narration,e.projectName,e.towerName,e.phaseName,
+      e.budgetHeadName,e.type,e.sourceModule,e.vendorName,e.customerName,
+      ...getLines(e).map(l=>l.accountName)
+    ].join(" ").toLowerCase();
+    return (!q||text.includes(q))
+      &&(!project||e.projectName===project)
+      &&(!tower||e.towerName===tower)
+      &&(!phase||e.phaseName===phase)
+      &&(!head||e.budgetHeadName===head)
+      &&(!from||e.costDate>=from)
+      &&(!to||e.costDate<=to);
+  });
+}
+
+function populateFilter(id,values,label){
+  const el=$(id),old=el.value;
+  const unique=[...new Set(values)].sort();
+  el.innerHTML=`<option value="">All ${label}</option>`+unique.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  el.value=unique.includes(old)?old:"";
+}
+function renderFilters(){
+  populateFilter("projectFilter",costRecords.map(e=>e.projectName),"Projects");
+  populateFilter("towerFilter",costRecords.map(e=>e.towerName),"Towers");
+  populateFilter("phaseFilter",costRecords.map(e=>e.phaseName),"Phases");
+  populateFilter("headFilter",costRecords.map(e=>e.budgetHeadName),"Budget Heads");
+}
+function renderStats(rows){
+  const total=rows.reduce((s,e)=>s+e.costAmount,0);
+  const reversed=rows.filter(isReversal).reduce((s,e)=>s+Math.abs(e.costAmount),0);
+  $("totalCost").textContent=money(total);
+  $("projectCount").textContent=new Set(rows.map(e=>e.projectName)).size;
+  $("transactionCount").textContent=rows.length;
+  $("reversedCost").textContent=money(reversed);
+}
+function groupBy(rows,key){
+  const groups={};
+  rows.forEach(e=>{
+    const name=e[key]||"Unassigned";
+    if(!groups[name])groups[name]={name,count:0,cost:0,projects:new Set()};
+    groups[name].count++;
+    groups[name].cost+=e.costAmount;
+    groups[name].projects.add(e.projectName);
+  });
+  return Object.values(groups).sort((a,b)=>b.cost-a.cost);
+}
+function renderProjects(rows){
+  const groups={};
+  rows.forEach(e=>{
+    const p=e.projectName;
+    if(!groups[p])groups[p]={name:p,towers:new Set(),phases:new Set(),count:0,cost:0};
+    groups[p].towers.add(e.towerName);
+    groups[p].phases.add(e.phaseName);
+    groups[p].count++;
+    groups[p].cost+=e.costAmount;
+  });
+  const list=Object.values(groups).sort((a,b)=>b.cost-a.cost);
+  $("summaryCount").textContent=list.length+" projects";
+  $("projectRows").innerHTML=list.length?list.map(p=>`
+    <tr>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td>${p.towers.size}</td><td>${p.phases.size}</td>
+      <td>${p.count}</td><td class="amount">${money(p.cost)}</td>
+      <td><button class="btn small" onclick="viewProject('${encodeURIComponent(p.name)}')">View Details</button></td>
+    </tr>`).join(""):`<tr><td colspan="6" class="empty">No project cost records found.</td></tr>`;
+}
+function renderBreakdown(rows){
+  const key=breakdownMode==="tower"?"towerName":breakdownMode==="phase"?"phaseName":"budgetHeadName";
+  const groups=groupBy(rows,key);
+  const total=rows.reduce((s,e)=>s+e.costAmount,0);
+  $("breakdownRows").innerHTML=groups.length?groups.map(g=>{
+    const share=total?g.cost/total*100:0;
+    return `<tr>
+      <td><strong>${esc(g.name)}</strong></td>
+      <td>${[...g.projects].map(esc).join(", ")}</td>
+      <td>${g.count}</td><td class="amount">${money(g.cost)}</td>
+      <td style="min-width:150px"><div style="display:flex;align-items:center;gap:9px"><div class="progress" style="flex:1"><span style="width:${Math.max(0,Math.min(100,share))}%"></span></div><small>${share.toFixed(1)}%</small></div></td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="5" class="empty">No breakdown available.</td></tr>`;
+}
+function renderTransactions(rows){
+  $("costRecordCount").textContent=rows.length+" records";
+  $("costRows").innerHTML=rows.length?rows.slice().sort((a,b)=>b.costDate.localeCompare(a.costDate)).map(e=>`
+    <tr>
+      <td>${dateText(e.costDate)}</td>
+      <td><span class="ref">${esc(e.reference||e.id)}</span>${isReversal(e)?'<br><small class="muted">Reversal</small>':""}</td>
+      <td>${esc(e.projectName)}</td>
+      <td>${esc(e.towerName)}</td>
+      <td>${esc(e.phaseName)}</td>
+      <td>${esc(e.budgetHeadName)}</td>
+      <td>${esc(e.sourceModule||"—")}</td>
+      <td class="amount" style="color:${e.costAmount<0?"#ad6900":"#242424"}">${money(e.costAmount)}</td>
+      <td><button class="btn small" onclick="viewTransaction('${e.id}')">View</button></td>
+    </tr>`).join(""):`<tr><td colspan="9" class="empty">No cost transactions match your filters.</td></tr>`;
+}
+function renderAll(){
+  renderFilters();
+  const rows=filteredRecords();
+  renderStats(rows);
+  renderProjects(rows);
+  renderBreakdown(rows);
+  renderTransactions(rows);
+  if(window.lucide)lucide.createIcons();
+}
+function setBreakdown(mode,button){
+  breakdownMode=mode;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  button.classList.add("active");
+  renderBreakdown(filteredRecords());
+}
+function clearFilters(){
+  ["search","projectFilter","towerFilter","phaseFilter","headFilter","fromDate","toDate"].forEach(id=>$(id).value="");
+  renderAll();
+}
+function viewProject(encoded){
+  const name=decodeURIComponent(encoded);
+  const rows=filteredRecords().filter(e=>e.projectName===name);
+  const total=rows.reduce((s,e)=>s+e.costAmount,0);
+  $("detailContent").innerHTML=`
+    <h3 style="margin-top:0">${esc(name)}</h3>
+    <div class="detail-grid">
+      <div class="detail-item"><label>Cost Transactions</label><strong>${rows.length}</strong></div>
+      <div class="detail-item"><label>Towers / Blocks</label><strong>${new Set(rows.map(e=>e.towerName)).size}</strong></div>
+      <div class="detail-item"><label>Phases</label><strong>${new Set(rows.map(e=>e.phaseName)).size}</strong></div>
+    </div>
+    <div class="info" style="margin-bottom:18px">Total recorded project cost: <strong>${money(total)}</strong></div>
+    <h4>Budget Head Summary</h4>
+    <div class="table-wrap"><table><thead><tr><th>Budget Head</th><th>Transactions</th><th>Cost</th></tr></thead><tbody>
+    ${groupBy(rows,"budgetHeadName").map(g=>`<tr><td>${esc(g.name)}</td><td>${g.count}</td><td class="amount">${money(g.cost)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h4 style="margin-top:22px">Tower / Block Summary</h4>
+    <div class="table-wrap"><table><thead><tr><th>Tower / Block</th><th>Transactions</th><th>Cost</th></tr></thead><tbody>
+    ${groupBy(rows,"towerName").map(g=>`<tr><td>${esc(g.name)}</td><td>${g.count}</td><td class="amount">${money(g.cost)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  $("detailModal").classList.add("show");
+  if(window.lucide)lucide.createIcons();
+}
+function viewTransaction(id){
+  const e=costRecords.find(x=>x.id===id);
+  if(!e)return;
+  const lines=getLines(e);
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Reference</label><strong>${esc(e.reference||e.id)}</strong></div>
+      <div class="detail-item"><label>Date</label><strong>${dateText(e.costDate)}</strong></div>
+      <div class="detail-item"><label>Source Module</label><strong>${esc(e.sourceModule||"—")}</strong></div>
+      <div class="detail-item"><label>Project</label><strong>${esc(e.projectName)}</strong></div>
+      <div class="detail-item"><label>Tower / Block</label><strong>${esc(e.towerName)}</strong></div>
+      <div class="detail-item"><label>Phase</label><strong>${esc(e.phaseName)}</strong></div>
+      <div class="detail-item"><label>Budget Head</label><strong>${esc(e.budgetHeadName)}</strong></div>
+      <div class="detail-item"><label>Transaction Type</label><strong>${esc(e.type||"—")}</strong></div>
+      <div class="detail-item"><label>Party</label><strong>${esc(e.vendorName||e.customerName||"—")}</strong></div>
+    </div>
+    <div class="info" style="margin-bottom:16px"><strong>Narration:</strong> ${esc(e.narration||e.description||"—")}</div>
+    <h4>Journal Lines</h4>
+    <div class="table-wrap"><table><thead><tr><th>Account Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>
+      ${lines.length?lines.map(l=>`<tr><td>${esc(l.accountCode||"—")}</td><td>${esc(l.accountName||"—")}</td><td>${money(l.debit)}</td><td>${money(l.credit)}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">No journal lines attached.</td></tr>`}
+    </tbody></table></div>
+    <div class="summary-row"><span>Calculated Project Cost</span><strong>${money(e.costAmount)}</strong></div>
+    <p class="muted" style="font-size:12px">This is a read-only view of the source Financial Log record.</p>`;
+  $("detailModal").classList.add("show");
+}
+function exportCSV(){
+  const rows=filteredRecords();
+  const data=[["Date","Reference","Project","Tower","Phase","Budget Head","Source Module","Type","Party","Cost Amount","Reversal Of"]];
+  rows.forEach(e=>data.push([
+    e.costDate,e.reference||e.id,e.projectName,e.towerName,e.phaseName,
+    e.budgetHeadName,e.sourceModule||"",e.type||"",
+    e.vendorName||e.customerName||"",e.costAmount,e.reversalOf||""
+  ]));
+  const csv=data.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="project-costing.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function closeModal(id){$(id).classList.remove("show")}
+$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeModal("detailModal")});
+window.ERPAccounting.syncBookings();
+refreshData();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

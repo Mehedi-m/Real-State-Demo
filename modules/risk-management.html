@@ -1,0 +1,1384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Risk Management | Real Estate ERP</title>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #F3000E;
+      --third: #600D07;
+      --text: #242424;
+      --muted: #777;
+      --border: #ececec;
+      --bg: #f7f7f8;
+      --green: #16834a;
+      --orange: #d97706;
+      --blue: #2563eb;
+      --shadow: 0 2px 12px rgba(0,0,0,.045);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .layout { min-height: 100vh; display: flex; }
+
+    .sidebar {
+      width: 245px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 22px 15px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px 26px;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--secondary);
+      color: white;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-label {
+      color: #aaa;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      padding: 13px 12px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      margin: 3px 0;
+      color: #666;
+      text-decoration: none;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .nav-item.active {
+      color: var(--secondary);
+      background: #fff0f0;
+      font-weight: 700;
+    }
+
+    .nav-item:hover { background: #faf0f0; }
+
+    .main {
+      margin-left: 245px;
+      width: calc(100% - 245px);
+    }
+
+    .topbar {
+      height: 68px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .breadcrumb { font-size: 13px; color: var(--muted); }
+    .breadcrumb strong { color: var(--text); }
+
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+
+    .role-select {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: white;
+      font-size: 12px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      background: #600d07;
+      color: white;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .content { padding: 27px 30px 45px; max-width: 1600px; margin: auto; }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 23px;
+    }
+
+    h1 { font-size: 23px; margin: 0 0 7px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: white;
+      padding: 9px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .btn:hover { border-color: #bbb; }
+    .btn-primary { background: var(--secondary); color: white; border-color: var(--secondary); }
+    .btn-primary:hover { background: #d9000b; }
+    .btn-danger { color: var(--secondary); }
+    .btn-sm { padding: 6px 9px; font-size: 11px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 17px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 25px; font-weight: 800; margin-top: 12px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: #fff0f0; color: var(--secondary);
+    }
+
+    .stat-note { font-size: 10px; color: #999; margin-top: 5px; }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      padding: 17px 19px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title { font-size: 14px; font-weight: 750; }
+    .panel-body { padding: 18px 19px; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 17px;
+      margin-bottom: 18px;
+    }
+
+    .risk-levels { display: grid; gap: 14px; }
+
+    .level-row {
+      display: grid;
+      grid-template-columns: 85px 1fr 30px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 10px;
+      background: #f0f0f0;
+      overflow: hidden;
+    }
+
+    .progress span { display: block; height: 100%; border-radius: 10px; }
+
+    .red { background: #e53935; }
+    .orange { background: #e58b20; }
+    .yellow { background: #e5b72b; }
+    .green { background: #26965b; }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .category-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+
+    .category-box strong { display: block; font-size: 20px; margin-top: 7px; }
+    .category-box span { color: var(--muted); font-size: 11px; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filters input, .filters select {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      background: white;
+      min-width: 130px;
+    }
+
+    .filters input[type="search"] { flex: 1; min-width: 190px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+    th {
+      text-align: left;
+      background: #fafafa;
+      color: #777;
+      font-size: 10px;
+      letter-spacing: .4px;
+      padding: 12px 15px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 15px;
+      border-top: 1px solid #f1f1f1;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: #fffafa; }
+
+    .risk-name { font-weight: 700; color: #333; }
+    .subtext { color: #999; font-size: 10px; margin-top: 4px; }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .priority-critical { background: #ffe4e4; color: #b0000a; }
+    .priority-high { background: #fff0e2; color: #bd5d00; }
+    .priority-medium { background: #fff8d9; color: #927000; }
+    .priority-low { background: #e6f6ec; color: #167443; }
+
+    .status-open { background: #fff0e2; color: #b35c00; }
+    .status-mitigating { background: #eaf1ff; color: #2459b4; }
+    .status-escalated { background: #ffe4e4; color: #b0000a; }
+    .status-resolved, .status-closed { background: #e6f6ec; color: #167443; }
+
+    .action-buttons { display: flex; gap: 5px; }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 6px;
+      padding: 6px;
+      color: #666;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:hover { color: var(--secondary); border-color: #f5b8bb; }
+
+    .empty {
+      text-align: center;
+      padding: 40px 15px;
+      color: #999;
+      font-size: 13px;
+    }
+
+    .empty i { display: block; margin-bottom: 10px; }
+
+    /* Modal */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20,20,20,.48);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      width: min(780px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 { font-size: 16px; margin: 0; }
+
+    .modal-body { padding: 20px 22px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 11px; font-weight: 700; color: #555; }
+
+    input, select, textarea {
+      border: 1px solid #e5e5e5;
+      border-radius: 7px;
+      padding: 10px 11px;
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+      background: white;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--secondary); }
+    textarea { resize: vertical; min-height: 75px; }
+
+    .modal-footer {
+      padding: 15px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+    }
+
+    .score-preview {
+      background: #fff5f5;
+      border: 1px solid #ffe0e0;
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .score-preview strong { font-size: 20px; color: var(--secondary); }
+
+    .detail-section { margin-bottom: 19px; }
+    .detail-section h3 { font-size: 12px; margin: 0 0 10px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-item { background: #fafafa; padding: 11px; border-radius: 7px; }
+    .detail-item small { color: #999; display: block; margin-bottom: 5px; }
+    .detail-item strong { font-size: 12px; font-weight: 650; }
+
+    .timeline { border-left: 2px solid #eee; margin-left: 6px; padding-left: 17px; }
+    .timeline-item { position: relative; margin-bottom: 14px; font-size: 11px; }
+    .timeline-item:before {
+      content: ""; position: absolute; left: -23px; top: 3px;
+      width: 9px; height: 9px; background: var(--secondary); border-radius: 50%;
+    }
+
+    .timeline-item small { display: block; color: #999; margin-top: 4px; }
+
+    .toast {
+      position: fixed;
+      right: 25px;
+      bottom: 25px;
+      background: #222;
+      color: white;
+      padding: 12px 17px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 100;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    @media(max-width: 1100px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 760px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; width: 100%; }
+      .content { padding: 20px 14px; }
+      .topbar { padding: 0 15px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .page-heading { flex-direction: column; }
+      .category-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="building-2"></i></div>
+      <span>Estate<span style="color:#F3000E">Pro</span></span>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-item" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item" href="crm.html"><i data-lucide="users"></i> CRM</a>
+    <a class="nav-item" href="legal-verification.html"><i data-lucide="scale"></i> Legal Verification</a>
+    <a class="nav-item" href="document-checklist.html"><i data-lucide="list-checks"></i> Document Checklist</a>
+    <a class="nav-item" href="approvals.html"><i data-lucide="git-pull-request"></i> Approvals</a>
+
+    <div class="nav-label">PROJECT MANAGEMENT</div>
+    <a class="nav-item" href="projects.html"><i data-lucide="building"></i> Projects</a>
+    <a class="nav-item" href="milestones.html"><i data-lucide="flag"></i> Milestones</a>
+    <a class="nav-item" href="tasks.html"><i data-lucide="list-checks"></i> Tasks & Work Orders</a>
+    <a class="nav-item active" href="risk-management.html"><i data-lucide="shield-alert"></i> Risk Management</a>
+
+    <div class="nav-label">OTHER MODULES</div>
+    <a class="nav-item" href="booking.html"><i data-lucide="calendar-check"></i> Booking</a>
+    <a class="nav-item" href="hrms.html"><i data-lucide="users-round"></i> HRMS</a>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">Project Management / <strong>Risk Management</strong></div>
+      <div class="top-actions">
+        <div class="avatar">MH</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Risk Management</h1>
+          <div class="subtitle">Identify, assess, assign and monitor project risks and issues.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="role-select" id="roleSwitcher" aria-label="Acting role">
+            <option>Project Manager</option>
+            <option>Engineer</option>
+            <option>Management</option>
+            <option>Admin</option>
+          </select>
+          <button class="btn" onclick="exportCSV()"><i data-lucide="download" size="15"></i> Export CSV</button>
+          <button class="btn btn-primary" onclick="openCreateModal()"><i data-lucide="plus" size="15"></i> Add Risk / Issue</button>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-label">Total Risks</span><span class="stat-icon"><i data-lucide="shield-alert"></i></span></div>
+          <div class="stat-value" id="totalRisks">0</div>
+          <div class="stat-note">All registered risks and issues</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-label">Critical Risks</span><span class="stat-icon"><i data-lucide="alert-octagon"></i></span></div>
+          <div class="stat-value" id="criticalRisks">0</div>
+          <div class="stat-note">Immediate attention required</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-label">Open Risks</span><span class="stat-icon"><i data-lucide="alert-circle"></i></span></div>
+          <div class="stat-value" id="openRisks">0</div>
+          <div class="stat-note">Awaiting action or resolution</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-label">Escalated</span><span class="stat-icon"><i data-lucide="arrow-up-circle"></i></span></div>
+          <div class="stat-value" id="escalatedRisks">0</div>
+          <div class="stat-note">Raised to higher authority</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-label">Resolved</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div>
+          <div class="stat-value" id="resolvedRisks">0</div>
+          <div class="stat-note">Resolved or closed records</div>
+        </div>
+      </section>
+
+      <section class="overview-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Risk Priority Overview</div>
+            <span class="subtitle">Based on likelihood × impact</span>
+          </div>
+          <div class="panel-body">
+            <div class="risk-levels" id="priorityOverview"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Risk Categories</div>
+            <span class="subtitle">Registered items</span>
+          </div>
+          <div class="panel-body">
+            <div class="category-grid" id="categoryOverview"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Risk & Issue Register</div>
+          <span class="subtitle" id="recordCount">0 records</span>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Search risk, project, owner..." oninput="renderTable()">
+          <select id="categoryFilter" onchange="renderTable()">
+            <option value="">All Categories</option>
+            <option>Safety</option>
+            <option>Delay</option>
+            <option>Shortage</option>
+            <option>Escalation</option>
+            <option>Quality</option>
+            <option>Financial</option>
+            <option>Legal</option>
+            <option>Other</option>
+          </select>
+          <select id="priorityFilter" onchange="renderTable()">
+            <option value="">All Priorities</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <select id="statusFilter" onchange="renderTable()">
+            <option value="">All Statuses</option>
+            <option>Open</option>
+            <option>Mitigating</option>
+            <option>Escalated</option>
+            <option>Resolved</option>
+            <option>Closed</option>
+          </select>
+          <select id="projectFilter" onchange="renderTable()">
+            <option value="">All Projects</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>RISK / ISSUE</th>
+                <th>PROJECT</th>
+                <th>CATEGORY</th>
+                <th>SCORE</th>
+                <th>PRIORITY</th>
+                <th>ACTION OWNER</th>
+                <th>DUE DATE</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="riskTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-overlay" id="riskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Risk / Issue</h2>
+      <button class="icon-btn" onclick="closeModal()"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="riskForm" onsubmit="saveRisk(event)">
+      <div class="modal-body">
+        <input type="hidden" id="riskId">
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Risk / Issue Title *</label>
+            <input id="riskTitle" required placeholder="e.g. Delay in structural work">
+          </div>
+
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="riskCategory" required>
+              <option value="">Select category</option>
+              <option>Safety</option>
+              <option>Delay</option>
+              <option>Shortage</option>
+              <option>Escalation</option>
+              <option>Quality</option>
+              <option>Financial</option>
+              <option>Legal</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Project *</label>
+            <select id="riskProject" required>
+              <option value="">Select project</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tower / Block</label>
+            <input id="riskTower" placeholder="e.g. Tower A">
+          </div>
+
+          <div class="form-group">
+            <label>Milestone / Task</label>
+            <input id="riskMilestone" placeholder="e.g. Foundation / Piling">
+          </div>
+
+          <div class="form-group">
+            <label>Likelihood *</label>
+            <select id="riskLikelihood" required onchange="updateScorePreview()">
+              <option value="">Select likelihood</option>
+              <option value="1">1 - Rare</option>
+              <option value="2">2 - Unlikely</option>
+              <option value="3">3 - Possible</option>
+              <option value="4">4 - Likely</option>
+              <option value="5">5 - Almost Certain</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Impact *</label>
+            <select id="riskImpact" required onchange="updateScorePreview()">
+              <option value="">Select impact</option>
+              <option value="1">1 - Insignificant</option>
+              <option value="2">2 - Minor</option>
+              <option value="3">3 - Moderate</option>
+              <option value="4">4 - Major</option>
+              <option value="5">5 - Severe</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <div class="score-preview">
+              <span>Calculated Risk Score & Priority</span>
+              <div><strong id="scoreValue">-</strong> <span id="scorePriority">Not assessed</span></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Action Owner *</label>
+            <input id="riskOwner" required placeholder="Responsible person">
+          </div>
+
+          <div class="form-group">
+            <label>Due Date *</label>
+            <input type="date" id="riskDueDate" required>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select id="riskStatus">
+              <option>Open</option>
+              <option>Mitigating</option>
+              <option>Escalated</option>
+              <option>Resolved</option>
+              <option>Closed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Escalated To</label>
+            <input id="riskEscalatedTo" placeholder="e.g. Project Director">
+          </div>
+
+          <div class="form-group full">
+            <label>Risk / Issue Description *</label>
+            <textarea id="riskDescription" required placeholder="Describe the risk, cause and possible consequences..."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label>Mitigation / Corrective Action Plan *</label>
+            <textarea id="riskMitigation" required placeholder="Describe actions to reduce or resolve the risk..."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label>Additional Notes</label>
+            <textarea id="riskNotes" placeholder="Additional information..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Risk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-overlay" id="detailsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Risk Details</h2>
+      <button class="icon-btn" onclick="closeDetails()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="detailsContent"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "estateERP_projectRisks";
+  const ACTIVITY_KEY = "estateERP_projectRiskActivity";
+
+  const DEMO_PROJECTS = [
+    "Green Valley Residency",
+    "Lake View Heights",
+    "Urban Nest",
+    "Meghna Garden City"
+  ];
+
+  const DEMO_TEAM = [
+    "Mehedi Hasan",
+    "Rahim Ahmed",
+    "Nusrat Jahan",
+    "Sabbir Hossain",
+    "Tanvir Islam"
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  let risks = loadData(STORAGE_KEY, null);
+  let activities = loadData(ACTIVITY_KEY, []);
+
+  function loadData(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(risks));
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activities));
+  }
+
+  function uid() {
+    return "RSK-" + Date.now().toString(36).toUpperCase() +
+      Math.random().toString(36).slice(2, 5).toUpperCase();
+  }
+
+  function dateOffset(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function seedData() {
+    if (risks !== null) return;
+
+    risks = [
+      {
+        id: uid(),
+        reference: "RSK-001",
+        title: "Delay in structural work",
+        category: "Delay",
+        project: "Green Valley Residency",
+        tower: "Tower A",
+        milestone: "Structural Work",
+        likelihood: 4,
+        impact: 5,
+        owner: "Rahim Ahmed",
+        dueDate: dateOffset(3),
+        status: "Mitigating",
+        escalatedTo: "",
+        description: "Structural work is behind the planned schedule due to contractor resource constraints.",
+        mitigation: "Assign additional labour and revise the weekly work schedule.",
+        notes: "Weekly progress review required.",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: uid(),
+        reference: "RSK-002",
+        title: "Insufficient safety barriers",
+        category: "Safety",
+        project: "Lake View Heights",
+        tower: "Tower B",
+        milestone: "Floor Construction",
+        likelihood: 3,
+        impact: 5,
+        owner: "Sabbir Hossain",
+        dueDate: dateOffset(1),
+        status: "Open",
+        escalatedTo: "",
+        description: "Some elevated work areas do not have sufficient safety barriers.",
+        mitigation: "Install approved safety barriers and conduct a safety inspection.",
+        notes: "",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: uid(),
+        reference: "RSK-003",
+        title: "Cement supply shortage",
+        category: "Shortage",
+        project: "Urban Nest",
+        tower: "Tower C",
+        milestone: "Brickwork",
+        likelihood: 4,
+        impact: 3,
+        owner: "Tanvir Islam",
+        dueDate: dateOffset(5),
+        status: "Escalated",
+        escalatedTo: "Project Director",
+        description: "Available cement stock may not cover the upcoming construction activities.",
+        mitigation: "Coordinate with procurement and arrange an alternative supplier.",
+        notes: "Procurement team has been informed.",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: uid(),
+        reference: "RSK-004",
+        title: "Water leakage near basement",
+        category: "Quality",
+        project: "Green Valley Residency",
+        tower: "Basement",
+        milestone: "Waterproofing",
+        likelihood: 2,
+        impact: 2,
+        owner: "Mehedi Hasan",
+        dueDate: dateOffset(-2),
+        status: "Resolved",
+        escalatedTo: "",
+        description: "Minor water leakage was identified near the basement wall.",
+        mitigation: "Repair waterproofing and inspect the affected area.",
+        notes: "Repair completed and checked.",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+    ];
+
+    activities = [];
+    risks.forEach(r => {
+      addActivity(r.id, "Risk registered", "Demo System");
+    });
+    persist();
+  }
+
+  function addActivity(riskId, action, actor) {
+    activities.unshift({
+      id: uid(),
+      riskId,
+      action,
+      actor: actor || $("roleSwitcher").value,
+      date: new Date().toISOString()
+    });
+
+    if (activities.length > 1000) activities.length = 1000;
+  }
+
+  function scoreOf(risk) {
+    return Number(risk.likelihood || 0) * Number(risk.impact || 0);
+  }
+
+  function priorityOf(score) {
+    if (score >= 20) return "Critical";
+    if (score >= 12) return "High";
+    if (score >= 6) return "Medium";
+    return "Low";
+  }
+
+  function priorityClass(priority) {
+    return "priority-" + priority.toLowerCase();
+  }
+
+  function statusClass(status) {
+    return "status-" + status.toLowerCase().replace(/\s+/g, "-");
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
+
+  function formatDate(date) {
+    if (!date) return "-";
+    const parsed = new Date(date + "T00:00:00");
+    if (Number.isNaN(parsed.getTime())) return date;
+    return parsed.toLocaleDateString("en-GB", {
+      day: "2-digit", month: "short", year: "numeric"
+    });
+  }
+
+  function getProjects() {
+    const stored = loadData("estateERP_projects", []);
+    const names = stored.map(p =>
+      typeof p === "string" ? p : p.name || p.projectName || p.title
+    ).filter(Boolean);
+
+    return [...new Set([...DEMO_PROJECTS, ...names])];
+  }
+
+  function populateProjectOptions() {
+    const projects = getProjects();
+    const formSelect = $("riskProject");
+    const filterSelect = $("projectFilter");
+    const selectedForm = formSelect.value;
+    const selectedFilter = filterSelect.value;
+
+    formSelect.innerHTML = '<option value="">Select project</option>' +
+      projects.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join("");
+
+    filterSelect.innerHTML = '<option value="">All Projects</option>' +
+      projects.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join("");
+
+    formSelect.value = selectedForm;
+    filterSelect.value = selectedFilter;
+  }
+
+  function renderDashboard() {
+    const active = risks.filter(r => !["Resolved", "Closed"].includes(r.status));
+    const critical = active.filter(r => priorityOf(scoreOf(r)) === "Critical").length;
+    const open = risks.filter(r => r.status === "Open").length;
+    const escalated = risks.filter(r => r.status === "Escalated").length;
+    const resolved = risks.filter(r => ["Resolved", "Closed"].includes(r.status)).length;
+
+    $("totalRisks").textContent = risks.length;
+    $("criticalRisks").textContent = critical;
+    $("openRisks").textContent = open;
+    $("escalatedRisks").textContent = escalated;
+    $("resolvedRisks").textContent = resolved;
+
+    const levels = ["Critical", "High", "Medium", "Low"];
+    const counts = levels.map(level =>
+      active.filter(r => priorityOf(scoreOf(r)) === level).length
+    );
+    const max = Math.max(1, ...counts);
+
+    $("priorityOverview").innerHTML = levels.map((level, i) => {
+      const color = ["red", "orange", "yellow", "green"][i];
+      return `
+        <div class="level-row">
+          <strong>${level}</strong>
+          <div class="progress"><span class="${color}" style="width:${counts[i] / max * 100}%"></span></div>
+          <strong>${counts[i]}</strong>
+        </div>`;
+    }).join("");
+
+    const categories = ["Safety", "Delay", "Shortage", "Escalation"];
+    $("categoryOverview").innerHTML = categories.map(category => `
+      <div class="category-box">
+        <span>${category}</span>
+        <strong>${risks.filter(r => r.category === category).length}</strong>
+      </div>
+    `).join("");
+  }
+
+  function renderTable() {
+    const search = $("searchInput").value.toLowerCase().trim();
+    const category = $("categoryFilter").value;
+    const priority = $("priorityFilter").value;
+    const status = $("statusFilter").value;
+    const project = $("projectFilter").value;
+
+    const filtered = risks.filter(r => {
+      const text = [r.title, r.reference, r.project, r.owner, r.description]
+        .join(" ").toLowerCase();
+
+      return (!search || text.includes(search)) &&
+        (!category || r.category === category) &&
+        (!priority || priorityOf(scoreOf(r)) === priority) &&
+        (!status || r.status === status) &&
+        (!project || r.project === project);
+    });
+
+    $("recordCount").textContent = `${filtered.length} records`;
+
+    if (!filtered.length) {
+      $("riskTable").innerHTML = `
+        <tr><td colspan="9">
+          <div class="empty">
+            <i data-lucide="shield-check"></i>
+            No risks or issues found.
+          </div>
+        </td></tr>`;
+      lucide.createIcons();
+      return;
+    }
+
+    $("riskTable").innerHTML = filtered.map(r => {
+      const score = scoreOf(r);
+      const priority = priorityOf(score);
+
+      return `
+        <tr>
+          <td>
+            <div class="risk-name">${escapeHTML(r.title)}</div>
+            <div class="subtext">${escapeHTML(r.reference || r.id)}</div>
+          </td>
+          <td>
+            ${escapeHTML(r.project)}
+            <div class="subtext">${escapeHTML(r.tower || "-")}</div>
+          </td>
+          <td>${escapeHTML(r.category)}</td>
+          <td><strong>${score}/25</strong></td>
+          <td><span class="badge ${priorityClass(priority)}">${priority}</span></td>
+          <td>${escapeHTML(r.owner)}</td>
+          <td>${formatDate(r.dueDate)}</td>
+          <td><span class="badge ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
+          <td>
+            <div class="action-buttons">
+              <button class="icon-btn" title="View" onclick="viewRisk('${r.id}')"><i data-lucide="eye" size="14"></i></button>
+              <button class="icon-btn" title="Edit" onclick="editRisk('${r.id}')"><i data-lucide="pencil" size="14"></i></button>
+              <button class="icon-btn" title="Delete" onclick="deleteRisk('${r.id}')"><i data-lucide="trash-2" size="14"></i></button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
+
+    lucide.createIcons();
+  }
+
+  function renderAll() {
+    populateProjectOptions();
+    renderDashboard();
+    renderTable();
+    lucide.createIcons();
+  }
+
+  function updateScorePreview() {
+    const likelihood = Number($("riskLikelihood").value);
+    const impact = Number($("riskImpact").value);
+
+    if (!likelihood || !impact) {
+      $("scoreValue").textContent = "-";
+      $("scorePriority").textContent = "Not assessed";
+      return;
+    }
+
+    const score = likelihood * impact;
+    const priority = priorityOf(score);
+    $("scoreValue").textContent = score + "/25";
+    $("scorePriority").textContent = priority;
+  }
+
+  function openCreateModal() {
+    $("riskForm").reset();
+    $("riskId").value = "";
+    $("modalTitle").textContent = "Add Risk / Issue";
+    $("riskStatus").value = "Open";
+    $("scoreValue").textContent = "-";
+    $("scorePriority").textContent = "Not assessed";
+    populateProjectOptions();
+    $("riskModal").classList.add("show");
+  }
+
+  function closeModal() {
+    $("riskModal").classList.remove("show");
+  }
+
+  function closeDetails() {
+    $("detailsModal").classList.remove("show");
+  }
+
+  function saveRisk(event) {
+    event.preventDefault();
+
+    const id = $("riskId").value;
+    const existing = risks.find(r => r.id === id);
+
+    const likelihood = Number($("riskLikelihood").value);
+    const impact = Number($("riskImpact").value);
+
+    if (!likelihood || !impact) {
+      showToast("Please select likelihood and impact.");
+      return;
+    }
+
+    const now = new Date().toISOString();
+
+    const record = {
+      id: id || uid(),
+      reference: existing?.reference || "RSK-" + String(risks.length + 1).padStart(3, "0"),
+      title: $("riskTitle").value.trim(),
+      category: $("riskCategory").value,
+      project: $("riskProject").value,
+      tower: $("riskTower").value.trim(),
+      milestone: $("riskMilestone").value.trim(),
+      likelihood,
+      impact,
+      owner: $("riskOwner").value.trim(),
+      dueDate: $("riskDueDate").value,
+      status: $("riskStatus").value,
+      escalatedTo: $("riskEscalatedTo").value.trim(),
+      description: $("riskDescription").value.trim(),
+      mitigation: $("riskMitigation").value.trim(),
+      notes: $("riskNotes").value.trim(),
+      createdAt: existing?.createdAt || now,
+      updatedAt: now
+    };
+
+    if (existing) {
+      Object.assign(existing, record);
+      addActivity(id, "Risk details updated");
+    } else {
+      risks.unshift(record);
+      addActivity(record.id, "Risk registered");
+    }
+
+    if (record.status === "Escalated" && record.escalatedTo) {
+      addActivity(record.id, "Escalated to " + record.escalatedTo);
+    }
+
+    persist();
+    closeModal();
+    renderAll();
+    showToast(existing ? "Risk updated successfully." : "Risk created successfully.");
+  }
+
+  function editRisk(id) {
+    const r = risks.find(item => item.id === id);
+    if (!r) return;
+
+    populateProjectOptions();
+    $("modalTitle").textContent = "Edit Risk / Issue";
+
+    const fields = {
+      riskId: r.id,
+      riskTitle: r.title,
+      riskCategory: r.category,
+      riskProject: r.project,
+      riskTower: r.tower,
+      riskMilestone: r.milestone,
+      riskLikelihood: r.likelihood,
+      riskImpact: r.impact,
+      riskOwner: r.owner,
+      riskDueDate: r.dueDate,
+      riskStatus: r.status,
+      riskEscalatedTo: r.escalatedTo,
+      riskDescription: r.description,
+      riskMitigation: r.mitigation,
+      riskNotes: r.notes
+    };
+
+    Object.entries(fields).forEach(([key, value]) => {
+      $(key).value = value ?? "";
+    });
+
+    updateScorePreview();
+    $("riskModal").classList.add("show");
+  }
+
+  function deleteRisk(id) {
+    const r = risks.find(item => item.id === id);
+    if (!r) return;
+
+    if (!confirm(`Delete "${r.title}"? This will remove its register entry.`)) return;
+
+    risks = risks.filter(item => item.id !== id);
+    addActivity(id, "Risk deleted");
+    persist();
+    renderAll();
+    showToast("Risk deleted.");
+  }
+
+  function viewRisk(id) {
+    const r = risks.find(item => item.id === id);
+    if (!r) return;
+
+    const history = activities.filter(a => a.riskId === id);
+
+    $("detailsContent").innerHTML = `
+      <div class="detail-section">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="font-size:17px;margin-bottom:5px">${escapeHTML(r.title)}</h3>
+            <div class="subtext">${escapeHTML(r.reference || r.id)}</div>
+          </div>
+          <span class="badge ${priorityClass(priorityOf(scoreOf(r)))}">${priorityOf(scoreOf(r))} Priority</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Risk Information</h3>
+        <div class="detail-grid">
+          ${detailItem("Project", r.project)}
+          ${detailItem("Category", r.category)}
+          ${detailItem("Tower / Block", r.tower || "-")}
+          ${detailItem("Milestone / Task", r.milestone || "-")}
+          ${detailItem("Likelihood", `${r.likelihood}/5`)}
+          ${detailItem("Impact", `${r.impact}/5`)}
+          ${detailItem("Risk Score", `${scoreOf(r)}/25`)}
+          ${detailItem("Status", r.status)}
+          ${detailItem("Action Owner", r.owner)}
+          ${detailItem("Due Date", formatDate(r.dueDate))}
+          ${detailItem("Escalated To", r.escalatedTo || "-")}
+          ${detailItem("Last Updated", new Date(r.updatedAt).toLocaleString())}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Description</h3>
+        <p style="font-size:12px;line-height:1.7;color:#666">${escapeHTML(r.description)}</p>
+      </div>
+
+      <div class="detail-section">
+        <h3>Mitigation / Corrective Action Plan</h3>
+        <p style="font-size:12px;line-height:1.7;color:#666">${escapeHTML(r.mitigation)}</p>
+      </div>
+
+      ${r.notes ? `
+        <div class="detail-section">
+          <h3>Additional Notes</h3>
+          <p style="font-size:12px;line-height:1.7;color:#666">${escapeHTML(r.notes)}</p>
+        </div>` : ""}
+
+      <div class="detail-section">
+        <h3>Activity History</h3>
+        <div class="timeline">
+          ${history.length ? history.map(a => `
+            <div class="timeline-item">
+              <strong>${escapeHTML(a.action)}</strong>
+              <small>${escapeHTML(a.actor)} · ${new Date(a.date).toLocaleString()}</small>
+            </div>`).join("") : "<p class='subtext'>No activity recorded.</p>"}
+        </div>
+      </div>
+    `;
+
+    $("detailsModal").classList.add("show");
+  }
+
+  function detailItem(label, value) {
+    return `<div class="detail-item"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value)}</strong></div>`;
+  }
+
+  function exportCSV() {
+    const headers = [
+      "Reference", "Title", "Category", "Project", "Tower",
+      "Milestone", "Likelihood", "Impact", "Score", "Priority",
+      "Owner", "Due Date", "Status", "Escalated To",
+      "Description", "Mitigation", "Created At", "Updated At"
+    ];
+
+    const rows = risks.map(r => [
+      r.reference || r.id, r.title, r.category, r.project, r.tower,
+      r.milestone, r.likelihood, r.impact, scoreOf(r),
+      priorityOf(scoreOf(r)), r.owner, r.dueDate, r.status,
+      r.escalatedTo, r.description, r.mitigation,
+      r.createdAt, r.updatedAt
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+      row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")
+    ).join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project-risk-register.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Risk register exported.");
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  $("riskModal").addEventListener("click", e => {
+    if (e.target === $("riskModal")) closeModal();
+  });
+
+  $("detailsModal").addEventListener("click", e => {
+    if (e.target === $("detailsModal")) closeDetails();
+  });
+
+  seedData();
+  renderAll();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

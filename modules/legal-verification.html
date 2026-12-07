@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate ERP | Legal Verification</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#fff;
+  --bg:#F6F6F7;
+  --border:#E7E7E9;
+  --text:#252A34;
+  --muted:#858B96;
+  --green:#16834A;
+  --orange:#C47A0A;
+  --blue:#2563A6;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.navbar{height:68px;background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.brand{width:235px;border-right:1px solid var(--border)}
+.brand h2{font-size:20px;color:var(--primary);letter-spacing:-.5px}
+.brand p{font-size:10px;color:var(--muted);margin-top:3px}
+.nav-left,.nav-right{display:flex;align-items:center;gap:18px}
+.page-title{font-weight:600;font-size:14px}
+.page-subtitle{font-size:10px;color:var(--muted);margin-top:4px}
+.profile{display:flex;align-items:center;gap:9px;border-left:1px solid var(--border);padding-left:16px}
+.avatar{height:34px;width:34px;background:#FCEBEC;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.profile small{display:block;color:var(--muted);margin-top:3px}
+.sidebar{position:fixed;top:68px;bottom:0;left:0;width:250px;background:#fff;border-right:1px solid var(--border);padding:20px 13px;overflow-y:auto}
+.side-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:.8px;padding:12px 12px 8px}
+.side-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#626873;text-decoration:none;margin-bottom:3px;font-size:12px}
+.side-link svg{width:16px;height:16px}
+.side-link.active{background:#FFF0F0;color:var(--primary);font-weight:600;border-left:3px solid var(--primary)}
+.main{margin-left:250px;padding:92px 27px 35px;max-width:1700px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+h1{font-size:22px;letter-spacing:-.5px}
+.muted{color:var(--muted)}
+.topbar p{color:var(--muted);font-size:11px;margin-top:6px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:#4B515B}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-dark{background:var(--dark-red);color:#fff;border-color:var(--dark-red)}
+.btn-danger{color:var(--primary);border-color:#F4C7C9}
+.btn-sm{padding:7px 10px;font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border)}
+.stat{padding:16px}
+.stat-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}
+.stat-icon{width:32px;height:32px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:16px}
+.stat strong{display:block;font-size:23px;margin-top:13px}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.panel{padding:18px;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-head h3{font-size:14px}
+.panel-head p{font-size:10px;color:var(--muted);margin-top:4px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:10px;color:#656B75;font-weight:600}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{
+  border:1px solid var(--border);background:#fff;padding:10px;color:var(--text);outline:none;font-size:11px;width:100%
+}
+.field textarea{resize:vertical;min-height:75px}
+.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus{border-color:var(--primary)}
+.search{min-width:220px;flex:1}
+.toolbar select{width:auto;min-width:145px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:10px;color:#777E88;background:#FAFAFB;font-weight:600;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;border-bottom:1px solid #EEEEF0;font-size:11px}
+tbody tr:hover{background:#FFFBFB}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;font-size:9px;font-weight:700;background:#F1F2F4;color:#606773}
+.badge.pending{background:#FFF4DD;color:#9A6500}
+.badge.approved{background:#E8F6EE;color:#16834A}
+.badge.rejected,.badge.hold{background:#FCEBEC;color:#C21D27}
+.badge.review{background:#EAF2FC;color:#2563A6}
+.badge.published{background:#E8F6EE;color:#16834A}
+.action-link{border:0;background:none;color:var(--primary);font-weight:700;font-size:10px}
+.empty{text-align:center;color:var(--muted);padding:35px}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:17px}
+.workflow-step{border:1px solid var(--border);padding:12px;background:#FAFAFA;position:relative}
+.workflow-step.active{border-color:var(--primary);background:#FFF4F4}
+.workflow-step.done{border-color:#B7DEC6;background:#F0FAF3}
+.workflow-step b{font-size:10px;display:block}
+.workflow-step small{font-size:9px;color:var(--muted);display:block;margin-top:5px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--border);margin-bottom:17px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:11px 14px;color:var(--muted);font-size:11px;white-space:nowrap}
+.tab.active{color:var(--primary);border-bottom:2px solid var(--primary);font-weight:700}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.full{grid-column:1/-1}
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.check-item{border:1px solid var(--border);padding:11px;display:flex;align-items:flex-start;gap:9px}
+.check-item input{accent-color:var(--primary);margin-top:2px}
+.check-item b{font-size:10px;display:block}
+.check-item small{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.risk-item{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid var(--border);margin-bottom:8px}
+.risk-item input{accent-color:var(--primary);margin-top:2px}
+.risk-item span{font-size:10px}
+.risk-item small{display:block;color:var(--muted);margin-top:4px;font-size:9px}
+.note{background:#FFF7F7;border-left:3px solid var(--primary);padding:12px;font-size:10px;color:#6F3434;line-height:1.6;margin-bottom:14px}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{background:#fff;width:min(900px,100%);max-height:92vh;overflow:auto;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font-size:17px}
+.close{border:0;background:none;font-size:22px;color:#777}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:15px;border-top:1px solid var(--border)}
+.toast{position:fixed;right:25px;bottom:25px;background:#252A34;color:#fff;padding:13px 18px;font-size:11px;z-index:100;display:none}
+.toast.show{display:block}
+.timeline{border-left:2px solid #F1C5C7;padding-left:17px;margin-left:6px}
+.timeline-item{position:relative;margin-bottom:15px}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;background:var(--primary)}
+.timeline-item b{font-size:10px}
+.timeline-item p{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.sidebar{width:215px}.main{margin-left:215px}}
+@media(max-width:760px){.sidebar{display:none}.main{margin-left:0;padding:85px 13px 25px}.brand{width:auto;border:0}.brand p,.page-info{display:none}.navbar{padding:0 13px}.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.workflow{grid-template-columns:repeat(2,1fr)}.topbar{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.checklist{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <div class="brand"><h2>Estate ERP</h2><p>REAL ESTATE MANAGEMENT</p></div>
+    <div class="page-info"><div class="page-title">Legal Verification</div><div class="page-subtitle">Seller post approval and compliance</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-sm" onclick="openCreate()"><i data-lucide="plus"></i> New Listing</button>
+    <div class="profile"><div class="avatar">MH</div><div><b>Mehedi Hasan</b><small>Legal Department</small></div></div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <div class="side-label">WORKSPACE</div>
+  <a class="side-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+  <a class="side-link" href="crm.html"><i data-lucide="users"></i> CRM & Leads</a>
+  <div class="side-label">LEGAL MANAGEMENT</div>
+  <a class="side-link active" href="legal-verification.html"><i data-lucide="scale"></i> Legal Verification</a>
+  <a class="side-link" href="document-checklist.html"><i data-lucide="list-checks"></i> Document Checklist</a>
+  <a class="side-link" href="approvals.html"><i data-lucide="git-pull-request"></i> Approvals</a>
+  <a class="side-link" href="risk-management.html"><i data-lucide="shield-alert"></i> Risk Management</a>
+  <div class="side-label">OTHER MODULES</div>
+  <a class="side-link" href="booking.html"><i data-lucide="building-2"></i> Booking</a>
+  <a class="side-link" href="customer-profile.html"><i data-lucide="contact"></i> Customers</a>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><h1>Seller Post Approval & Legal Verification</h1><p>Verify seller documents, manage risk and control listing publication.</p></div>
+    <button class="btn btn-primary" onclick="openCreate()"><i data-lucide="plus"></i> Create Seller Listing</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-head">Total Listings <span class="stat-icon"><i data-lucide="files"></i></span></div><strong id="totalCount">0</strong><small>All legal records</small></div>
+    <div class="stat"><div class="stat-head">Pending Legal <span class="stat-icon"><i data-lucide="scale"></i></span></div><strong id="legalCount">0</strong><small>Awaiting legal review</small></div>
+    <div class="stat"><div class="stat-head">Compliance Review <span class="stat-icon"><i data-lucide="shield-check"></i></span></div><strong id="complianceCount">0</strong><small>Legal cleared</small></div>
+    <div class="stat"><div class="stat-head">Management <span class="stat-icon"><i data-lucide="user-check"></i></span></div><strong id="managementCount">0</strong><small>Awaiting final approval</small></div>
+    <div class="stat"><div class="stat-head">Published <span class="stat-icon"><i data-lucide="globe"></i></span></div><strong id="publishedCount">0</strong><small>Approved listings</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h3>Legal Listing Register</h3><p>Track every seller listing from draft to publication.</p></div>
+      <button class="btn btn-sm" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="searchInput" placeholder="Search seller, property or reference..." oninput="render()">
+      <select id="statusFilter" onchange="render()">
+        <option value="">All Status</option><option>Draft</option><option>Legal Review</option><option>Compliance Review</option><option>Management Approval</option><option>Approved</option><option>Published</option><option>On Hold</option><option>Rejected</option><option>Pending Re-approval</option>
+      </select>
+      <select id="typeFilter" onchange="render()">
+        <option value="">All Property Types</option><option>Land</option><option>Apartment</option><option>Commercial</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>REFERENCE</th><th>SELLER</th><th>PROPERTY</th><th>TYPE</th><th>STATUS</th><th>RISK</th><th>UPDATED</th><th>ACTION</th></tr></thead>
+        <tbody id="listingRows"></tbody>
+      </table>
+      <div id="emptyState" class="empty" style="display:none">No legal listings found. Create a listing or connect a seller lead from CRM.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="workspacePanel">
+    <div class="panel-head"><div><h3>Legal Workspace</h3><p>Manage document rules and monitor approval progress.</p></div></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="checklists" onclick="showTab('checklists')">Document Checklist</button>
+      <button class="tab" data-tab="approvals" onclick="showTab('approvals')">Approval Queue</button>
+      <button class="tab" data-tab="activity" onclick="showTab('activity')">Recent Activity</button>
+    </div>
+    <div id="tab-checklists">
+      <div class="note">Checklist requirements are demo configuration. A listing cannot move to Legal Review until all required documents are marked as received.</div>
+      <div class="toolbar"><select id="checkType" onchange="renderChecklistConfig()"><option>Land</option><option>Apartment</option><option>Commercial</option></select></div>
+      <div id="checklistConfig" class="checklist"></div>
+    </div>
+    <div id="tab-approvals" style="display:none">
+      <div class="workflow">
+        <div class="workflow-step"><b>01 · Legal</b><small>Ownership, deed and title verification</small></div>
+        <div class="workflow-step"><b>02 · Compliance</b><small>Regulatory and document compliance</small></div>
+        <div class="workflow-step"><b>03 · Management</b><small>Final management approval</small></div>
+        <div class="workflow-step"><b>04 · Publish</b><small>Internal or website visibility</small></div>
+      </div>
+      <div class="note">This prototype simulates the approval engine locally. In the production ERP, all approval steps must use the shared Phase 0 Approval Workflow Builder.</div>
+      <div id="approvalQueue"></div>
+    </div>
+    <div id="tab-activity" style="display:none"><div id="activityFeed" class="timeline"></div></div>
+  </section>
+</main>
+
+<div class="modal" id="listingModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modalTitle">Create Seller Listing</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="tabs">
+      <button class="tab active" data-formtab="details" onclick="showFormTab('details')">Property Details</button>
+      <button class="tab" data-formtab="documents" onclick="showFormTab('documents')">Document Checklist</button>
+      <button class="tab" data-formtab="risk" onclick="showFormTab('risk')">Risk & Notes</button>
+    </div>
+    <form id="listingForm">
+      <input type="hidden" id="recordId">
+      <div id="form-details">
+        <div class="form-grid">
+          <div class="field"><label>Seller Name *</label><input id="sellerName" required placeholder="Seller full name"></div>
+          <div class="field"><label>Phone *</label><input id="sellerPhone" required placeholder="01XXXXXXXXX"></div>
+          <div class="field"><label>CRM Seller Lead</label><select id="crmLead"><option value="">Manual / Not linked</option></select></div>
+          <div class="field"><label>Property Type *</label><select id="propertyType" required onchange="renderDocumentChecks()"><option>Land</option><option>Apartment</option><option>Commercial</option></select></div>
+          <div class="field"><label>Property Title / Name *</label><input id="propertyName" required placeholder="e.g. Gulshan Plot"></div>
+          <div class="field"><label>Location *</label><input id="location" required placeholder="Property location"></div>
+          <div class="field"><label>Area / Size</label><input id="area" placeholder="e.g. 5 Katha / 1800 sqft"></div>
+          <div class="field"><label>Expected Price (৳)</label><input id="price" type="number" min="0" placeholder="0"></div>
+          <div class="field full"><label>Property Description</label><textarea id="description" placeholder="Property details, boundaries, ownership background..."></textarea></div>
+        </div>
+      </div>
+      <div id="form-documents" style="display:none">
+        <div class="note">Mark a document as received after checking the submitted copy. The uploaded file itself is not stored in this demo.</div>
+        <div id="documentChecks" class="checklist"></div>
+        <div class="field" style="margin-top:14px"><label>Document Reference / Vault ID</label><input id="vaultReference" placeholder="Demo reference only"></div>
+      </div>
+      <div id="form-risk" style="display:none">
+        <div class="field"><label>Risk Flags</label></div>
+        <div id="riskChecks" style="margin-top:10px">
+          <label class="risk-item"><input type="checkbox" value="Ownership dispute"><span><b>Ownership dispute</b><small>Conflicting ownership or claim</small></span></label>
+          <label class="risk-item"><input type="checkbox" value="Missing documents"><span><b>Missing documents</b><small>Required legal documents are unavailable</small></span></label>
+          <label class="risk-item"><input type="checkbox" value="Data mismatch"><span><b>Data mismatch</b><small>Seller, deed or property information mismatch</small></span></label>
+          <label class="risk-item"><input type="checkbox" value="Court case / encumbrance"><span><b>Court case / Encumbrance</b><small>Litigation, mortgage or other encumbrance</small></span></label>
+          <label class="risk-item"><input type="checkbox" value="Boundary dispute"><span><b>Boundary dispute</b><small>Boundary or measurement conflict</small></span></label>
+        </div>
+        <div class="field" style="margin-top:14px"><label>Legal Notes / Evidence Summary</label><textarea id="legalNotes" placeholder="Add comments, verification notes or evidence summary..."></textarea></div>
+        <div class="field" style="margin-top:12px"><label>Internal Document / Evidence Reference</label><input id="evidenceReference" placeholder="Vault document ID (demo)"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Listing Draft</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Listing Details & Approval</h2><button class="close" onclick="closeDetail()">×</button></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEYS={
+  leads:"estateERP_crmLeads",
+  listings:"estateERP_legalListings",
+  activity:"estateERP_legalActivity",
+  config:"estateERP_legalChecklistConfig"
+};
+
+const DEFAULT_CHECKLIST={
+  Land:[
+    ["Deed / Title Deed",true],["Mutation / Namjari",true],["Land Development Tax Receipt",true],
+    ["Seller NID",true],["Power of Attorney (if applicable)",false],["Land Map / Mouza Map",true],
+    ["Khatian / Record of Rights",true],["Survey / Boundary Documents",false],["Other Supporting Documents",false]
+  ],
+  Apartment:[
+    ["Sale Deed / Ownership Deed",true],["Mutation / Namjari",true],["Land Tax Receipt",true],
+    ["Seller NID",true],["Approved Building Plan",true],["RAJUK / Relevant Authority Approval",true],
+    ["Developer Agreement (if applicable)",false],["Utility / Holding Tax Documents",false],["Other Supporting Documents",false]
+  ],
+  Commercial:[
+    ["Ownership Deed",true],["Mutation / Namjari",true],["Tax Receipt",true],["Seller NID",true],
+    ["Trade / Business Related Approval",false],["Approved Building Plan",true],
+    ["Land Map / Khatian",true],["Power of Attorney (if applicable)",false],["Other Supporting Documents",false]
+  ]
+};
+
+let listings=read(KEYS.listings,[]);
+let leads=read(KEYS.leads,[]);
+let activities=read(KEYS.activity,[]);
+let currentDetailId=null;
+
+function read(key,fallback){
+  try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch(e){return fallback}
+}
+function save(){
+  localStorage.setItem(KEYS.listings,JSON.stringify(listings));
+  localStorage.setItem(KEYS.activity,JSON.stringify(activities));
+}
+function uid(prefix="LEG"){return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,5).toUpperCase()}
+function esc(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dateNow(){return new Date().toISOString()}
+function niceDate(value){if(!value)return "—";return new Date(value).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}
+function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
+function logAction(record,action,detail=""){
+  activities.unshift({id:uid("ACT"),listingId:record?.id||"",reference:record?.reference||"",action,detail,actor:"Mehedi Hasan",date:dateNow()});
+  activities=activities.slice(0,300);
+}
+function statusClass(status){
+  if(["Approved","Published"].includes(status))return "approved";
+  if(["Rejected","On Hold"].includes(status))return "hold";
+  if(["Legal Review","Compliance Review","Management Approval","Pending Re-approval"].includes(status))return "review";
+  return "pending";
+}
+function getRequiredDocs(type) {
+  const defaults = DEFAULT_CHECKLIST[type] || DEFAULT_CHECKLIST.Land;
+
+  try {
+    const config = JSON.parse(
+      localStorage.getItem("estateERP_legalChecklistConfig")
+    ) || {};
+
+    if (Array.isArray(config[type])) {
+      return config[type];
+    }
+  } catch (error) {
+    console.error("Checklist configuration error:", error);
+  }
+
+  return defaults;
+}
+function getLeadName(lead){return lead.name||lead.fullName||lead.sellerName||lead.customerName||lead.contactName||"Unnamed Seller"}
+function getLeadPhone(lead){return lead.phone||lead.mobile||lead.contactNumber||""}
+function isSeller(lead){const type=String(lead.type||lead.leadType||lead.customerType||"").toLowerCase();return type.includes("seller")||type.includes("owner")||type.includes("listing")}
+function populateLeadOptions(){
+  leads=read(KEYS.leads,[]);
+  const select=document.getElementById("crmLead");
+  select.innerHTML='<option value="">Manual / Not linked</option>'+leads.filter(isSeller).map(l=>`<option value="${esc(l.id||l._id||"")}">${esc(getLeadName(l))} · ${esc(getLeadPhone(l))}</option>`).join("");
+}
+function render(){
+  listings=read(KEYS.listings,[]);
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const status=document.getElementById("statusFilter").value;
+  const type=document.getElementById("typeFilter").value;
+  const filtered=listings.filter(x=>{
+    const match=[x.reference,x.sellerName,x.propertyName,x.location,x.sellerPhone].join(" ").toLowerCase().includes(q);
+    return match&&(!status||x.status===status)&&(!type||x.propertyType===type);
+  });
+  document.getElementById("listingRows").innerHTML=filtered.map(x=>`
+    <tr>
+      <td><b>${esc(x.reference)}</b></td>
+      <td>${esc(x.sellerName)}<br><small class="muted">${esc(x.sellerPhone)}</small></td>
+      <td>${esc(x.propertyName)}<br><small class="muted">${esc(x.location)}</small></td>
+      <td>${esc(x.propertyType)}</td>
+      <td><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></td>
+      <td>${x.risks?.length?`<span class="badge hold">${x.risks.length} Flag(s)</span>`:'<span class="badge approved">No flags</span>'}</td>
+      <td>${niceDate(x.updatedAt)}</td>
+      <td><button class="action-link" onclick="openDetail('${x.id}')">View / Manage</button></td>
+    </tr>`).join("");
+  document.getElementById("emptyState").style.display=filtered.length?"none":"block";
+  document.getElementById("totalCount").textContent=listings.length;
+  document.getElementById("legalCount").textContent=listings.filter(x=>x.status==="Legal Review"||x.status==="Pending Re-approval").length;
+  document.getElementById("complianceCount").textContent=listings.filter(x=>x.status==="Compliance Review").length;
+  document.getElementById("managementCount").textContent=listings.filter(x=>x.status==="Management Approval").length;
+  document.getElementById("publishedCount").textContent=listings.filter(x=>x.status==="Published").length;
+  renderApprovalQueue();renderActivity();
+  lucide.createIcons();
+}
+function openCreate(){
+  populateLeadOptions();
+  document.getElementById("listingForm").reset();
+  document.getElementById("recordId").value="";
+  document.getElementById("modalTitle").textContent="Create Seller Listing";
+  document.querySelectorAll("#riskChecks input").forEach(x=>x.checked=false);
+  renderDocumentChecks();
+  showFormTab("details");
+  document.getElementById("listingModal").classList.add("show");
+}
+function closeModal(){document.getElementById("listingModal").classList.remove("show")}
+function showFormTab(tab){
+  ["details","documents","risk"].forEach(t=>document.getElementById("form-"+t).style.display=t===tab?"block":"none");
+  document.querySelectorAll("[data-formtab]").forEach(b=>b.classList.toggle("active",b.dataset.formtab===tab));
+}
+function renderDocumentChecks(existing=[]){
+  const type=document.getElementById("propertyType").value;
+  const saved=new Map(existing.map(d=>[d.name,d.received]));
+  document.getElementById("documentChecks").innerHTML=getRequiredDocs(type).map(([name,required],i)=>`
+    <label class="check-item">
+      <input type="checkbox" data-doc="${esc(name)}" ${saved.get(name)?"checked":""}>
+      <span><b>${esc(name)} ${required?'<span style="color:#F3000E">*</span>':''}</b><small>${required?"Required document":"Conditional / supporting document"}</small></span>
+    </label>`).join("");
+}
+function getDocumentData(){
+  return [...document.querySelectorAll("#documentChecks input[data-doc]")].map(input=>{
+    const rule=getRequiredDocs(document.getElementById("propertyType").value).find(x=>x[0]===input.dataset.doc);
+    return {name:input.dataset.doc,required:!!rule?.[1],received:input.checked};
+  });
+}
+function getRiskData(){return [...document.querySelectorAll("#riskChecks input:checked")].map(x=>x.value)}
+document.getElementById("crmLead").addEventListener("change",e=>{
+  const lead=leads.find(l=>String(l.id||l._id)===e.target.value);
+  if(!lead)return;
+  document.getElementById("sellerName").value=getLeadName(lead);
+  document.getElementById("sellerPhone").value=getLeadPhone(lead);
+});
+document.getElementById("listingForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=document.getElementById("recordId").value;
+  const existing=listings.find(x=>x.id===id);
+  const documents=getDocumentData();
+  const risks=getRiskData();
+  const record={
+    ...(existing||{}),
+    id:existing?.id||uid(),
+    reference:existing?.reference||"LEG-"+String(Date.now()).slice(-7),
+    leadId:document.getElementById("crmLead").value||existing?.leadId||"",
+    sellerName:document.getElementById("sellerName").value.trim(),
+    sellerPhone:document.getElementById("sellerPhone").value.trim(),
+    propertyType:document.getElementById("propertyType").value,
+    propertyName:document.getElementById("propertyName").value.trim(),
+    location:document.getElementById("location").value.trim(),
+    area:document.getElementById("area").value.trim(),
+    price:Number(document.getElementById("price").value)||0,
+    description:document.getElementById("description").value.trim(),
+    documents,
+    vaultReference:document.getElementById("vaultReference").value.trim(),
+    risks,
+    legalNotes:document.getElementById("legalNotes").value.trim(),
+    evidenceReference:document.getElementById("evidenceReference").value.trim(),
+    status:existing?.status||"Draft",
+    visibility:existing?.visibility||"Private",
+    createdAt:existing?.createdAt||dateNow(),
+    updatedAt:dateNow(),
+    version:(existing?.version||0)+(existing?1:0),
+    history:existing?.history||[]
+  };
+  if(existing&&["Approved","Published"].includes(existing.status)){
+    record.status="Pending Re-approval";
+    record.visibility="Private";
+    record.approvalStep="Legal";
+    record.history.push({step:"Change Request",action:"Submitted",date:dateNow(),note:"Listing edited after approval. New approval required."});
+  }
+  if(risks.length){
+    record.status="On Hold";
+    record.visibility="Private";
+    record.approvalStep="Legal";
+  }
+  if(existing){listings=listings.map(x=>x.id===id?record:x);logAction(record,"Listing updated",record.status==="Pending Re-approval"?"Sent back for re-approval":"Draft updated");}
+  else{listings.unshift(record);logAction(record,"Seller listing created","New draft listing created");}
+  save();closeModal();render();toast(existing?"Listing updated":"Seller listing draft created");
+});
+function editListing(id){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  populateLeadOptions();
+  document.getElementById("listingForm").reset();
+  document.getElementById("recordId").value=x.id;
+  document.getElementById("modalTitle").textContent="Edit Seller Listing · "+x.reference;
+  ["sellerName","sellerPhone","propertyName","location","area","price","description","vaultReference","legalNotes","evidenceReference"].forEach(k=>{
+    const key=k==="sellerName"?"sellerName":k;
+    document.getElementById(k).value=x[key]??"";
+  });
+  document.getElementById("crmLead").value=x.leadId||"";
+  document.getElementById("propertyType").value=x.propertyType||"Land";
+  renderDocumentChecks(x.documents||[]);
+  document.querySelectorAll("#riskChecks input").forEach(input=>input.checked=(x.risks||[]).includes(input.value));
+  showFormTab("details");closeDetail();document.getElementById("listingModal").classList.add("show");
+}
+function openDetail(id){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  currentDetailId=id;
+  const docs=x.documents||[];
+  const required=docs.filter(d=>d.required);
+  const received=required.filter(d=>d.received).length;
+  const percent=required.length?Math.round(received/required.length*100):0;
+  const steps=["Legal Review","Compliance Review","Management Approval","Approved","Published"];
+  const stepIndex=steps.indexOf(x.status);
+  document.getElementById("detailContent").innerHTML=`
+    <div class="two-col">
+      <div>
+        <div class="muted" style="font-size:10px">LISTING REFERENCE</div><h3 style="margin:5px 0 12px">${esc(x.reference)}</h3>
+        <p><b>${esc(x.propertyName)}</b> · ${esc(x.propertyType)}</p>
+        <p class="muted" style="margin-top:5px">${esc(x.location)} · ${esc(x.area||"Area not specified")}</p>
+        <p style="margin-top:12px">Seller: <b>${esc(x.sellerName)}</b></p>
+        <p style="margin-top:5px">Phone: ${esc(x.sellerPhone)}</p>
+        <p style="margin-top:5px">Expected Price: <b>৳ ${Number(x.price||0).toLocaleString("en-BD")}</b></p>
+        <p style="margin-top:10px"><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span></p>
+      </div>
+      <div>
+        <h4 style="margin-bottom:12px">Approval Progress</h4>
+        <div class="workflow" style="grid-template-columns:repeat(2,1fr)">
+          ${["Legal","Compliance","Management","Publish"].map((s,i)=>{
+            const done=stepIndex>=i;
+            const active=(x.approvalStep||"Legal")===s;
+            return `<div class="workflow-step ${done?"done":active?"active":""}"><b>${i+1}. ${s}</b><small>${done?"Completed":active?"Current step":"Waiting"}</small></div>`;
+          }).join("")}
+        </div>
+        <p class="muted" style="font-size:10px">Required documents: ${received}/${required.length} received (${percent}%)</p>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+    <div class="two-col">
+      <div><h4 style="margin-bottom:10px">Document Checklist</h4>
+        ${docs.map(d=>`<p style="font-size:10px;margin:8px 0"><span style="color:${d.received?"#16834A":"#C21D27"}">${d.received?"✓":"✕"}</span> ${esc(d.name)} ${d.required?"(Required)":""}</p>`).join("")||'<p class="muted">No document checklist saved.</p>'}
+      </div>
+      <div><h4 style="margin-bottom:10px">Risk Flags</h4>
+        ${(x.risks||[]).map(r=>`<p style="font-size:10px;margin:8px 0"><span class="badge hold">${esc(r)}</span></p>`).join("")||'<p class="muted">No risk flags.</p>'}
+        <h4 style="margin:15px 0 8px">Legal Notes</h4><p class="muted" style="font-size:10px;line-height:1.6">${esc(x.legalNotes||"No notes added.")}</p>
+        <p class="muted" style="font-size:10px;margin-top:10px">Evidence reference: ${esc(x.evidenceReference||x.vaultReference||"—")}</p>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+    <div class="field"><label>Review Comment / Decision Note</label><textarea id="decisionNote" placeholder="Add review findings or approval comments..."></textarea></div>
+    <div class="field" style="margin-top:12px"><label>Publication Visibility</label>
+      <select id="visibilitySelect"><option value="Private" ${x.visibility==="Private"?"selected":""}>Internal Only</option><option value="Website" ${x.visibility==="Website"?"selected":""}>Internal + Website</option></select>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="editListing('${x.id}')">Edit Listing</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        ${x.status==="On Hold"?`<button class="btn btn-sm" onclick="clearHold('${x.id}')">Clear Hold</button>`:""}
+        ${["Legal Review","Pending Re-approval"].includes(x.status)?`<button class="btn btn-sm btn-primary" onclick="decision('${x.id}','legal')">Legal Review</button>`:""}
+        ${x.status==="Compliance Review"?`<button class="btn btn-sm btn-primary" onclick="decision('${x.id}','compliance')">Compliance Review</button>`:""}
+        ${x.status==="Management Approval"?`<button class="btn btn-sm btn-primary" onclick="decision('${x.id}','management')">Management Decision</button>`:""}
+        ${x.status==="Approved"?`<button class="btn btn-sm btn-primary" onclick="publishListing('${x.id}')">Publish Listing</button>`:""}
+        ${!["Published","Rejected"].includes(x.status)?`<button class="btn btn-sm btn-danger" onclick="rejectListing('${x.id}')">Reject</button>`:""}
+      </div>
+    </div>`;
+  document.getElementById("detailModal").classList.add("show");
+  lucide.createIcons();
+}
+function closeDetail(){document.getElementById("detailModal").classList.remove("show")}
+function updateRecord(id,changes,action,note){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  Object.assign(x,changes,{updatedAt:dateNow()});
+  x.history=x.history||[];
+  x.history.push({step:changes.approvalStep||x.approvalStep||"",action,date:dateNow(),note:note||""});
+  logAction(x,action,note||"");
+  save();render();openDetail(id);toast(action);
+}
+function decision(id,level){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  const note=document.getElementById("decisionNote")?.value.trim()||"";
+  if(x.risks?.length){toast("Resolve risk flags before approval.");return}
+  const required=(x.documents||[]).filter(d=>d.required);
+  if(required.some(d=>!d.received)){toast("Complete all required documents first.");return}
+  if(level==="legal"){
+    updateRecord(id,{status:"Compliance Review",approvalStep:"Compliance",legalReview:{by:"Legal Department",date:dateNow(),note}},"Legal verification completed",note);
+  }else if(level==="compliance"){
+    updateRecord(id,{status:"Management Approval",approvalStep:"Management",complianceReview:{by:"Compliance Department",date:dateNow(),note}},"Compliance verification completed",note);
+  }else if(level==="management"){
+    const visibility=document.getElementById("visibilitySelect").value;
+    updateRecord(id,{status:"Approved",approvalStep:"Publish",visibility,managementApproval:{by:"Management",date:dateNow(),note}},"Management approved listing",note);
+  }
+}
+function rejectListing(id){
+  const note=document.getElementById("decisionNote")?.value.trim()||"";
+  if(!note){toast("Please add a rejection reason.");return}
+  updateRecord(id,{status:"Rejected",visibility:"Private",approvalStep:"Rejected",rejectionReason:note},"Listing rejected",note);
+}
+function clearHold(id){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  x.risks=[];x.status="Legal Review";x.approvalStep="Legal";x.updatedAt=dateNow();
+  x.history=x.history||[];x.history.push({step:"Legal",action:"Risk hold cleared",date:dateNow(),note:"Risk flags cleared by Legal Department."});
+  logAction(x,"Risk hold cleared");save();render();openDetail(id);toast("Risk hold cleared");
+}
+function publishListing(id){
+  const x=listings.find(l=>l.id===id);if(!x)return;
+  if(x.status!=="Approved"){toast("Management approval is required.");return}
+  const visibility=document.getElementById("visibilitySelect").value;
+  if(visibility==="Website"&&x.risks?.length){toast("Risk flagged listings cannot be published.");return}
+  updateRecord(id,{status:"Published",visibility,publishedAt:dateNow(),approvalStep:"Published"},"Listing published",visibility==="Website"?"Internal and website visibility":"Internal visibility");
+}
+function renderApprovalQueue(){
+  const queue=listings.filter(x=>["Legal Review","Pending Re-approval","Compliance Review","Management Approval","Approved","On Hold"].includes(x.status));
+  document.getElementById("approvalQueue").innerHTML=queue.length?queue.map(x=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);margin-bottom:8px">
+      <div><b style="font-size:11px">${esc(x.propertyName)}</b><p class="muted" style="font-size:10px;margin-top:5px">${esc(x.reference)} · ${esc(x.sellerName)}</p></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="badge ${statusClass(x.status)}">${esc(x.status)}</span><button class="action-link" onclick="openDetail('${x.id}')">Open</button></div>
+    </div>`).join(""):'<div class="empty">No pending approval records.</div>';
+}
+function renderActivity(){
+  document.getElementById("activityFeed").innerHTML=activities.slice(0,20).map(a=>`
+    <div class="timeline-item"><b>${esc(a.action)} · ${esc(a.reference)}</b><p>${esc(a.detail||"")}<br>${esc(a.actor)} · ${niceDate(a.date)}</p></div>`).join("")||'<p class="muted">No activity recorded yet.</p>';
+}
+function showTab(tab){
+  ["checklists","approvals","activity"].forEach(t=>{
+    document.getElementById("tab-"+t).style.display=t===tab?"block":"none";
+    document.querySelector(`[data-tab="${t}"]`)?.classList.toggle("active",t===tab);
+  });
+  if(tab==="checklists")renderChecklistConfig();
+  if(tab==="approvals")renderApprovalQueue();
+}
+function renderChecklistConfig(){
+  const type=document.getElementById("checkType").value;
+  const config=read(KEYS.config,{});
+  const docs=config[type]||DEFAULT_CHECKLIST[type];
+  document.getElementById("checklistConfig").innerHTML=docs.map(([name,required])=>`
+    <div class="check-item"><span><b>${esc(name)}</b><small>${required?"Required":"Optional / Conditional"}</small></span><span class="badge ${required?"pending":"review"}">${required?"Required":"Optional"}</span></div>`).join("");
+}
+function exportCSV(){
+  const rows=[["Reference","Seller","Phone","Property","Type","Location","Status","Risk Flags","Visibility","Updated"]];
+  listings.forEach(x=>rows.push([x.reference,x.sellerName,x.sellerPhone,x.propertyName,x.propertyType,x.location,x.status,(x.risks||[]).join("; "),x.visibility,x.updatedAt]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="legal-listings.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function seedDemo(){
+  if(listings.length)return;
+  const demo=[
+    {id:uid(),reference:"LEG-2401001",leadId:"",sellerName:"Abdul Karim",sellerPhone:"01711000001",propertyType:"Land",propertyName:"Gulshan Residential Plot",location:"Gulshan, Dhaka",area:"5 Katha",price:45000000,status:"Legal Review",approvalStep:"Legal",visibility:"Private",documents:getRequiredDocs("Land").map(([name,required],i)=>({name,required,received:i<5})),risks:[],legalNotes:"Initial ownership papers received. Mutation record pending.",createdAt:dateNow(),updatedAt:dateNow(),history:[]},
+    {id:uid(),reference:"LEG-2401002",leadId:"",sellerName:"Nusrat Jahan",sellerPhone:"01812000002",propertyType:"Apartment",propertyName:"Lake View Apartment",location:"Dhanmondi, Dhaka",area:"1800 sqft",price:18500000,status:"Compliance Review",approvalStep:"Compliance",visibility:"Private",documents:getRequiredDocs("Apartment").map(([name,required])=>({name,required,received:true})),risks:[],legalNotes:"Legal ownership verification completed.",createdAt:dateNow(),updatedAt:dateNow(),history:[]},
+    {id:uid(),reference:"LEG-2401003",leadId:"",sellerName:"Rahman Properties",sellerPhone:"01913000003",propertyType:"Commercial",propertyName:"Commercial Space",location:"Banani, Dhaka",area:"3200 sqft",price:62000000,status:"On Hold",approvalStep:"Legal",visibility:"Private",documents:getRequiredDocs("Commercial").map(([name,required])=>({name,required,received:true})),risks:["Ownership dispute"],legalNotes:"Seller ownership claim requires additional evidence.",createdAt:dateNow(),updatedAt:dateNow(),history:[]}
+  ];
+  listings=demo;activities=[];demo.forEach(x=>logAction(x,"Demo listing loaded","Sample record for demonstration"));save();
+}
+seedDemo();
+renderChecklistConfig();
+render();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

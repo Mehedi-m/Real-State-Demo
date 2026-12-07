@@ -1,0 +1,1049 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Self Service | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+/* =====================================================
+   01. DESIGN TOKENS & RESET
+===================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#FFFFFF;
+  --background:#F6F6F7;
+  --border:#E5E5E5;
+  --text:#252A34;
+  --muted:#858B96;
+  --sidebar-width:250px;
+  --navbar-height:70px;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* =====================================================
+   02. SHARED LAYOUT
+===================================================== */
+.navbar{
+  height:var(--navbar-height);position:fixed;top:0;left:0;right:0;z-index:100;
+  background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 25px
+}
+.nav-left,.nav-right{display:flex;align-items:center;gap:18px}
+.brand{width:215px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--primary);letter-spacing:-.7px}
+.brand p{font-size:10px;color:var(--muted);margin-top:3px}
+.nav-title h3{font-size:14px}
+.nav-title p{font-size:10px;color:var(--muted);margin-top:4px}
+.icon-btn{
+  width:36px;height:36px;border:1px solid var(--border);background:#fff;
+  display:grid;place-items:center;color:#555
+}
+.icon-btn svg{width:17px;height:17px}
+.mobile-toggle{display:none}
+.employee-switcher{display:flex;align-items:center;gap:9px}
+.employee-switcher select{height:36px;max-width:210px;border:1px solid var(--border);font-size:11px;padding:0 8px;background:#fff}
+.avatar{
+  width:34px;height:34px;background:#FCE8E9;color:var(--primary);
+  display:grid;place-items:center;font-weight:700;flex-shrink:0
+}
+.sidebar{
+  position:fixed;top:var(--navbar-height);bottom:0;left:0;width:var(--sidebar-width);
+  background:#fff;border-right:1px solid var(--border);z-index:90;overflow-y:auto
+}
+.sidebar-inner{padding:20px 14px}
+.nav-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:1px;padding:12px}
+.nav-link{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;margin:2px 0;
+  color:#626873;font-size:12px;font-weight:500
+}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FFF0F0;color:var(--primary)}
+.sidebar-note{
+  margin:18px 10px;padding:13px;background:#FFF4F4;
+  border-left:3px solid var(--primary);font-size:10px;color:#784347;line-height:1.6
+}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--navbar-height) + 25px) 27px 40px}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:17px}
+.breadcrumb a{color:var(--primary)}
+.breadcrumb svg{width:13px;height:13px}
+
+/* =====================================================
+   03. COMMON COMPONENTS
+===================================================== */
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
+.page-heading h1{font-size:23px;letter-spacing:-.5px}
+.page-heading p{font-size:11px;color:var(--muted);margin-top:6px}
+.btn{
+  border:1px solid var(--border);background:#fff;padding:10px 13px;
+  font-size:11px;font-weight:600;color:#4F5661;display:inline-flex;
+  align-items:center;justify-content:center;gap:8px
+}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--dark-red)}
+.btn-danger{color:var(--primary);border-color:#F5C9CB}
+.panel{background:#fff;border:1px solid var(--border);margin-bottom:18px}
+.panel-head{
+  padding:16px 19px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.panel-head h3{font-size:13px}
+.panel-head p{font-size:10px;color:var(--muted);margin-top:4px}
+.panel-body{padding:18px 19px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--border);padding:16px}
+.stat-top{display:flex;align-items:center;justify-content:space-between}
+.stat-label{font-size:10px;color:var(--muted);font-weight:600}
+.stat-icon{width:32px;height:32px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:16px;height:16px}
+.stat-value{font-size:23px;font-weight:700;margin-top:12px}
+.stat-note{font-size:9px;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:20px;padding:0 19px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{background:none;border:0;padding:14px 2px;font-size:11px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:180px}
+.search svg{position:absolute;left:10px;top:10px;width:15px;color:var(--muted)}
+.search input{width:100%;height:36px;padding:0 10px 0 32px}
+input,select,textarea{border:1px solid var(--border);background:#fff;padding:9px 10px;font-size:11px;outline:none;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.toolbar select{height:36px}
+.badge{display:inline-flex;padding:5px 8px;font-size:9px;font-weight:700;white-space:nowrap}
+.badge-green{background:#E8F6ED;color:#26834A}
+.badge-yellow{background:#FFF3DC;color:#A66A00}
+.badge-red{background:#FCE8E9;color:var(--primary)}
+.badge-gray{background:#F0F1F3;color:#707782}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;background:#FAFAFA;color:#777;font-size:9px;text-transform:uppercase;letter-spacing:.4px;padding:12px;font-weight:700}
+td{padding:12px;border-top:1px solid #EFEFEF;font-size:10px;vertical-align:middle}
+td strong{font-size:11px}
+td small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.empty svg{width:32px;height:32px;margin-bottom:10px}
+.empty h3{font-size:13px;color:var(--text);margin-bottom:6px}
+.empty p{font-size:10px;line-height:1.7}
+.notice{padding:11px 13px;background:#FFF4F4;border-left:3px solid var(--primary);font-size:10px;color:#784347;line-height:1.6;margin-bottom:14px}
+
+/* =====================================================
+   04. DASHBOARD & PROFILE
+===================================================== */
+.welcome-card{background:#fff;border:1px solid var(--border);padding:20px;margin-bottom:18px;display:flex;align-items:center;gap:16px}
+.welcome-avatar{width:55px;height:55px;background:#FCE8E9;color:var(--primary);display:grid;place-items:center;font-size:17px;font-weight:700}
+.welcome-info{flex:1;min-width:0}
+.welcome-info h2{font-size:17px}
+.welcome-info p{font-size:10px;color:var(--muted);margin-top:5px}
+.welcome-id{font-size:10px;color:var(--muted);text-align:right}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick-card{border:1px solid var(--border);padding:15px;cursor:pointer;background:#fff;text-align:left}
+.quick-card:hover{border-color:var(--primary)}
+.quick-card svg{width:19px;height:19px;color:var(--primary);margin-bottom:10px}
+.quick-card strong{display:block;font-size:11px}
+.quick-card small{display:block;color:var(--muted);font-size:9px;margin-top:5px;line-height:1.5}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.info-card{border:1px solid var(--border);padding:16px}
+.info-card h4{font-size:11px;margin-bottom:14px}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #F0F0F0}
+.info-row:last-child{border:0}
+.info-row span{font-size:10px;color:var(--muted)}
+.info-row strong{font-size:10px;text-align:right;overflow-wrap:anywhere}
+.balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.balance-card{border:1px solid var(--border);padding:13px}
+.balance-card span{display:block;font-size:9px;color:var(--muted)}
+.balance-card strong{display:block;font-size:19px;margin-top:7px}
+.balance-card small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+
+/* =====================================================
+   05. MODAL & FORMS
+===================================================== */
+.modal-bg{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:14px}
+.modal-close{border:0;background:none;color:var(--muted)}
+.modal-body{padding:19px}
+.modal-actions{padding:14px 19px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:10px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%}
+.form-group textarea{min-height:75px;resize:vertical}
+.helper{font-size:9px;color:var(--muted);line-height:1.5}
+.payslip-card{border:1px solid var(--border);padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.payslip-card h4{font-size:12px}
+.payslip-card p{font-size:9px;color:var(--muted);margin-top:5px}
+.payslip-amount{font-size:14px;font-weight:700;margin-top:5px}
+.payslip-actions{display:flex;gap:7px;flex-wrap:wrap}
+.profile-edit-note{font-size:9px;color:var(--muted);line-height:1.6;margin-top:10px}
+
+/* =====================================================
+   06. RESPONSIVE
+===================================================== */
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s}
+  .sidebar.show{transform:translateX(0)}
+  .main{margin-left:0}
+  .mobile-toggle{display:grid}
+  .brand{width:auto;border:0}
+  .nav-title{display:none}
+}
+@media(max-width:650px){
+  .navbar{padding:0 12px}
+  .nav-left,.nav-right{gap:8px}
+  .brand h2{font-size:18px}
+  .brand p{display:none}
+  .employee-switcher select{max-width:130px;font-size:9px}
+  .employee-switcher .avatar{display:none}
+  .main{padding:calc(var(--navbar-height) + 18px) 12px 28px}
+  .page-heading{flex-direction:column}
+  .page-heading h1{font-size:20px}
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat-value{font-size:20px}
+  .panel-head,.panel-body{padding:13px}
+  .welcome-card{padding:14px;align-items:flex-start}
+  .welcome-id{display:none}
+  .quick-grid{grid-template-columns:1fr 1fr}
+  .profile-grid{grid-template-columns:1fr}
+  .balance-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:auto}
+  .payslip-card{align-items:flex-start;flex-direction:column}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+
+<body>
+<!-- =====================================================
+     07. APPLICATION HEADER
+===================================================== -->
+<header class="navbar">
+  <div class="nav-left">
+    <button class="icon-btn mobile-toggle" onclick="UI.toggleSidebar()" aria-label="Toggle menu">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="brand">
+      <h2>ESTATE ERP</h2>
+      <p>Enterprise Resource Planning</p>
+    </div>
+    <div class="nav-title">
+      <h3>Employee Self Service</h3>
+      <p>Your personal employee workspace</p>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <div class="employee-switcher">
+      <div class="avatar" id="headerAvatar">EM</div>
+      <select id="employeeSwitcher" aria-label="Demo employee selector"></select>
+    </div>
+  </div>
+</header>
+
+<!-- =====================================================
+     08. SIDEBAR NAVIGATION
+===================================================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+    <div class="nav-label">MY WORKSPACE</div>
+    <a href="#" class="nav-link active" data-page="dashboard">
+      <i data-lucide="layout-dashboard"></i>My Dashboard
+    </a>
+    <a href="#" class="nav-link" data-page="profile">
+      <i data-lucide="user-round"></i>My Profile
+    </a>
+    <a href="#" class="nav-link" data-page="leave">
+      <i data-lucide="calendar-days"></i>Leave Requests
+    </a>
+    <a href="#" class="nav-link" data-page="attendance">
+      <i data-lucide="clock"></i>My Attendance
+    </a>
+    <a href="#" class="nav-link" data-page="payslips">
+      <i data-lucide="wallet"></i>My Payslips
+    </a>
+
+    <div class="nav-label">NAVIGATION</div>
+    <a class="nav-link" href="hrms.html"><i data-lucide="users"></i>HRMS</a>
+    <a class="nav-link" href="attendance.html"><i data-lucide="calendar-check"></i>Attendance Module</a>
+    <a class="nav-link" href="leave.html"><i data-lucide="calendar-days"></i>Leave Management</a>
+    <a class="nav-link" href="payroll.html"><i data-lucide="wallet-cards"></i>Payroll</a>
+    <a class="nav-link" href="petty-cash-voucher.html"><i data-lucide="receipt-text"></i>Petty Cash</a>
+
+    <div class="sidebar-note">
+      This is the employee self-service workspace. You can view your personal records and submit requests here.
+    </div>
+  </div>
+</aside>
+
+<!-- =====================================================
+     09. MAIN CONTENT
+===================================================== -->
+<main class="main">
+  <div class="breadcrumb">
+    <a href="hrms.html">HRMS</a>
+    <i data-lucide="chevron-right"></i>
+    <span id="breadcrumbCurrent">My Dashboard</span>
+  </div>
+
+  <!-- Dashboard -->
+  <section class="page-section" id="page-dashboard">
+    <div class="page-heading">
+      <div>
+        <h1>My Dashboard</h1>
+        <p>Welcome to your employee workspace.</p>
+      </div>
+      <button class="btn btn-primary" onclick="UI.openPage('leave')">
+        <i data-lucide="plus"></i>Apply for Leave
+      </button>
+    </div>
+
+    <div class="welcome-card">
+      <div class="welcome-avatar" id="welcomeAvatar">EM</div>
+      <div class="welcome-info">
+        <h2 id="welcomeName">Employee Name</h2>
+        <p id="welcomeRole">Designation · Department</p>
+      </div>
+      <div class="welcome-id" id="welcomeId">EMP-000</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-top"><span class="stat-label">Leave Balance</span><div class="stat-icon"><i data-lucide="calendar-check"></i></div></div>
+        <div class="stat-value" id="dashLeaveBalance">0</div>
+        <div class="stat-note">Available annual leave days</div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-label">Present Days</span><div class="stat-icon"><i data-lucide="user-check"></i></div></div>
+        <div class="stat-value" id="dashPresent">0</div>
+        <div class="stat-note">Current month attendance</div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-label">Pending Requests</span><div class="stat-icon"><i data-lucide="hourglass"></i></div></div>
+        <div class="stat-value" id="dashPending">0</div>
+        <div class="stat-note">Leave requests awaiting review</div>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-label">Latest Net Salary</span><div class="stat-icon"><i data-lucide="wallet"></i></div></div>
+        <div class="stat-value" id="dashSalary">৳0</div>
+        <div class="stat-note" id="dashSalaryMonth">No payslip available</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><div><h3>Quick Access</h3><p>Common employee self-service actions.</p></div></div>
+      <div class="panel-body">
+        <div class="quick-grid">
+          <button class="quick-card" onclick="UI.openPage('profile')"><i data-lucide="user-round"></i><strong>Update My Profile</strong><small>Manage your contact information.</small></button>
+          <button class="quick-card" onclick="UI.openPage('leave')"><i data-lucide="calendar-plus"></i><strong>Apply for Leave</strong><small>Submit a leave request.</small></button>
+          <button class="quick-card" onclick="UI.openPage('attendance')"><i data-lucide="clock"></i><strong>View Attendance</strong><small>Check your attendance history.</small></button>
+          <button class="quick-card" onclick="UI.openPage('payslips')"><i data-lucide="file-down"></i><strong>Download Payslip</strong><small>View and save salary statements.</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h3>Recent Leave Requests</h3><p>Your latest submitted leave applications.</p></div><button class="btn" onclick="UI.openPage('leave')">View All</button></div>
+      <div class="panel-body" id="dashboardRecentLeaves"></div>
+    </section>
+  </section>
+
+  <!-- Profile -->
+  <section class="page-section" id="page-profile" hidden>
+    <div class="page-heading">
+      <div><h1>My Profile</h1><p>View your employee information and update permitted personal details.</p></div>
+      <button class="btn btn-primary" onclick="Profile.openEdit()"><i data-lucide="edit"></i>Update Profile</button>
+    </div>
+    <div class="notice">Your employment details, designation, salary and employee status are managed by HR. This portal only allows you to update your contact information.</div>
+    <div class="profile-grid">
+      <div class="info-card">
+        <h4><i data-lucide="user" style="width:14px;vertical-align:middle;color:var(--primary)"></i> Personal Information</h4>
+        <div id="profilePersonal"></div>
+      </div>
+      <div class="info-card">
+        <h4><i data-lucide="briefcase-business" style="width:14px;vertical-align:middle;color:var(--primary)"></i> Employment Information</h4>
+        <div id="profileEmployment"></div>
+      </div>
+      <div class="info-card">
+        <h4><i data-lucide="wallet" style="width:14px;vertical-align:middle;color:var(--primary)"></i> Salary Information</h4>
+        <div id="profileSalary"></div>
+        <p class="profile-edit-note">Salary details are read-only in Employee Self Service.</p>
+      </div>
+      <div class="info-card">
+        <h4><i data-lucide="files" style="width:14px;vertical-align:middle;color:var(--primary)"></i> Employee Documents</h4>
+        <div id="profileDocuments"></div>
+        <p class="profile-edit-note">Documents are displayed from the Employee Master record. Secure document upload will be connected to the Document Vault.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leave -->
+  <section class="page-section" id="page-leave" hidden>
+    <div class="page-heading">
+      <div><h1>Leave Requests</h1><p>Apply for leave and track your request history.</p></div>
+      <button class="btn btn-primary" onclick="Leave.openRequest()"><i data-lucide="plus"></i>New Leave Request</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><div><h3>My Leave Balance</h3><p>Leave balance summary available for your employee record.</p></div></div>
+      <div class="panel-body"><div class="balance-grid" id="leaveBalances"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><h3>My Leave History</h3><p>Track submitted requests and their approval status.</p></div></div>
+      <div class="panel-body">
+        <div class="toolbar" style="margin-bottom:14px">
+          <div class="search"><i data-lucide="search"></i><input id="leaveSearch" placeholder="Search leave type..." oninput="Leave.renderHistory()"></div>
+          <select id="leaveStatusFilter" onchange="Leave.renderHistory()">
+            <option value="all">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Request ID</th><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Applied On</th><th>Status</th></tr></thead>
+          <tbody id="leaveTable"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Attendance -->
+  <section class="page-section" id="page-attendance" hidden>
+    <div class="page-heading">
+      <div><h1>My Attendance</h1><p>View your personal attendance records and working hours.</p></div>
+    </div>
+    <section class="stats">
+      <div class="stat"><div class="stat-top"><span class="stat-label">Present</span><div class="stat-icon"><i data-lucide="user-check"></i></div></div><div class="stat-value" id="attPresent">0</div><div class="stat-note">Selected month</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-label">Late</span><div class="stat-icon"><i data-lucide="clock-alert"></i></div></div><div class="stat-value" id="attLate">0</div><div class="stat-note">Late arrivals</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-label">Absent</span><div class="stat-icon"><i data-lucide="user-x"></i></div></div><div class="stat-value" id="attAbsent">0</div><div class="stat-note">Recorded absences</div></div>
+      <div class="stat"><div class="stat-top"><span class="stat-label">Leave</span><div class="stat-icon"><i data-lucide="calendar-off"></i></div></div><div class="stat-value" id="attLeave">0</div><div class="stat-note">Attendance marked as leave</div></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h3>Attendance History</h3><p>Only your own attendance records are shown.</p></div>
+        <div class="toolbar"><input type="month" id="attendanceMonth" onchange="Attendance.render()"></div>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Check In</th><th>Check Out</th><th>Working Hours</th><th>Overtime</th><th>Status</th></tr></thead><tbody id="attendanceTable"></tbody></table></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Payslips -->
+  <section class="page-section" id="page-payslips" hidden>
+    <div class="page-heading">
+      <div><h1>My Payslips</h1><p>View your monthly salary statements and save a copy.</p></div>
+    </div>
+    <div class="notice">Payslips are read-only employee records. A real payslip will be available after Payroll generates and publishes it.</div>
+    <section class="panel">
+      <div class="panel-head"><div><h3>Salary Statements</h3><p>Your available payslips, newest first.</p></div>
+        <select id="payslipYear" onchange="Payslips.render()"></select>
+      </div>
+      <div class="panel-body" id="payslipList"></div>
+    </section>
+  </section>
+</main>
+
+<!-- =====================================================
+     10. MODAL
+===================================================== -->
+<div class="modal-bg" id="modalBg" onclick="UI.backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Form</h3>
+      <button class="modal-close" onclick="UI.closeModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   11. APP CONFIGURATION
+===================================================== */
+const CONFIG = {
+  keys:{
+    employees:'estateERP_employees',
+    currentEmployee:'estateERP_currentEmployeeId',
+    attendance:'estateERP_attendance',
+    shifts:'estateERP_shifts',
+    leaveRequests:'estateERP_leaves',
+    leavePolicies:'estateERP_leave_policies',
+    payroll:'estateERP_payroll',
+    leaveBalances:'estateERP_leaveBalances',
+    payslips:'estateERP_payslips'
+  },
+  leaveTypes:['Annual Leave','Casual Leave','Sick Leave','Emergency Leave','Unpaid Leave']
+};
+
+/* =====================================================
+   12. STORAGE SERVICE
+===================================================== */
+const Storage = {
+  get(key,fallback=[]){
+    try{
+      const value=JSON.parse(localStorage.getItem(key));
+      return value===null?fallback:value;
+    }catch(error){return fallback}
+  },
+  set(key,value){localStorage.setItem(key,JSON.stringify(value))},
+  get employees(){return this.get(CONFIG.keys.employees,[])},
+  get attendance(){return this.get(CONFIG.keys.attendance,[])},
+  get shifts(){return this.get(CONFIG.keys.shifts,[])},
+  get leaveRequests(){
+    const policies=this.get(CONFIG.keys.leavePolicies,[]);
+    return this.get(CONFIG.keys.leaveRequests,[]).map(x=>{
+      const policy=policies.find(p=>p.id===x.policyId);
+      let status=x.status;
+      if(status==='Pending Manager'||status==='Pending HR')status='Pending';
+      return {...x,leaveType:policy?.name||x.leaveType||'Leave',status};
+    });
+  },
+  get leaveBalances(){return this.get(CONFIG.keys.leaveBalances,[])},
+  get payslips(){
+    const payroll=this.get(CONFIG.keys.payroll,[]);
+    if(payroll.length){
+      return payroll.map(x=>{
+        const [year,month]=String(x.month||'').split('-');
+        return {
+          id:x.id,employeeId:x.employeeId,month:Number(month),year:Number(year),
+          basicSalary:x.basic,allowances:x.allowances,deductions:x.deductions,
+          netPay:x.net,paymentStatus:x.status,generatedAt:x.createdAt,
+          isDemo:false
+        };
+      });
+    }
+    return this.get(CONFIG.keys.payslips,[]);
+  }
+};
+
+/* =====================================================
+   13. APPLICATION STATE
+===================================================== */
+const State = {
+  employeeId:localStorage.getItem(CONFIG.keys.currentEmployee)||'',
+  page:'dashboard',
+  get employee(){return Storage.employees.find(e=>e.id===this.employeeId)||null}
+};
+
+/* =====================================================
+   14. SHARED UTILITIES
+===================================================== */
+const Utils = {
+  esc(value=''){
+    return String(value??'').replace(/[&<>"']/g,c=>({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  },
+  initials(name=''){
+    return String(name).trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'EM';
+  },
+  money(value){
+    return '৳'+Number(value||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+  },
+  date(value){
+    if(!value)return '—';
+    const d=new Date(value+'T00:00:00');
+    return isNaN(d)?value:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  },
+  month(value){
+    if(!value)return '—';
+    const [y,m]=value.split('-').map(Number);
+    return new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  },
+  today(){return new Date().toISOString().slice(0,10)},
+  daysBetween(start,end){
+    const a=new Date(start+'T00:00:00'),b=new Date(end+'T00:00:00');
+    return Math.round((b-a)/86400000)+1;
+  },
+  statusBadge(status){
+    const classes={Approved:'badge-green',Completed:'badge-green',Pending:'badge-yellow','In Progress':'badge-yellow',Rejected:'badge-red',Paid:'badge-green',Unpaid:'badge-gray'};
+    return `<span class="badge ${classes[status]||'badge-gray'}">${this.esc(status||'Unknown')}</span>`;
+  },
+  download(filename,content,type='text/html'){
+    const blob=new Blob([content],{type:type+';charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+};
+
+/* =====================================================
+   15. UI & NAVIGATION
+===================================================== */
+const UI = {
+  openPage(page){
+    const target=document.getElementById('page-'+page);
+    if(!target)return;
+    State.page=page;
+    document.querySelectorAll('.page-section').forEach(x=>x.hidden=true);
+    target.hidden=false;
+    document.querySelectorAll('.nav-link[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+    const labels={dashboard:'My Dashboard',profile:'My Profile',leave:'Leave Requests',attendance:'My Attendance',payslips:'My Payslips'};
+    document.getElementById('breadcrumbCurrent').textContent=labels[page]||page;
+    document.getElementById('sidebar').classList.remove('show');
+    App.refreshCurrentPage();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },
+  toggleSidebar(){document.getElementById('sidebar').classList.toggle('show')},
+  openModal(title,html,saveCallback){
+    document.getElementById('modalTitle').textContent=title;
+    document.getElementById('modalBody').innerHTML=html;
+    document.getElementById('modalSave').onclick=saveCallback;
+    document.getElementById('modalBg').classList.add('show');
+    if(window.lucide)lucide.createIcons();
+  },
+  closeModal(){document.getElementById('modalBg').classList.remove('show')},
+  backdropClose(event){if(event.target.id==='modalBg')this.closeModal()},
+  refreshIcons(){if(window.lucide)lucide.createIcons()}
+};
+
+/* =====================================================
+   16. EMPLOYEE CONTEXT / DEMO SWITCHER
+===================================================== */
+const EmployeeContext = {
+  init(){
+    const employees=Storage.employees;
+    const selector=document.getElementById('employeeSwitcher');
+
+    if(!employees.length){
+      selector.innerHTML='<option value="">No employee records</option>';
+      document.getElementById('page-dashboard').insertAdjacentHTML('afterbegin',`
+        <section class="panel" id="noEmployeeNotice"><div class="empty">
+          <i data-lucide="users"></i><h3>No Employee Master records found</h3>
+          <p>Create employee records in Employee Master before using Employee Self Service.</p>
+          <a class="btn btn-primary" href="hrms.html?page=employees">Open Employee Master</a>
+        </div></section>`);
+      UI.refreshIcons();
+      return false;
+    }
+
+    if(!employees.some(e=>e.id===State.employeeId)){
+      State.employeeId=employees.find(e=>e.status!=='Inactive')?.id||employees[0].id;
+    }
+
+    selector.innerHTML=employees.map(e=>
+      `<option value="${Utils.esc(e.id)}">${Utils.esc(e.name)} (${Utils.esc(e.id)})</option>`
+    ).join('');
+    selector.value=State.employeeId;
+    localStorage.setItem(CONFIG.keys.currentEmployee,State.employeeId);
+    selector.addEventListener('change',()=>{
+      State.employeeId=selector.value;
+      localStorage.setItem(CONFIG.keys.currentEmployee,State.employeeId);
+      App.renderAll();
+    });
+    return true;
+  },
+  get employee(){return State.employee}
+};
+
+/* =====================================================
+   17. DASHBOARD FEATURE
+===================================================== */
+const Dashboard = {
+  render(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+
+    const month=Utils.today().slice(0,7);
+    const attendance=Storage.attendance.filter(x=>x.employeeId===emp.id&&String(x.date||'').startsWith(month));
+    const leaves=Storage.leaveRequests.filter(x=>x.employeeId===emp.id);
+    const pending=leaves.filter(x=>x.status==='Pending').length;
+    const balance=Leave.getBalance(emp.id,'Annual Leave');
+    const payslips=Storage.payslips.filter(x=>x.employeeId===emp.id).sort((a,b)=>(b.year*100+Number(b.month))-(a.year*100+Number(a.month)));
+    const latest=payslips[0];
+
+    document.getElementById('welcomeAvatar').textContent=Utils.initials(emp.name);
+    document.getElementById('welcomeName').textContent=emp.name;
+    document.getElementById('welcomeRole').textContent=(emp.designation||'Employee')+' · '+(emp.department||'Department');
+    document.getElementById('welcomeId').textContent=emp.id;
+    document.getElementById('headerAvatar').textContent=Utils.initials(emp.name);
+    document.getElementById('dashLeaveBalance').textContent=balance;
+    document.getElementById('dashPresent').textContent=attendance.filter(x=>['Present','Late'].includes(x.status)).length;
+    document.getElementById('dashPending').textContent=pending;
+    document.getElementById('dashSalary').textContent=latest?Utils.money(latest.netPay):'—';
+    document.getElementById('dashSalaryMonth').textContent=latest?`${Utils.month(String(latest.year)+'-'+String(latest.month).padStart(2,'0'))} payslip`:'No payslip available';
+
+    const recent=leaves.sort((a,b)=>String(b.appliedOn||'').localeCompare(String(a.appliedOn||''))).slice(0,4);
+    document.getElementById('dashboardRecentLeaves').innerHTML=recent.length?`
+      <div class="table-wrap"><table><thead><tr><th>Leave Type</th><th>Period</th><th>Days</th><th>Status</th></tr></thead><tbody>
+      ${recent.map(x=>`<tr><td><strong>${Utils.esc(x.leaveType)}</strong></td><td>${Utils.date(x.startDate)} – ${Utils.date(x.endDate)}</td><td>${x.days}</td><td>${Utils.statusBadge(x.status)}</td></tr>`).join('')}
+      </tbody></table></div>`:
+      `<div class="empty"><i data-lucide="calendar-days"></i><h3>No leave requests yet</h3><p>Your submitted leave requests will appear here.</p></div>`;
+    UI.refreshIcons();
+  }
+};
+
+/* =====================================================
+   18. PROFILE FEATURE
+===================================================== */
+const Profile = {
+  render(){
+    const e=EmployeeContext.employee;
+    if(!e)return;
+    const personal=[
+      ['Full Name',e.name],['Email Address',e.email],['Phone Number',e.phone],
+      ['Address',e.address],['National ID',e.nid],['Emergency Contact',e.emergencyContact]
+    ];
+    const employment=[
+      ['Employee ID',e.id],['Department',e.department],['Designation',e.designation],
+      ['Joining Date',Utils.date(e.joiningDate)],['Employment Status',e.status],['Contract Type',e.contractType]
+    ];
+    const salary=[['Monthly Salary',e.salary?Utils.money(e.salary):'Not configured'],['Salary Structure',e.salaryStructure||'Not configured']];
+    const rows=items=>items.map(([label,value])=>`<div class="info-row"><span>${Utils.esc(label)}</span><strong>${Utils.esc(value||'—')}</strong></div>`).join('');
+    document.getElementById('profilePersonal').innerHTML=rows(personal);
+    document.getElementById('profileEmployment').innerHTML=rows(employment);
+    document.getElementById('profileSalary').innerHTML=rows(salary);
+
+    const docs=Array.isArray(e.documents)?e.documents:[];
+    document.getElementById('profileDocuments').innerHTML=docs.length?
+      docs.map(d=>`<div class="info-row"><span>${Utils.esc(typeof d==='string'?d:d.name||d.fileName)}</span><strong>On file</strong></div>`).join(''):
+      '<p class="helper">No documents have been added to your employee record.</p>';
+  },
+  openEdit(){
+    const e=EmployeeContext.employee;
+    if(!e)return;
+    UI.openModal('Update My Contact Information',`
+      <form id="profileForm"><div class="form-grid">
+        <div class="form-group full"><label>Email Address</label><input type="email" name="email" value="${Utils.esc(e.email||'')}" required></div>
+        <div class="form-group"><label>Phone Number</label><input name="phone" value="${Utils.esc(e.phone||'')}"></div>
+        <div class="form-group"><label>Emergency Contact</label><input name="emergencyContact" value="${Utils.esc(e.emergencyContact||'')}"></div>
+        <div class="form-group full"><label>Present Address</label><textarea name="address">${Utils.esc(e.address||'')}</textarea></div>
+      </div></form>
+      <p class="profile-edit-note">Changes are saved to your local demo employee record. In a live system, HR review and audit logging should be applied.</p>
+    `,()=>{
+      const form=document.getElementById('profileForm');
+      const data=Object.fromEntries(new FormData(form).entries());
+      if(!data.email.trim()){alert('Email address is required.');return}
+      const employees=Storage.employees;
+      const index=employees.findIndex(x=>x.id===e.id);
+      if(index<0)return;
+      employees[index]={...employees[index],email:data.email.trim(),phone:data.phone.trim(),emergencyContact:data.emergencyContact.trim(),address:data.address.trim()};
+      Storage.set(CONFIG.keys.employees,employees);
+      UI.closeModal();this.render();Dashboard.render();
+    });
+  }
+};
+
+/* =====================================================
+   19. LEAVE MANAGEMENT FEATURE
+===================================================== */
+const Leave = {
+  getBalance(employeeId,type){
+    const records=Storage.leaveBalances;
+    const row=records.find(x=>x.employeeId===employeeId&&x.leaveType===type);
+    return row?Math.max(0,Number(row.balance)||0):0;
+  },
+  initBalances(){
+    const employees=Storage.employees;
+    let balances=Storage.leaveBalances;
+    let changed=false;
+    employees.forEach(e=>{
+      CONFIG.leaveTypes.forEach((type,index)=>{
+        if(!balances.some(x=>x.employeeId===e.id&&x.leaveType===type)){
+          const allocation=[14,10,14,5,0][index];
+          balances.push({id:'BAL-'+e.id+'-'+index,employeeId:e.id,leaveType:type,allocated:allocation,used:0,balance:allocation});
+          changed=true;
+        }
+      });
+    });
+    if(changed)Storage.set(CONFIG.keys.leaveBalances,balances);
+  },
+  renderBalances(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+    const balances=Storage.leaveBalances.filter(x=>x.employeeId===emp.id);
+    document.getElementById('leaveBalances').innerHTML=balances.map(x=>`
+      <div class="balance-card"><span>${Utils.esc(x.leaveType)}</span><strong>${Number(x.balance)||0}</strong><small>Used ${Number(x.used)||0} / ${Number(x.allocated)||0} days</small></div>
+    `).join('');
+  },
+  renderHistory(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+    const q=(document.getElementById('leaveSearch')?.value||'').toLowerCase();
+    const status=document.getElementById('leaveStatusFilter')?.value||'all';
+    const rows=Storage.leaveRequests.filter(x=>x.employeeId===emp.id)
+      .filter(x=>(x.leaveType||'').toLowerCase().includes(q))
+      .filter(x=>status==='all'||x.status===status)
+      .sort((a,b)=>String(b.appliedOn||'').localeCompare(String(a.appliedOn||'')));
+    document.getElementById('leaveTable').innerHTML=rows.length?rows.map(x=>`
+      <tr><td><strong>${Utils.esc(x.id)}</strong></td><td>${Utils.esc(x.leaveType)}</td>
+      <td>${Utils.date(x.startDate)}</td><td>${Utils.date(x.endDate)}</td><td>${x.days}</td>
+      <td>${Utils.date(x.appliedOn)}</td><td>${Utils.statusBadge(x.status)}</td></tr>
+    `).join(''):`<tr><td colspan="7"><div class="empty"><i data-lucide="calendar-x"></i><h3>No leave requests found</h3><p>Submit a leave request to see it listed here.</p></div></td></tr>`;
+    UI.refreshIcons();
+  },
+  openRequest(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+    UI.openModal('Submit Leave Request',`
+      <form id="leaveForm"><div class="form-grid">
+        <div class="form-group full"><label>Leave Type</label>
+          <select name="leaveType">${CONFIG.leaveTypes.map(x=>`<option>${x}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="${Utils.today()}" required></div>
+        <div class="form-group"><label>End Date</label><input type="date" name="endDate" min="${Utils.today()}" required></div>
+        <div class="form-group full"><label>Reason</label><textarea name="reason" placeholder="Explain the reason for your leave..." required></textarea></div>
+        <div class="form-group full"><label>Supporting Document (optional)</label><input type="text" name="attachmentName" placeholder="Document name / reference"></div>
+      </div></form>
+      <p class="helper" style="margin-top:10px">Leave days are counted as calendar days in this demo. Approval is pending until reviewed by HR / the responsible approver.</p>
+    `,()=>{
+      const form=document.getElementById('leaveForm');
+      const data=Object.fromEntries(new FormData(form).entries());
+      if(!data.startDate||!data.endDate||!data.reason.trim()){alert('Complete all required fields.');return}
+      if(data.endDate<data.startDate){alert('End date cannot be earlier than start date.');return}
+      const days=Utils.daysBetween(data.startDate,data.endDate);
+      const balance=this.getBalance(emp.id,data.leaveType);
+      if(data.leaveType!=='Unpaid Leave'&&days>balance){alert(`Insufficient ${data.leaveType} balance. Available: ${balance} day(s).`);return}
+      const policies=Storage.get(CONFIG.keys.leavePolicies,[]);
+      const policy=policies.find(p=>p.name===data.leaveType)||{id:'LV-01',name:data.leaveType};
+      const requests=Storage.get(CONFIG.keys.leaveRequests,[]);
+      requests.push({
+        id:'LVAPP-'+Date.now(),employeeId:emp.id,policyId:policy.id,
+        leaveType:data.leaveType,startDate:data.startDate,endDate:data.endDate,
+        days,reason:data.reason.trim(),attachmentName:data.attachmentName.trim(),
+        appliedOn:Utils.today(),createdAt:new Date().toISOString(),
+        status:'Pending Manager',reviewedBy:'',reviewedAt:'',reviewNote:''
+      });
+      Storage.set(CONFIG.keys.leaveRequests,requests);
+      UI.closeModal();this.renderHistory();Dashboard.render();
+      alert('Leave request submitted. Status: Pending.');
+    });
+  }
+};
+
+/* =====================================================
+   20. ATTENDANCE FEATURE
+===================================================== */
+const Attendance = {
+  render(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+    const month=document.getElementById('attendanceMonth').value||Utils.today().slice(0,7);
+    const shifts=Storage.shifts;
+    const rows=Storage.attendance.filter(x=>x.employeeId===emp.id&&String(x.date||'').startsWith(month))
+      .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const count=status=>rows.filter(x=>x.status===status).length;
+    const lateRows=rows.filter(x=>this.getStatus(x)==='Late');
+    document.getElementById('attPresent').textContent=count('Present')+lateRows.length;
+    document.getElementById('attLate').textContent=lateRows.length;
+    document.getElementById('attAbsent').textContent=count('Absent');
+    document.getElementById('attLeave').textContent=count('Leave');
+
+    document.getElementById('attendanceTable').innerHTML=rows.length?rows.map(r=>{
+      const shift=shifts.find(x=>x.id===r.shiftId)||{};
+      const start=this.minutes(shift.start),end=this.minutes(shift.end);
+      const checkIn=this.minutes(r.checkIn),checkOut=this.minutes(r.checkOut);
+      const worked=checkIn!==null&&checkOut!==null?Math.max(0,checkOut-checkIn):0;
+      const overtime=checkOut!==null&&end!==null?Math.max(0,checkOut-end):0;
+      const status=this.getStatus(r,shift);
+      return `<tr><td>${Utils.date(r.date)}</td><td>${Utils.esc(shift.name||'—')}</td>
+        <td>${Utils.esc(r.checkIn||'—')}</td><td>${Utils.esc(r.checkOut||'—')}</td>
+        <td>${worked?Math.floor(worked/60)+'h '+String(worked%60).padStart(2,'0')+'m':'—'}</td>
+        <td>${overtime?(overtime/60).toFixed(1)+'h':'—'}</td>
+        <td>${Utils.statusBadge(status)}</td></tr>`;
+    }).join(''):`<tr><td colspan="7"><div class="empty"><i data-lucide="calendar-search"></i><h3>No attendance records</h3><p>No attendance entries were found for this month.</p></div></td></tr>`;
+    UI.refreshIcons();
+  },
+  minutes(value){
+    if(!value)return null;
+    const [h,m]=value.split(':').map(Number);
+    return h*60+m;
+  },
+  getStatus(record,shift={}){
+    if(record.status==='Present'&&record.checkIn&&shift.start){
+      const actual=this.minutes(record.checkIn);
+      const planned=this.minutes(shift.start);
+      if(actual!==null&&planned!==null&&actual>planned+Number(shift.grace||0))return 'Late';
+    }
+    return record.status||'Unknown';
+  }
+};
+
+/* =====================================================
+   21. PAYSLIP FEATURE
+===================================================== */
+const Payslips = {
+  initDemoData(){
+    // Demo-only seed: a sample statement is created if no payroll
+    // data exists yet. Replace this with records from the Payroll module.
+    if(localStorage.getItem(CONFIG.keys.payslips)!==null)return;
+    const month=new Date();
+    const year=month.getFullYear();
+    const monthNumber=month.getMonth()===0?12:month.getMonth();
+    const payslipYear=month.getMonth()===0?year-1:year;
+    const data=Storage.employees.filter(e=>e.status!=='Inactive').map(e=>{
+      const basic=Number(e.salary)||0;
+      const allowances=Math.round(basic*.10);
+      const deductions=Math.round(basic*.05);
+      return {
+        id:'PAY-DEMO-'+e.id+'-'+payslipYear+'-'+monthNumber,
+        employeeId:e.id,month:monthNumber,year:payslipYear,
+        basicSalary:basic,allowances,deductions,
+        netPay:basic+allowances-deductions,
+        paymentDate:'',paymentStatus:'Demo',
+        generatedAt:Utils.today(),isDemo:true
+      };
+    });
+    Storage.set(CONFIG.keys.payslips,data);
+  },
+  render(){
+    const emp=EmployeeContext.employee;
+    if(!emp)return;
+    const records=Storage.payslips.filter(x=>x.employeeId===emp.id)
+      .sort((a,b)=>(Number(b.year)*100+Number(b.month))-(Number(a.year)*100+Number(a.month)));
+    const years=[...new Set(records.map(x=>String(x.year)))].sort((a,b)=>b-a);
+    const select=document.getElementById('payslipYear');
+    const current=select.value;
+    select.innerHTML='<option value="all">All Years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+    if(years.includes(current))select.value=current;
+    const filtered=records.filter(x=>select.value==='all'||String(x.year)===select.value);
+    document.getElementById('payslipList').innerHTML=filtered.length?`
+      <div style="display:grid;gap:10px">${filtered.map(x=>`
+        <article class="payslip-card">
+          <div><h4>${Utils.month(String(x.year)+'-'+String(x.month).padStart(2,'0'))} Payslip</h4>
+            <p>${Utils.esc(x.id)} · ${x.isDemo?'Sample demo statement':'Official payroll record'}</p>
+            <div class="payslip-amount">${Utils.money(x.netPay)}</div>
+            <p>Net salary · ${Utils.statusBadge(x.paymentStatus||'Generated')}</p>
+          </div>
+          <div class="payslip-actions">
+            <button class="btn" onclick="Payslips.view('${Utils.esc(x.id)}')"><i data-lucide="eye"></i>View</button>
+            <button class="btn btn-primary" onclick="Payslips.download('${Utils.esc(x.id)}')"><i data-lucide="download"></i>Save PDF</button>
+          </div>
+        </article>`).join('')}</div>`:
+      `<div class="empty"><i data-lucide="file-x"></i><h3>No payslips available</h3><p>Your payslips will appear here after payroll records are generated and published.</p></div>`;
+    UI.refreshIcons();
+  },
+  getRecord(id){return Storage.payslips.find(x=>x.id===id&&x.employeeId===EmployeeContext.employee?.id)},
+  document(record){
+    const emp=EmployeeContext.employee;
+    const month=Utils.month(String(record.year)+'-'+String(record.month).padStart(2,'0'));
+    const rows=[
+      ['Basic Salary',record.basicSalary],
+      ['Allowances',record.allowances],
+      ['Deductions',-Math.abs(Number(record.deductions)||0)]
+    ];
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Payslip ${Utils.esc(record.id)}</title>
+    <style>
+      body{font-family:Arial,sans-serif;color:#222;padding:35px;max-width:800px;margin:auto}
+      .top{display:flex;justify-content:space-between;border-bottom:3px solid #F3000E;padding-bottom:18px}
+      h1{font-size:22px;color:#F3000E;margin:0}p{font-size:12px;color:#666}
+      h2{font-size:17px;margin-top:30px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+      .meta div{font-size:12px}.meta strong{display:block;margin-top:5px}
+      table{width:100%;border-collapse:collapse;margin-top:15px}
+      td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:12px}
+      th{background:#f5f5f5}.total{font-size:17px;font-weight:bold;color:#600D07}
+      .foot{margin-top:35px;border-top:1px solid #ddd;padding-top:12px;font-size:10px;color:#777}
+      @media print{body{padding:0}}
+    </style>  </head><body>
+    <div class="top"><div><h1>ESTATE ERP</h1><p>Employee Salary Statement</p></div><div style="text-align:right"><strong>PAYSLIP</strong><p>${Utils.esc(month)}</p></div></div>
+    <h2>Employee Information</h2>
+    <div class="meta">
+      <div>Employee Name<strong>${Utils.esc(emp.name)}</strong></div>
+      <div>Employee ID<strong>${Utils.esc(emp.id)}</strong></div>
+      <div>Department<strong>${Utils.esc(emp.department||'—')}</strong></div>
+      <div>Designation<strong>${Utils.esc(emp.designation||'—')}</strong></div>
+      <div>Payment Date<strong>${Utils.date(record.paymentDate)}</strong></div>
+      <div>Payment Status<strong>${Utils.esc(record.paymentStatus||'Generated')}</strong></div>
+    </div>
+    <h2>Salary Breakdown</h2>
+    <table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
+      ${rows.map(([label,value])=>`<tr><td>${label}</td><td>${Utils.money(value)}</td></tr>`).join('')}
+      <tr><td class="total">Net Pay</td><td class="total">${Utils.money(record.netPay)}</td></tr>
+    </tbody></table>
+    ${record.isDemo?'<p style="margin-top:18px;color:#B4232D"><strong>DEMO STATEMENT:</strong> This sample payslip is not an official payroll document.</p>':''}
+    <div class="foot">This statement is generated by Estate ERP. For questions about salary, please contact Human Resources.</div>
+    </body></html>`;
+  },
+  view(id){
+    const record=this.getRecord(id);if(!record)return;
+    const win=window.open('','_blank');
+    if(!win){alert('Please allow pop-ups to view the payslip.');return}
+    win.document.open();win.document.write(this.document(record));win.document.close();
+  },
+  download(id){
+    const record=this.getRecord(id);if(!record)return;
+    const win=window.open('','_blank');
+    if(!win){alert('Please allow pop-ups to save the payslip as PDF.');return}
+    win.document.open();
+    win.document.write(this.document(record)+`<script>window.onload=()=>window.print();<\/script>`);
+    win.document.close();
+  }
+};
+
+/* =====================================================
+   22. APP INITIALIZATION & EVENTS
+===================================================== */
+const App = {
+  refreshCurrentPage(){
+    const renderers={
+      dashboard:Dashboard.render,
+      profile:Profile.render,
+      leave:()=>{Leave.renderBalances();Leave.renderHistory()},
+      attendance:Attendance.render,
+      payslips:Payslips.render
+    };
+    renderers[State.page]?.();
+    UI.refreshIcons();
+  },
+  renderAll(){
+    Dashboard.render();
+    Profile.render();
+    Leave.renderBalances();
+    Leave.renderHistory();
+    Attendance.render();
+    Payslips.render();
+    UI.refreshIcons();
+  },
+  init(){
+    const hasEmployee=EmployeeContext.init();
+    if(hasEmployee){
+      Leave.initBalances();
+      Payslips.initDemoData();
+    }
+
+    const monthInput=document.getElementById('attendanceMonth');
+    monthInput.value=Utils.today().slice(0,7);
+
+    document.querySelectorAll('.nav-link[data-page]').forEach(link=>{
+      link.addEventListener('click',event=>{
+        event.preventDefault();
+        UI.openPage(link.dataset.page);
+      });
+    });
+
+    if(hasEmployee)this.renderAll();
+  }
+};
+
+document.addEventListener('click',event=>{
+  const sidebar=document.getElementById('sidebar');
+  const toggle=document.querySelector('.mobile-toggle');
+  if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){
+    sidebar.classList.remove('show');
+  }
+});
+
+App.init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

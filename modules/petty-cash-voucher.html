@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petty Cash Voucher | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --primary:#F3000E;--dark-red:#600D07;--white:#fff;
+  --background:#F6F6F7;--border:#E5E5E5;--text:#252A34;
+  --muted:#858B96;--green:#168653;--orange:#D97706;
+  --sidebar-width:260px;--navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer;text-decoration:none}
+.navbar{height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left,.navbar-right{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{color:var(--primary);font-size:21px;letter-spacing:-.7px}
+.brand p,.page-info p{color:var(--muted);font-size:11px;margin-top:4px}
+.page-info h3{font-size:15px}
+.icon-button{border:0;background:transparent;color:#525966;padding:6px}
+.icon-button svg{width:19px;height:19px}
+.profile{display:flex;align-items:center;gap:10px;border-left:1px solid var(--border);padding-left:18px}
+.avatar{width:34px;height:34px;background:#FCEBEC;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.profile h4{font-size:12px}.profile p{font-size:11px;color:var(--muted);margin-top:3px}
+
+.sidebar{width:var(--sidebar-width);position:fixed;top:var(--navbar-height);bottom:0;left:0;z-index:90;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sidebar-content{padding:20px 14px;overflow-y:auto;flex:1}
+.nav-label{font-size:10px;color:#A0A5AE;font-weight:700;letter-spacing:1px;padding:12px 12px 8px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#626976;font-size:13px;margin-bottom:3px}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FCEBEC;color:var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.sidebar-user .avatar{width:32px;height:32px}
+.sidebar-user strong{font-size:12px}.sidebar-user small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+
+.main-content{margin-left:var(--sidebar-width);padding:calc(var(--navbar-height) + 28px) 28px 35px;min-height:100vh}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}
+.page-heading h1{font-size:23px;letter-spacing:-.5px}
+.page-heading p{color:var(--muted);font-size:12px;margin-top:6px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 15px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-dark{background:var(--dark-red);border-color:var(--dark-red);color:#fff}
+.btn-danger{color:var(--primary);border-color:#F5BFC2}
+.btn:hover{opacity:.88}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat-card,.panel{background:#fff;border:1px solid var(--border)}
+.stat-card{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;background:#FCEBEC;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:17px}
+.stat-value{font-size:24px;font-weight:700;margin-top:13px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:5px}
+.panel{margin-bottom:20px}
+.panel-header{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-header h3{font-size:14px}.panel-header p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;padding:15px 20px}
+.control{border:1px solid var(--border);background:#fff;padding:9px 11px;font-size:12px;color:var(--text);outline:none;min-height:36px}
+.control:focus{border-color:var(--primary)}
+.search-box{position:relative;flex:1;min-width:180px}
+.search-box svg{position:absolute;left:10px;top:10px;width:15px;color:var(--muted)}
+.search-box input{width:100%;padding-left:32px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#FAFAFA;color:#858B96;font-size:10px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:13px 16px;font-weight:600}
+td{padding:14px 16px;border-top:1px solid #EFEFF0;font-size:12px}
+tbody tr:hover{background:#FCFCFC}
+.voucher-id{font-weight:700;color:var(--dark-red)}
+.subtext{font-size:10px;color:var(--muted);margin-top:4px}
+.amount{font-weight:700;font-variant-numeric:tabular-nums}
+.status{display:inline-block;padding:5px 8px;font-size:10px;font-weight:600}
+.status.pending{background:#FFF4DE;color:#A66300}
+.status.approved{background:#E9F5EE;color:#168653}
+.status.rejected{background:#FCEBEC;color:var(--primary)}
+.status.disbursed{background:#EAF1FC;color:#315FAD}
+.status.settlement{background:#F1ECFC;color:#7047A3}
+.status.settled{background:#E9F5EE;color:#168653}
+.action-btn{border:1px solid var(--border);background:#fff;padding:6px 9px;font-size:11px;color:#525966}
+.action-btn:hover{color:var(--primary);border-color:var(--primary)}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:12px}
+.workflow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:18px 20px}
+.workflow-step{border:1px solid var(--border);padding:12px}
+.workflow-step strong{font-size:11px;display:block;margin-top:8px}
+.workflow-step small{font-size:10px;color:var(--muted)}
+.step-number{width:23px;height:23px;display:grid;place-items:center;background:#FCEBEC;color:var(--primary);font-size:11px;font-weight:700}
+.integration-note{padding:15px 18px;background:#FFF8F8;border-left:3px solid var(--primary);font-size:11px;color:#6E4143;line-height:1.7}
+.role-control{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.role-control select{max-width:130px}
+
+.modal-overlay{position:fixed;inset:0;background:#0007;z-index:200;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;width:650px;max-width:100%;max-height:92vh;overflow:auto}
+.modal-header,.modal-footer{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:16px}
+.modal-footer{border-top:1px solid var(--border);border-bottom:0;justify-content:flex-end;gap:9px}
+.modal-body{padding:20px}
+.close-btn{border:0;background:transparent;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:#525966}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);padding:10px;font-size:12px;outline:none}
+.form-group textarea{resize:vertical;min-height:75px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.form-hint{font-size:10px;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.detail-item label{font-size:10px;color:var(--muted);display:block;margin-bottom:5px}
+.detail-item strong{font-size:12px}
+.detail-section{border-top:1px solid var(--border);padding-top:15px;margin-top:16px}
+.detail-section h4{font-size:12px;margin-bottom:12px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.attachment{font-size:11px;color:#315FAD;display:flex;align-items:center;gap:6px;margin-top:8px}
+.mobile-toggle{display:none}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.workflow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:750px){
+ .sidebar{transform:translateX(-100%);transition:.2s}.sidebar.show{transform:translateX(0)}
+ .main-content{margin-left:0;padding:calc(var(--navbar-height) + 20px) 14px 25px}
+ .mobile-toggle{display:block}.brand{width:auto;border:0}.brand h2{font-size:17px}
+ .page-info{display:none}.navbar{padding:0 14px}.navbar-right{gap:8px}
+ .profile-details{display:none}.page-heading{align-items:flex-start;flex-direction:column}
+ .stats{gap:9px}.stat-card{padding:13px}.stat-value{font-size:20px}
+ .workflow{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){.form-grid,.detail-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.workflow{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+ <div class="navbar-left">
+  <button class="icon-button mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><h2>ESTATE ERP</h2><p>Real Estate Management</p></div>
+  <div class="page-info"><h3>Petty Cash Voucher</h3><p>Finance &amp; Expense Management</p></div>
+ </div>
+ <div class="navbar-right">
+  <div class="role-control">Demo Role
+   <select class="control" id="currentRole">
+    <option value="Requester">Requester</option>
+    <option value="Manager">Manager</option>
+    <option value="Accounts">Accounts</option>
+   </select>
+  </div>
+  <button class="icon-button"><i data-lucide="bell"></i></button>
+  <div class="profile"><div class="avatar">MH</div><div class="profile-details"><h4>Mehedi Hasan</h4><p id="roleLabel">Requester</p></div></div>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="sidebar-content">
+  <div class="nav-label">MAIN MENU</div>
+  <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+  <div class="nav-label">HUMAN RESOURCES</div>
+  <a class="nav-link" href="hrms.html"><i data-lucide="users"></i>HRMS</a>
+  <a class="nav-link" href="attendance.html"><i data-lucide="calendar-check"></i>Attendance</a>
+  <a class="nav-link" href="leave.html"><i data-lucide="calendar-days"></i>Leave Management</a>
+  <a class="nav-link" href="payroll.html"><i data-lucide="wallet-cards"></i>Payroll</a>
+  <a class="nav-link" href="employee-self-service.html"><i data-lucide="user-round"></i>Employee Self Service</a>
+  <div class="nav-label">FINANCE &amp; ACCOUNTING</div>
+  <a class="nav-link active" href="petty-cash-voucher.html"><i data-lucide="wallet"></i>Petty Cash Voucher</a>
+  <a class="nav-link" href="#"><i data-lucide="book-open"></i>Accounting <small style="margin-left:auto">Soon</small></a>
+  <a class="nav-link" href="#"><i data-lucide="receipt"></i>Payment Vouchers</a>
+ </div>
+ <div class="sidebar-user"><div class="avatar">MH</div><div><strong>Mehedi Hasan</strong><small>Demo Workspace</small></div></div>
+</aside>
+
+<main class="main-content">
+ <div class="page-heading">
+  <div><h1>Petty Cash Voucher</h1><p>Manage petty cash requests, approvals, disbursements and settlements.</p></div>
+  <button class="btn btn-primary" id="newVoucherBtn"><i data-lucide="plus"></i> New Voucher Request</button>
+ </div>
+
+ <section class="stats">
+  <div class="stat-card"><div class="stat-top">Total Requests <span class="stat-icon"><i data-lucide="files"></i></span></div><div class="stat-value" id="totalCount">0</div><div class="stat-note">All voucher requests</div></div>
+  <div class="stat-card"><div class="stat-top">Pending Approval <span class="stat-icon"><i data-lucide="clock"></i></span></div><div class="stat-value" id="pendingCount">0</div><div class="stat-note">Awaiting approval</div></div>
+  <div class="stat-card"><div class="stat-top">Disbursed Amount <span class="stat-icon"><i data-lucide="wallet"></i></span></div><div class="stat-value" id="disbursedAmount">৳0</div><div class="stat-note">Total cash disbursed</div></div>
+  <div class="stat-card"><div class="stat-top">Awaiting Settlement <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><div class="stat-value" id="settlementCount">0</div><div class="stat-note">Disbursed vouchers to settle</div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header"><div><h3>Voucher Workflow</h3><p>Each request passes through the required approval and settlement stages.</p></div></div>
+  <div class="workflow">
+   <div class="workflow-step"><span class="step-number">01</span><strong>Request</strong><small>Employee submits expense request</small></div>
+   <div class="workflow-step"><span class="step-number">02</span><strong>Manager Approval</strong><small>Line manager reviews request</small></div>
+   <div class="workflow-step"><span class="step-number">03</span><strong>Accounts Approval</strong><small>Accounts verifies and approves</small></div>
+   <div class="workflow-step"><span class="step-number">04</span><strong>Disbursement</strong><small>Cash is issued to requester</small></div>
+   <div class="workflow-step"><span class="step-number">05</span><strong>Settlement</strong><small>Actual expense and receipts submitted</small></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header"><div><h3>Voucher Register</h3><p>Track all petty cash voucher requests and their current status.</p></div><button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button></div>
+  <div class="filters">
+   <div class="search-box"><i data-lucide="search"></i><input class="control" id="searchInput" placeholder="Search voucher, requester or purpose..."></div>
+   <select class="control" id="statusFilter"><option value="">All Status</option><option>Pending Manager Approval</option><option>Pending Accounts Approval</option><option>Approved</option><option>Disbursed</option><option>Pending Settlement</option><option>Settled</option><option>Rejected</option></select>
+   <select class="control" id="departmentFilter"><option value="">All Departments</option><option>HR</option><option>Sales</option><option>Accounts</option><option>Procurement</option><option>Project</option><option>Administration</option></select>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Voucher ID</th><th>Requester</th><th>Department</th><th>Request Date</th><th>Requested Amount</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="voucherTable"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <div class="integration-note">
+  <strong>Accounting Integration Hook:</strong> Once a voucher is fully settled and approved by Accounts, the system prepares a posting event for the Accounting module. The posting status is tracked separately; this demo does not create a real journal entry.
+ </div>
+</main>
+
+<!-- REQUEST MODAL -->
+<div class="modal-overlay" id="requestModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Create Petty Cash Request</h2><button class="close-btn" onclick="closeModal('requestModal')"><i data-lucide="x"></i></button></div>
+  <form id="requestForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="form-group"><label>Requester Name *</label><input id="requester" required value="Mehedi Hasan"></div>
+     <div class="form-group"><label>Department *</label><select id="department" required><option value="">Select department</option><option>HR</option><option>Sales</option><option>Accounts</option><option>Procurement</option><option>Project</option><option>Administration</option></select></div>
+     <div class="form-group"><label>Project / Office</label><input id="project" placeholder="e.g. Head Office / Project A"></div>
+     <div class="form-group"><label>Expense Category *</label><select id="category" required><option value="">Select category</option><option>Office Supplies</option><option>Transportation</option><option>Meals & Refreshments</option><option>Utilities</option><option>Maintenance</option><option>Printing & Stationery</option><option>Other</option></select></div>
+     <div class="form-group"><label>Request Date *</label><input type="date" id="requestDate" required></div>
+     <div class="form-group"><label>Requested Amount (৳) *</label><input type="number" id="requestedAmount" min="1" step=".01" required placeholder="0.00"></div>
+     <div class="form-group full"><label>Purpose / Description *</label><textarea id="purpose" required placeholder="Explain why this petty cash is required..."></textarea></div>
+     <div class="form-group full"><label>Supporting Attachment</label><input type="file" id="requestAttachment" multiple><span class="form-hint">Demo stores attachment filenames only. Actual file storage will be connected to the document vault later.</span></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('requestModal')">Cancel</button><button class="btn btn-primary" type="submit">Submit Request</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Voucher Details</h2><button class="close-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+ </div>
+</div>
+
+<!-- SETTLEMENT MODAL -->
+<div class="modal-overlay" id="settlementModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Submit Expense Settlement</h2><button class="close-btn" onclick="closeModal('settlementModal')"><i data-lucide="x"></i></button></div>
+  <form id="settlementForm">
+   <div class="modal-body">
+    <input type="hidden" id="settlementVoucherId">
+    <div class="form-grid">
+     <div class="form-group"><label>Disbursed Amount</label><input id="settlementDisbursed" disabled></div>
+     <div class="form-group"><label>Actual Expense (৳) *</label><input type="number" id="actualExpense" min="0" step=".01" required></div>
+     <div class="form-group"><label>Settlement Date *</label><input type="date" id="settlementDate" required></div>
+     <div class="form-group"><label>Refund / Additional Amount</label><input id="differenceAmount" disabled value="৳0.00"></div>
+     <div class="form-group full"><label>Settlement Notes *</label><textarea id="settlementNotes" required placeholder="Explain the expenses and any remaining cash..."></textarea></div>
+     <div class="form-group full"><label>Expense Receipts / Attachments</label><input type="file" id="settlementAttachment" multiple><span class="form-hint">Demo stores attachment filenames only.</span></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('settlementModal')">Cancel</button><button type="submit" class="btn btn-primary">Submit Settlement</button></div>
+  </form>
+ </div>
+</div>
+
+<script>
+/* =========================================================
+   1. CONFIGURATION & STORAGE
+========================================================= */
+const STORAGE_KEY = "estateERP_pettyCashVouchers";
+const LOG_KEY = "estateERP_pettyCashPostingLog";
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+const money = value => "৳" + Number(value || 0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const makeId = () => "PCV-" + Date.now().toString().slice(-8);
+
+const Storage = {
+  get(){
+    try{return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []}
+    catch{return []}
+  },
+  save(records){localStorage.setItem(STORAGE_KEY,JSON.stringify(records))},
+  getLogs(){
+    try{return JSON.parse(localStorage.getItem(LOG_KEY)) || []}
+    catch{return []}
+  },
+  saveLogs(logs){localStorage.setItem(LOG_KEY,JSON.stringify(logs))}
+};
+
+/* =========================================================
+   2. DEMO DATA
+========================================================= */
+function seedDemoData(){
+  if(localStorage.getItem(STORAGE_KEY) !== null) return;
+  const sample = [
+    {id:"PCV-10000001",requester:"Rahim Ahmed",department:"Administration",project:"Head Office",category:"Office Supplies",requestDate:today(),requestedAmount:4500,purpose:"Purchase printer paper and office stationery.",attachments:[],status:"Pending Manager Approval",managerApproval:null,accountsApproval:null,disbursedAmount:0,settlement:null,createdAt:new Date().toISOString()},
+    {id:"PCV-10000002",requester:"Nusrat Jahan",department:"Project",project:"Project A",category:"Transportation",requestDate:today(),requestedAmount:3000,purpose:"Local transportation for site inspection.",attachments:[],status:"Pending Accounts Approval",managerApproval:{by:"Demo Manager",date:today(),note:"Approved for site inspection."},accountsApproval:null,disbursedAmount:0,settlement:null,createdAt:new Date().toISOString()},
+    {id:"PCV-10000003",requester:"Sabbir Hossain",department:"HR",project:"Head Office",category:"Meals & Refreshments",requestDate:today(),requestedAmount:2500,purpose:"Refreshments for internal meeting.",attachments:[],status:"Pending Settlement",managerApproval:{by:"Demo Manager",date:today(),note:"Approved."},accountsApproval:{by:"Demo Accounts",date:today(),note:"Approved."},disbursedAmount:2500,disbursement:{by:"Demo Accounts",date:today(),method:"Cash"},settlement:null,createdAt:new Date().toISOString()}
+  ];
+  Storage.save(sample);
+}
+
+/* =========================================================
+   3. APPLICATION STATE & UTILITIES
+========================================================= */
+let vouchers = [];
+let activeVoucherId = null;
+const currentRole = () => $("currentRole").value;
+
+function refreshData(){vouchers=Storage.get()}
+function updateVoucher(id,updates){
+  vouchers=vouchers.map(v=>v.id===id?{...v,...updates,updatedAt:new Date().toISOString()}:v);
+  Storage.save(vouchers);
+}
+function getVoucher(id){return vouchers.find(v=>v.id===id)}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function statusClass(status){
+  if(status==="Rejected")return "rejected";
+  if(status==="Settled")return "settled";
+  if(status==="Disbursed")return "disbursed";
+  if(status==="Pending Settlement")return "settlement";
+  if(status==="Approved")return "approved";
+  return status.includes("Pending")?"pending":"approved";
+}
+function closeModal(id){$(id).classList.remove("show")}
+function openModal(id){$(id).classList.add("show")}
+function attachmentNames(input){
+  return Array.from(input.files||[]).map(file=>file.name);
+}
+
+/* =========================================================
+   4. DASHBOARD & VOUCHER REGISTER
+========================================================= */
+function renderStats(){
+  $("totalCount").textContent=vouchers.length;
+  $("pendingCount").textContent=vouchers.filter(v=>v.status.includes("Pending")).length;
+  const total=vouchers.reduce((sum,v)=>sum+Number(v.disbursedAmount||0),0);
+  $("disbursedAmount").textContent=money(total);
+  $("settlementCount").textContent=vouchers.filter(v=>["Disbursed","Pending Settlement"].includes(v.status)).length;
+}
+function renderTable(){
+  const search=$("searchInput").value.toLowerCase();
+  const status=$("statusFilter").value;
+  const department=$("departmentFilter").value;
+  const rows=vouchers.filter(v=>{
+    const matchSearch=[v.id,v.requester,v.purpose,v.category].join(" ").toLowerCase().includes(search);
+    return matchSearch&&(!status||v.status===status)&&(!department||v.department===department);
+  }).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  $("voucherTable").innerHTML=rows.length?rows.map(v=>`
+    <tr>
+      <td><span class="voucher-id">${escapeHTML(v.id)}</span><div class="subtext">${escapeHTML(v.category)}</div></td>
+      <td>${escapeHTML(v.requester)}<div class="subtext">${escapeHTML(v.project||"—")}</div></td>
+      <td>${escapeHTML(v.department)}</td>
+      <td>${escapeHTML(v.requestDate)}</td>
+      <td class="amount">${money(v.requestedAmount)}</td>
+      <td><span class="status ${statusClass(v.status)}">${escapeHTML(v.status)}</span></td>
+      <td><button class="action-btn" onclick="viewVoucher('${v.id}')">View / Action</button></td>
+    </tr>`).join(""):`<tr><td colspan="7" class="empty">No petty cash vouchers found.</td></tr>`;
+  renderStats();
+  lucide.createIcons();
+}
+function render(){refreshData();renderTable()}
+
+/* =========================================================
+   5. CREATE REQUEST
+========================================================= */
+function createRequest(event){
+  event.preventDefault();
+  const amount=Number($("requestedAmount").value);
+  if(amount<=0){alert("Enter a valid amount.");return}
+  const record={
+    id:makeId(),
+    requester:$("requester").value.trim(),
+    department:$("department").value,
+    project:$("project").value.trim(),
+    category:$("category").value,
+    requestDate:$("requestDate").value,
+    requestedAmount:amount,
+    purpose:$("purpose").value.trim(),
+    attachments:attachmentNames($("requestAttachment")),
+    status:"Pending Manager Approval",
+    managerApproval:null,
+    accountsApproval:null,
+    disbursedAmount:0,
+    settlement:null,
+    createdAt:new Date().toISOString()
+  };
+  vouchers.push(record);
+  Storage.save(vouchers);
+  $("requestForm").reset();
+  $("requestDate").value=today();
+  closeModal("requestModal");
+  render();
+  alert("Voucher request submitted successfully.");
+}
+
+/* =========================================================
+   6. VOUCHER DETAIL & WORKFLOW ACTIONS
+========================================================= */
+function viewVoucher(id){
+  activeVoucherId=id;
+  const v=getVoucher(id);
+  if(!v)return;
+  const role=currentRole();
+  const attachmentHTML=(v.attachments||[]).concat(v.settlement?.attachments||[]).map(name=>`<div class="attachment"><i data-lucide="paperclip"></i>${escapeHTML(name)}</div>`).join("")||'<span class="subtext">No attachments uploaded.</span>';
+
+  let actions="";
+  if(role==="Manager"&&v.status==="Pending Manager Approval"){
+    actions=`<button class="btn btn-primary" onclick="managerApprove('${id}')">Approve Request</button><button class="btn btn-danger" onclick="rejectVoucher('${id}')">Reject Request</button>`;
+  }
+  if(role==="Accounts"&&v.status==="Pending Accounts Approval"){
+    actions=`<button class="btn btn-primary" onclick="accountsApprove('${id}')">Approve for Disbursement</button><button class="btn btn-danger" onclick="rejectVoucher('${id}')">Reject Request</button>`;
+  }
+  if(role==="Accounts"&&v.status==="Approved"){
+    actions=`<button class="btn btn-primary" onclick="disburseVoucher('${id}')">Disburse Cash</button>`;
+  }
+  if(role==="Requester"&&v.status==="Pending Settlement"){
+    actions=`<button class="btn btn-primary" onclick="openSettlement('${id}')">Submit Settlement</button>`;
+  }
+  if(role==="Accounts"&&v.status==="Disbursed"){
+    actions=`<button class="btn btn-primary" onclick="markPendingSettlement('${id}')">Open Settlement</button>`;
+  }
+  if(role==="Accounts"&&v.status==="Pending Settlement"&&v.settlement){
+    actions=`<button class="btn btn-primary" onclick="approveSettlement('${id}')">Approve Settlement &amp; Post</button><button class="btn btn-danger" onclick="rejectSettlement('${id}')">Return Settlement</button>`;
+  }
+
+  const settlement=v.settlement;
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Voucher ID</label><strong>${escapeHTML(v.id)}</strong></div>
+      <div class="detail-item"><label>Status</label><span class="status ${statusClass(v.status)}">${escapeHTML(v.status)}</span></div>
+      <div class="detail-item"><label>Requester</label><strong>${escapeHTML(v.requester)}</strong></div>
+      <div class="detail-item"><label>Department</label><strong>${escapeHTML(v.department)}</strong></div>
+      <div class="detail-item"><label>Project / Office</label><strong>${escapeHTML(v.project||"—")}</strong></div>
+      <div class="detail-item"><label>Expense Category</label><strong>${escapeHTML(v.category)}</strong></div>
+      <div class="detail-item"><label>Request Date</label><strong>${escapeHTML(v.requestDate)}</strong></div>
+      <div class="detail-item"><label>Requested Amount</label><strong>${money(v.requestedAmount)}</strong></div>
+    </div>
+    <div class="detail-section"><h4>Request Purpose</h4><p style="font-size:12px;line-height:1.7">${escapeHTML(v.purpose)}</p></div>
+    <div class="detail-section"><h4>Attachments</h4>${attachmentHTML}</div>
+    <div class="detail-section"><h4>Approval History</h4>
+      <div class="subtext">Manager: ${v.managerApproval?`Approved by ${escapeHTML(v.managerApproval.by)} on ${escapeHTML(v.managerApproval.date)}`:"Awaiting manager approval"}</div>
+      <div class="subtext" style="margin-top:7px">Accounts: ${v.accountsApproval?`Approved by ${escapeHTML(v.accountsApproval.by)} on ${escapeHTML(v.accountsApproval.date)}`:"Awaiting Accounts approval"}</div>
+      ${v.rejection?`<div class="subtext" style="color:var(--primary);margin-top:7px">Rejected by ${escapeHTML(v.rejection.by)}: ${escapeHTML(v.rejection.note)}</div>`:""}
+    </div>
+    <div class="detail-section"><h4>Disbursement</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><label>Disbursed Amount</label><strong>${money(v.disbursedAmount)}</strong></div>
+        <div class="detail-item"><label>Disbursement Date</label><strong>${escapeHTML(v.disbursement?.date||"Not disbursed")}</strong></div>
+      </div>
+    </div>
+    ${settlement?`<div class="detail-section"><h4>Settlement Details</h4>
+      <div class="detail-grid">
+       <div class="detail-item"><label>Actual Expense</label><strong>${money(settlement.actualExpense)}</strong></div>
+       <div class="detail-item"><label>Cash Difference</label><strong>${money(v.disbursedAmount-settlement.actualExpense)}</strong></div>
+       <div class="detail-item"><label>Settlement Date</label><strong>${escapeHTML(settlement.date)}</strong></div>
+       <div class="detail-item"><label>Settlement Status</label><strong>${escapeHTML(settlement.status)}</strong></div>
+      </div>
+      <p style="font-size:11px;margin-top:10px">${escapeHTML(settlement.notes)}</p>
+      ${settlement.attachments.map(name=>`<div class="attachment"><i data-lucide="paperclip"></i>${escapeHTML(name)}</div>`).join("")}
+      ${settlement.postingReference?`<p class="subtext" style="margin-top:10px">Accounting Posting Ref: ${escapeHTML(settlement.postingReference)}</p>`:""}
+    </div>`:""}
+    <div class="detail-actions">${actions}</div>
+  `;
+  openModal("detailModal");
+  lucide.createIcons();
+}
+function refreshDetail(id){closeModal("detailModal");render();viewVoucher(id)}
+
+function managerApprove(id){
+  if(currentRole()!=="Manager")return;
+  updateVoucher(id,{status:"Pending Accounts Approval",managerApproval:{by:"Demo Manager",date:today(),note:"Approved"}});
+  refreshDetail(id);
+}
+function accountsApprove(id){
+  if(currentRole()!=="Accounts")return;
+  updateVoucher(id,{status:"Approved",accountsApproval:{by:"Demo Accounts",date:today(),note:"Approved for disbursement"}});
+  refreshDetail(id);
+}
+function rejectVoucher(id){
+  const note=prompt("Enter rejection reason:");
+  if(!note)return;
+  updateVoucher(id,{status:"Rejected",rejection:{by:currentRole(),date:today(),note}});
+  refreshDetail(id);
+}
+function disburseVoucher(id){
+  if(currentRole()!=="Accounts")return;
+  const v=getVoucher(id);
+  const value=prompt("Enter disbursed amount:",v.requestedAmount);
+  if(value===null)return;
+  const amount=Number(value);
+  if(!Number.isFinite(amount)||amount<=0||amount>v.requestedAmount){
+    alert("Enter a valid amount not exceeding the approved request.");
+    return;
+  }
+  updateVoucher(id,{
+    status:"Disbursed",
+    disbursedAmount:amount,
+    disbursement:{by:"Demo Accounts",date:today(),method:"Cash"}
+  });
+  refreshDetail(id);
+}
+function markPendingSettlement(id){
+  if(currentRole()!=="Accounts")return;
+  updateVoucher(id,{status:"Pending Settlement"});
+  refreshDetail(id);
+}
+
+/* =========================================================
+   7. SETTLEMENT SUBMISSION & ACCOUNTS REVIEW
+========================================================= */
+function openSettlement(id){
+  const v=getVoucher(id);
+  if(!v)return;
+  $("settlementVoucherId").value=id;
+  $("settlementDisbursed").value=money(v.disbursedAmount);
+  $("actualExpense").value=v.disbursedAmount;
+  $("settlementDate").value=today();
+  $("settlementNotes").value="";
+  $("settlementAttachment").value="";
+  updateDifference();
+  closeModal("detailModal");
+  openModal("settlementModal");
+}
+function updateDifference(){
+  const v=getVoucher($("settlementVoucherId").value);
+  if(!v)return;
+  const difference=v.disbursedAmount-Number($("actualExpense").value||0);
+  $("differenceAmount").value=difference>=0?`Refund due: ${money(difference)}`:`Additional expense: ${money(Math.abs(difference))}`;
+}
+function submitSettlement(event){
+  event.preventDefault();
+  const id=$("settlementVoucherId").value;
+  const v=getVoucher(id);
+  const actual=Number($("actualExpense").value);
+  if(!v||actual<0){alert("Enter a valid settlement amount.");return}
+  if(currentRole()!=="Requester")return;
+  updateVoucher(id,{
+    status:"Pending Settlement",
+    settlement:{
+      actualExpense:actual,
+      date:$("settlementDate").value,
+      notes:$("settlementNotes").value.trim(),
+      attachments:attachmentNames($("settlementAttachment")),
+      status:"Pending Accounts Review",
+      submittedAt:new Date().toISOString()
+    }
+  });
+  closeModal("settlementModal");
+  render();
+  alert("Settlement submitted for Accounts review.");
+}
+
+/* =========================================================
+   8. ACCOUNTING POSTING INTEGRATION HOOK
+========================================================= */
+function createAccountingPostingEvent(voucher){
+  /*
+    FUTURE INTEGRATION:
+    Replace this local event with the Accounting module API.
+    Suggested endpoint: POST /api/accounting/petty-cash/post
+    Suggested payload: voucher ID, project, department, expense category,
+    actual expense, refund/shortfall and supporting documents.
+    Do not edit or delete a posted financial log entry.
+  */
+  const logs=Storage.getLogs();
+  const existing=logs.find(log=>log.voucherId===voucher.id);
+  if(existing)return existing;
+
+  const event={
+    id:"PC-POST-"+Date.now(),
+    voucherId:voucher.id,
+    eventType:"PETTY_CASH_SETTLEMENT",
+    project:voucher.project,
+    department:voucher.department,
+    category:voucher.category,
+    requestedAmount:voucher.requestedAmount,
+    disbursedAmount:voucher.disbursedAmount,
+    actualExpense:voucher.settlement.actualExpense,
+    cashRefund:voucher.disbursedAmount-voucher.settlement.actualExpense,
+    postedAt:new Date().toISOString(),
+    status:"READY_FOR_ACCOUNTING_POSTING",
+    note:"Local demo event only. No journal entry has been created."
+  };
+  logs.push(event);
+  Storage.saveLogs(logs);
+  return event;
+}
+function approveSettlement(id){
+  if(currentRole()!=="Accounts")return;
+  const v=getVoucher(id);
+  if(!v?.settlement)return;
+  const event=createAccountingPostingEvent(v);
+  updateVoucher(id,{
+    status:"Settled",
+    settlement:{
+      ...v.settlement,
+      status:"Approved",
+      reviewedBy:"Demo Accounts",
+      reviewedAt:new Date().toISOString(),
+      postingReference:event.id,
+      postingStatus:event.status
+    }
+  });
+  refreshDetail(id);
+  alert("Settlement approved. Accounting posting event created locally.");
+}
+function rejectSettlement(id){
+  if(currentRole()!=="Accounts")return;
+  const note=prompt("Reason for returning settlement:");
+  if(!note)return;
+  const v=getVoucher(id);
+  updateVoucher(id,{
+    status:"Pending Settlement",
+    settlement:{...v.settlement,status:"Returned",reviewNote:note}
+  });
+  refreshDetail(id);
+}
+
+/* =========================================================
+   9. CSV EXPORT
+========================================================= */
+function exportCSV(){
+  const headers=["Voucher ID","Requester","Department","Project","Category","Request Date","Requested Amount","Disbursed Amount","Actual Expense","Status"];
+  const rows=vouchers.map(v=>[
+    v.id,v.requester,v.department,v.project,v.category,v.requestDate,
+    v.requestedAmount,v.disbursedAmount,v.settlement?.actualExpense||"",
+    v.status
+  ]);
+  const csv=[headers,...rows].map(row=>row.map(value=>`"${String(value??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="petty-cash-vouchers.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   10. EVENT BINDINGS & INITIALIZATION
+========================================================= */
+function toggleSidebar(){$("sidebar").classList.toggle("show")}
+
+$("newVoucherBtn").addEventListener("click",()=>{
+  if(currentRole()!=="Requester"){
+    alert("Switch to Requester role to create a voucher request.");
+    return;
+  }
+  $("requestDate").value=today();
+  openModal("requestModal");
+});
+$("requestForm").addEventListener("submit",createRequest);
+$("settlementForm").addEventListener("submit",submitSettlement);
+$("actualExpense").addEventListener("input",updateDifference);
+$("searchInput").addEventListener("input",renderTable);
+$("statusFilter").addEventListener("change",renderTable);
+$("departmentFilter").addEventListener("change",renderTable);
+$("exportBtn").addEventListener("click",exportCSV);
+$("currentRole").addEventListener("change",()=>{
+  $("roleLabel").textContent=currentRole();
+  render();
+});
+document.querySelectorAll(".modal-overlay").forEach(modal=>{
+  modal.addEventListener("click",event=>{
+    if(event.target===modal)modal.classList.remove("show");
+  });
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")document.querySelectorAll(".modal-overlay.show").forEach(m=>m.classList.remove("show"));
+});
+document.addEventListener("click",event=>{
+  const sidebar=$("sidebar"),toggle=document.querySelector(".mobile-toggle");
+  if(window.innerWidth<=750&&!sidebar.contains(event.target)&&!toggle?.contains(event.target))sidebar.classList.remove("show");
+});
+
+seedDemoData();
+render();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RFQ & Comparison | EstateERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--primary:#fff;--secondary:#F3000E;--third:#600D07;--bg:#f6f6f7;--border:#e9e9eb;--muted:#777;--text:#242424;--soft-red:#fff0f0;--shadow:0 4px 18px rgba(0,0,0,.05)}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--third);color:#fff;padding:24px 16px;flex-shrink:0}
+.brand{font-size:19px;font-weight:800;padding:4px 10px 28px;display:flex;align-items:center;gap:10px}
+.brand-icon{background:var(--secondary);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#d6b9b7;padding:12px 10px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#f4dddd;text-decoration:none;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:rgba(255,255,255,.14);color:#fff}
+.nav a.active{border-left:3px solid var(--secondary)}
+.main{flex:1;min-width:0}
+.topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.topbar small{color:var(--muted)}
+.user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.avatar{height:34px;width:34px;border-radius:50%;background:var(--soft-red);color:var(--third);display:grid;place-items:center;font-weight:800}
+.content{padding:28px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:24px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#333}
+.btn:hover{border-color:var(--secondary);color:var(--secondary)}
+.btn-primary{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+.btn-primary:hover{background:var(--third);color:#fff;border-color:var(--third)}
+.btn-danger{color:var(--secondary)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;border-radius:9px;background:var(--soft-red);color:var(--secondary);display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.stat small{color:var(--muted);font-size:11px}
+.panel{overflow:hidden}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel-head h2{font-size:15px;margin:0}
+.toolbar{padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11px;font-weight:700;color:#555}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #dedee1;border-radius:7px;padding:10px 11px;background:#fff;outline:none;font-size:12px;color:#333;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary)!important;box-shadow:0 0 0 2px rgba(243,0,14,.08)}
+.search{position:relative;flex:1;min-width:200px}
+.search input{padding-left:35px}
+.search i{position:absolute;left:11px;top:10px;color:#888;width:15px}
+.toolbar select{width:auto;min-width:135px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#777;background:#fafafa;text-align:left;padding:13px 16px}
+td{padding:14px 16px;border-top:1px solid #f0f0f0;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.primary-text{font-weight:700;color:#292929}
+.sub-text{font-size:10px;color:#888;margin-top:4px}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.tag-open{background:#fff4df;color:#966000}
+.tag-complete{background:#e9f8ef;color:#16733b}
+.tag-draft{background:#eee;color:#555}
+.tag-pending{background:#fff4df;color:#966000}
+.tag-received{background:#e9f8ef;color:#16733b}
+.tag-selected{background:#e9f8ef;color:#16733b}
+.actions{display:flex;gap:5px}
+.icon-btn{border:0;background:#f6f6f6;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:#555}
+.icon-btn:hover{background:var(--soft-red);color:var(--secondary)}
+.empty{text-align:center;padding:45px 15px;color:#888;font-size:13px}
+.empty i{display:block;margin:0 auto 12px;width:30px;height:30px}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;color:#777;font-size:11px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,10,10,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(900px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+.close{border:0;background:transparent;color:#777}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.full{grid-column:1/-1}
+.section-label{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--third);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:4px}
+textarea{resize:vertical;min-height:80px}
+.info-note{background:#fff8e9;border:1px solid #f4e4c1;padding:11px 13px;border-radius:7px;font-size:11px;color:#75541b;margin-bottom:16px;line-height:1.6}
+.vendor-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vendor-check{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:7px;padding:11px;font-size:12px}
+.vendor-check input{accent-color:var(--secondary)}
+.line-table{width:100%;min-width:620px}
+.line-table input{width:100%;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:11px}
+.line-table td,.line-table th{padding:9px}
+.compare-table{min-width:750px}
+.compare-table td,.compare-table th{text-align:center}
+.compare-table td:first-child,.compare-table th:first-child{text-align:left}
+.best-rate{background:#eff9f1;font-weight:800;color:#16733b}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-cell{background:#fafafa;padding:12px;border-radius:8px;min-width:0}
+.detail-cell small{display:block;color:#888;font-size:10px;margin-bottom:5px}
+.detail-cell strong{font-size:12px;overflow-wrap:anywhere}
+.total-box{background:#fafafa;padding:14px;border-radius:8px;margin-top:14px}
+.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:12px}
+.total-line.grand{border-top:1px solid #ddd;margin-top:7px;padding-top:12px;font-size:15px;font-weight:800}
+.toast{position:fixed;bottom:22px;right:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:8px;font-size:12px;z-index:50;display:none;box-shadow:var(--shadow)}
+.toast.show{display:block}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{display:none}.content{padding:20px 14px}.topbar{padding:0 15px}.stats{gap:10px}.stat{padding:13px}.stat strong{font-size:21px}.form-grid,.detail-grid,.vendor-checks{grid-template-columns:1fr}.full,.section-label{grid-column:auto}.page-head{margin-bottom:18px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateERP</div>
+  <div class="nav-label">MAIN MENU</div>
+  <nav class="nav"><a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a></nav>
+  <div class="nav-label">PROCUREMENT</div>
+  <nav class="nav">
+    <a href="vendor-management.html"><i data-lucide="users"></i> Vendor Management</a>
+    <a href="item-catalog.html"><i data-lucide="package"></i> Item / BOQ Catalog</a>
+    <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Purchase Requisition</a>
+    <a class="active" href="rfq-comparison.html"><i data-lucide="scale"></i> RFQ & Comparison</a>
+    <a href="purchase-orders.html"><i data-lucide="file-check"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <a href="vendor-invoices.html"><i data-lucide="receipt"></i> Vendor Invoices</a>
+    <a href="payment-requests.html"><i data-lucide="wallet"></i> Payment Requests</a>
+    <a href="vendor-ledger.html"><i data-lucide="book-open"></i> Vendor Ledger</a>
+  </nav>
+  <div class="nav-label">INVENTORY</div>
+  <nav class="nav">
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouses & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><strong>Procurement</strong><br><small>Request for Quotation & Comparison</small></div>
+  <div class="user"><span class="avatar">MH</span><span>Mehedi Hasan<br><small>Procurement</small></span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div><h1>RFQ & Quote Comparison</h1><div class="subtitle">Collect vendor quotations and compare rates, lead time, warranty and terms.</div></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn btn-primary" id="createBtn"><i data-lucide="plus"></i> Create RFQ</button>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-top">Total RFQs <span class="stat-icon"><i data-lucide="file-text"></i></span></div><strong id="totalCount">0</strong><small>All RFQ records</small></div>
+    <div class="stat"><div class="stat-top">Open RFQs <span class="stat-icon"><i data-lucide="clock"></i></span></div><strong id="openCount">0</strong><small>Collecting quotations</small></div>
+    <div class="stat"><div class="stat-top">Quotes Received <span class="stat-icon"><i data-lucide="inbox"></i></span></div><strong id="quoteCount">0</strong><small>Vendor quotations</small></div>
+    <div class="stat"><div class="stat-top">Comparisons Completed <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="completeCount">0</strong><small>Vendor selected for next step</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>RFQ Register</h2><span class="subtitle" id="resultCount">0 records</span></div>
+    <div class="toolbar">
+      <div class="search"><i data-lucide="search"></i><input id="searchInput" placeholder="Search RFQ, PR or project..."></div>
+      <select id="statusFilter"><option value="">All Statuses</option><option>Open</option><option>Comparison Complete</option></select>
+      <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i> Reset</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>RFQ Number</th><th>PR Reference</th><th>Project</th><th>Vendors Invited</th><th>Quotes Received</th><th>Estimated Value</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="rfqBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState" style="display:none"><i data-lucide="file-search"></i>No RFQs found.</div>
+    </div>
+    <div class="pagination"><span id="pageInfo">Showing 0 records</span><span>RFQ records are stored in this browser.</span></div>
+  </section>
+</div>
+</main>
+</div>
+
+<!-- CREATE RFQ MODAL -->
+<div class="modal-backdrop" id="createModal">
+<div class="modal">
+  <div class="modal-head"><h3>Create Request for Quotation</h3><button class="close" onclick="closeCreate()"><i data-lucide="x"></i></button></div>
+  <form id="createForm">
+    <div class="modal-body">
+      <div class="info-note">Only approved Purchase Requisitions can be used to create an RFQ. Choose the vendors who will be invited to submit quotations.</div>
+      <div class="form-grid">
+        <div class="section-label">RFQ Information</div>
+        <div class="field full"><label>Approved Purchase Requisition *</label><select id="prSelect" required><option value="">Select approved PR</option></select></div>
+        <div class="field"><label>Quotation Submission Deadline *</label><input type="date" id="submissionDeadline" required></div>
+        <div class="field"><label>Prepared By *</label><input id="preparedBy" value="Mehedi Hasan" required></div>
+        <div class="field full"><label>RFQ Instructions / Scope</label><textarea id="instructions" maxlength="1500" placeholder="Delivery requirements, site access, quotation instructions or additional scope..."></textarea></div>
+        <div class="section-label">Select Vendors *</div>
+        <div class="full"><div id="vendorChecks" class="vendor-checks"></div></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closeCreate()">Cancel</button>
+      <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Create RFQ</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- ADD QUOTATION MODAL -->
+<div class="modal-backdrop" id="quoteModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="quoteModalTitle">Record Vendor Quotation</h3><button class="close" onclick="closeQuote()"><i data-lucide="x"></i></button></div>
+  <form id="quoteForm">
+    <div class="modal-body">
+      <div class="info-note">Enter the vendor's quoted unit rates for the requested PR items. The comparison total is calculated using the original PR quantities.</div>
+      <div class="form-grid">
+        <div class="section-label">Quotation Information</div>
+        <div class="field"><label>Vendor *</label><select id="quoteVendor" required></select></div>
+        <div class="field"><label>Vendor Quote Reference *</label><input id="quoteReference" required placeholder="e.g. QUO-2026-001"></div>
+        <div class="field"><label>Quotation Date *</label><input id="quoteDate" type="date" required></div>
+        <div class="field"><label>Quotation Valid Until</label><input id="quoteValidity" type="date"></div>
+        <div class="field"><label>Delivery Lead Time *</label><input id="leadTime" required placeholder="e.g. 10 working days"></div>
+        <div class="field"><label>Warranty *</label><input id="warranty" required placeholder="e.g. 12 months / Not applicable"></div>
+        <div class="section-label">Quoted Item Rates</div>
+        <div class="full table-wrap">
+          <table class="line-table">
+            <thead><tr><th>Requested Item</th><th>Unit</th><th>PR Quantity</th><th>Quoted Unit Rate (৳) *</th><th>Quoted Amount</th></tr></thead>
+            <tbody id="quoteLineBody"></tbody>
+          </table>
+        </div>
+        <div class="field full"><label>Commercial Terms *</label><textarea id="commercialTerms" required maxlength="1500" placeholder="Payment terms, delivery terms, taxes or other conditions stated by vendor..."></textarea></div>
+        <div class="field full"><label>Additional Notes</label><textarea id="quoteNotes" maxlength="1000" placeholder="Other quotation details..."></textarea></div>
+      </div>
+      <div class="total-box"><div class="total-line grand"><span>Quotation Total</span><strong id="quoteTotal">৳ 0.00</strong></div></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closeQuote()">Cancel</button>
+      <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Quotation</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- COMPARISON / DETAILS MODAL -->
+<div class="modal-backdrop" id="compareModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="compareTitle">Quotation Comparison</h3><button class="close" onclick="closeCompare()"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="compareBody"></div>
+  <div class="modal-foot" id="compareActions"><button class="btn" onclick="closeCompare()">Close</button></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RFQ_KEY="estateERP_rfqs";
+const PR_KEY="estateERP_purchaseRequisitions";
+const VENDOR_KEY="estateERP_vendors";
+
+const $=id=>document.getElementById(id);
+let rfqs=[];
+let prs=[];
+let vendors=[];
+let activeRFQId=null;
+let activeQuoteVendorId=null;
+let activeCompareId=null;
+
+function readArray(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(value)?value:[];
+  }catch{return []}
+}
+function saveRFQs(){
+  localStorage.setItem(RFQ_KEY,JSON.stringify(rfqs));
+}
+function uid(prefix="RFQ"){
+  return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,5).toUpperCase();
+}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
+}
+function money(value){
+  return "৳ "+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function getId(obj){
+  return String(obj.id??obj._id??obj.vendorId??obj.projectId??"");
+}
+function vendorId(v){
+  return String(v.id??v._id??v.vendorId??"");
+}
+function vendorName(v){
+  return v?(v.name||v.vendorName||v.companyName||"Unnamed Vendor"):"Vendor not found";
+}
+function findVendor(id){
+  return vendors.find(v=>vendorId(v)===String(id));
+}
+function findPR(id){
+  return prs.find(p=>String(p.id??p._id??"")===String(id));
+}
+function getProjectName(pr){
+  return pr.projectName||pr.project||"";
+}
+function getPRItems(pr){
+  const lines=Array.isArray(pr.items)?pr.items:(Array.isArray(pr.lines)?pr.lines:[]);
+  return lines.map(line=>({
+    itemId:String(line.itemId??line.catalogItemId??line.id??""),
+    itemName:line.itemName||line.name||"Item",
+    itemCode:line.itemCode||"",
+    unit:line.unit||"Nos",
+    quantity:Number(line.quantity||0),
+    rate:Number(line.rate??line.unitRate??0),
+    amount:Number(line.amount??(Number(line.quantity||0)*Number(line.rate??line.unitRate??0)))
+  }));
+}
+function normalizeRFQ(r){
+  return {
+    ...r,
+    id:String(r.id??r._id??uid()),
+    rfqNumber:r.rfqNumber||r.reference||"RFQ-LEGACY",
+    prId:String(r.prId??r.purchaseRequisitionId??""),
+    vendorIds:Array.isArray(r.vendorIds)?r.vendorIds.map(String):[],
+    quotes:Array.isArray(r.quotes)?r.quotes:[],
+    status:r.status||"Open"
+  };
+}
+function dateFormat(value){
+  if(!value)return "—";
+  const d=new Date(value+"T00:00:00");
+  return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-GB");
+}
+function nowISO(){return new Date().toISOString()}
+function generateRFQNumber(){
+  const year=new Date().getFullYear();
+  return "RFQ-"+year+"-"+String(rfqs.length+1).padStart(4,"0");
+}
+
+function loadData(){
+  prs=readArray(PR_KEY);
+  vendors=readArray(VENDOR_KEY).filter(v=>(v.status||"Active")!=="Inactive");
+  rfqs=readArray(RFQ_KEY).map(normalizeRFQ);
+  populatePRSelect();
+  render();
+}
+
+function populatePRSelect(){
+  const approved=prs.filter(p=>p.status==="Approved");
+  $("prSelect").innerHTML='<option value="">Select approved PR</option>'+
+    approved.map(pr=>`<option value="${esc(pr.id??pr._id)}">${esc(pr.prNumber||pr.reference||"PR")} — ${esc(getProjectName(pr))} (${money(pr.estimatedTotal??pr.totalAmount)})</option>`).join("");
+  if(!approved.length){
+    $("prSelect").innerHTML='<option value="">No approved PR available</option>';
+  }
+}
+
+function renderStats(){
+  $("totalCount").textContent=rfqs.length;
+  $("openCount").textContent=rfqs.filter(r=>r.status==="Open").length;
+  $("quoteCount").textContent=rfqs.reduce((sum,r)=>sum+r.quotes.length,0);
+  $("completeCount").textContent=rfqs.filter(r=>r.status==="Comparison Complete").length;
+}
+
+function filteredRFQs(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const status=$("statusFilter").value;
+  return rfqs.filter(r=>{
+    const pr=findPR(r.prId);
+    const searchable=[r.rfqNumber,pr?.prNumber,pr?.reference,r.projectName,getProjectName(pr||{})].join(" ").toLowerCase();
+    return (!q||searchable.includes(q))&&(!status||r.status===status);
+  }).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+}
+
+function render(){
+  renderStats();
+  const data=filteredRFQs();
+  $("resultCount").textContent=data.length+" records";
+  $("pageInfo").textContent=`Showing ${data.length} of ${rfqs.length} RFQs`;
+
+  $("rfqBody").innerHTML=data.map(r=>{
+    const pr=findPR(r.prId);
+    const total=pr?Number(pr.estimatedTotal??pr.totalAmount??0):0;
+    return `<tr>
+      <td><div class="primary-text">${esc(r.rfqNumber)}</div><div class="sub-text">${dateFormat((r.createdAt||"").slice(0,10))}</div></td>
+      <td><div class="primary-text">${esc(pr?.prNumber||r.prNumber||"PR not found")}</div></td>
+      <td>${esc(r.projectName||getProjectName(pr||{}))}</td>
+      <td>${r.vendorIds.length}</td>
+      <td>${r.quotes.length} / ${r.vendorIds.length}</td>
+      <td>${money(total)}</td>
+      <td><span class="tag ${r.status==="Open"?"tag-open":"tag-complete"}">${esc(r.status)}</span></td>
+      <td><div class="actions">
+        <button class="icon-btn" title="Compare / View" onclick="openCompare('${esc(r.id)}')"><i data-lucide="scale"></i></button>
+        ${r.status==="Open"?`<button class="icon-btn" title="Add quotation" onclick="chooseVendor('${esc(r.id)}')"><i data-lucide="plus-circle"></i></button>`:""}
+      </div></td>
+    </tr>`;
+  }).join("");
+  $("emptyState").style.display=data.length?"none":"block";
+  lucide.createIcons();
+}
+
+function openCreate(){
+  $("createForm").reset();
+  $("preparedBy").value="Mehedi Hasan";
+  $("submissionDeadline").min=new Date().toISOString().slice(0,10);
+  const available=prs.filter(p=>p.status==="Approved");
+  if(!available.length){
+    notify("There are no approved PRs available. Approve a PR first.");
+    return;
+  }
+  if(!vendors.length){
+    notify("No active vendors found. Add vendors first.");
+    return;
+  }
+  $("vendorChecks").innerHTML=vendors.map(v=>`
+    <label class="vendor-check">
+      <input type="checkbox" name="vendorIds" value="${esc(vendorId(v))}">
+      <span><strong>${esc(vendorName(v))}</strong><br><small style="color:#888">${esc(v.category||v.vendorType||"Vendor")}</small></span>
+    </label>
+  `).join("");
+  $("createModal").classList.add("show");
+  lucide.createIcons();
+}
+function closeCreate(){$("createModal").classList.remove("show")}
+
+$("createForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const pr=findPR($("prSelect").value);
+  if(!pr||pr.status!=="Approved")return notify("Select an approved PR.");
+
+  const vendorIds=[...$("vendorChecks").querySelectorAll("input:checked")].map(x=>x.value);
+  if(!vendorIds.length)return notify("Select at least one vendor.");
+
+  const deadline=$("submissionDeadline").value;
+  if(!deadline)return notify("Submission deadline is required.");
+  if(deadline<new Date().toISOString().slice(0,10))return notify("Submission deadline cannot be in the past.");
+
+  const now=nowISO();
+  const rfq={
+    id:uid(),
+    rfqNumber:generateRFQNumber(),
+    prId:String(pr.id??pr._id),
+    prNumber:pr.prNumber||pr.reference||"",
+    projectName:getProjectName(pr),
+    vendorIds,
+    quotes:[],
+    submissionDeadline:deadline,
+    preparedBy:$("preparedBy").value.trim(),
+    instructions:$("instructions").value.trim(),
+    status:"Open",
+    selectedQuoteId:"",
+    selectionReason:"",
+    createdAt:now,
+    updatedAt:now,
+    history:[{action:"RFQ Created",actor:$("preparedBy").value.trim(),at:now}]
+  };
+  rfqs.unshift(rfq);
+  saveRFQs();
+  closeCreate();
+  render();
+  notify("RFQ created. You can now record vendor quotations.");
+});
+
+function chooseVendor(rfqId){
+  const rfq=rfqs.find(r=>r.id===String(rfqId));
+  if(!rfq||rfq.status!=="Open")return;
+  const received=rfq.quotes.map(q=>String(q.vendorId));
+  const pending=rfq.vendorIds.filter(id=>!received.includes(String(id)));
+  if(!pending.length)return notify("All invited vendors have submitted quotations.");
+
+  const options=pending.map(id=>{
+    const v=findVendor(id);
+    return `${id}::${vendorName(v)}`;
+  });
+  const selected=prompt("Enter the number of the vendor to record a quotation:\n"+options.map((x,i)=>(i+1)+". "+x.split("::")[1]).join("\n"));
+  if(selected===null)return;
+  const index=Number(selected)-1;
+  if(!Number.isInteger(index)||index<0||index>=options.length)return notify("Invalid vendor selection.");
+  openQuote(rfq.id,pending[index]);
+}
+
+function openQuote(rfqId,vId){
+  const rfq=rfqs.find(r=>r.id===String(rfqId));
+  const pr=rfq?findPR(rfq.prId):null;
+  if(!rfq||!pr)return notify("RFQ or linked PR could not be found.");
+  if(rfq.status!=="Open")return notify("This RFQ is no longer open.");
+
+  activeRFQId=rfq.id;
+  activeQuoteVendorId=String(vId);
+  const v=findVendor(vId);
+  $("quoteModalTitle").textContent="Quotation — "+vendorName(v);
+  $("quoteForm").reset();
+  $("quoteVendor").innerHTML=`<option value="${esc(vId)}">${esc(vendorName(v))}</option>`;
+  $("quoteDate").value=new Date().toISOString().slice(0,10);
+  $("quoteLineBody").innerHTML="";
+
+  getPRItems(pr).forEach((line,index)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td><strong>${esc(line.itemName)}</strong><div class="sub-text">${esc(line.itemCode)}</div></td>
+      <td>${esc(line.unit)}</td>
+      <td>${line.quantity}</td>
+      <td><input class="quoted-rate" data-index="${index}" type="number" min="0" step="0.01" required placeholder="Quoted rate"></td>
+      <td class="quoted-amount">৳ 0.00</td>
+    `;
+    tr.dataset.itemId=line.itemId;
+    tr.dataset.itemName=line.itemName;
+    tr.dataset.itemCode=line.itemCode;
+    tr.dataset.unit=line.unit;
+    tr.dataset.quantity=line.quantity;
+    $("quoteLineBody").appendChild(tr);
+  });
+
+  $("quoteLineBody").querySelectorAll(".quoted-rate").forEach(input=>input.addEventListener("input",calculateQuoteTotal));
+  $("quoteModal").classList.add("show");
+  calculateQuoteTotal();
+  lucide.createIcons();
+}
+function closeQuote(){
+  $("quoteModal").classList.remove("show");
+  activeRFQId=null;
+  activeQuoteVendorId=null;
+}
+
+function collectQuoteLines(){
+  const rows=[...$("quoteLineBody").querySelectorAll("tr")];
+  if(!rows.length)throw new Error("Linked PR has no item lines.");
+
+  return rows.map(tr=>{
+    const rate=Number(tr.querySelector(".quoted-rate").value);
+    const quantity=Number(tr.dataset.quantity);
+    if(tr.querySelector(".quoted-rate").value===""||!Number.isFinite(rate)||rate<0){
+      throw new Error("Enter a valid quoted rate for every requested item.");
+    }
+    return {
+      itemId:tr.dataset.itemId,
+      itemName:tr.dataset.itemName,
+      itemCode:tr.dataset.itemCode,
+      unit:tr.dataset.unit,
+      quantity,
+      rate,
+      amount:quantity*rate
+    };
+  });
+}
+
+function calculateQuoteTotal(){
+  let total=0;
+  [...$("quoteLineBody").querySelectorAll("tr")].forEach(tr=>{
+    const rate=Number(tr.querySelector(".quoted-rate").value)||0;
+    const quantity=Number(tr.dataset.quantity)||0;
+    const amount=rate*quantity;
+    total+=amount;
+    tr.querySelector(".quoted-amount").textContent=money(amount);
+  });
+  $("quoteTotal").textContent=money(total);
+}
+
+$("quoteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const rfq=rfqs.find(r=>r.id===activeRFQId);
+  if(!rfq||rfq.status!=="Open")return notify("RFQ is no longer open.");
+  const vId=activeQuoteVendorId;
+  if(rfq.quotes.some(q=>String(q.vendorId)===String(vId)))return notify("A quotation from this vendor is already recorded.");
+
+  try{
+    const lines=collectQuoteLines();
+    const quoteDate=$("quoteDate").value;
+    if(!quoteDate)throw new Error("Quotation date is required.");
+
+    const total=lines.reduce((sum,x)=>sum+x.amount,0);
+    const now=nowISO();
+    const quote={
+      id:uid("QUOTE"),
+      vendorId:vId,
+      vendorName:vendorName(findVendor(vId)),
+      quoteReference:$("quoteReference").value.trim(),
+      quoteDate,
+      validity:$("quoteValidity").value,
+      leadTime:$("leadTime").value.trim(),
+      warranty:$("warranty").value.trim(),
+      terms:$("commercialTerms").value.trim(),
+      notes:$("quoteNotes").value.trim(),
+      items:lines,
+      total,
+      status:"Received",
+      receivedAt:now
+    };
+
+    if(!quote.quoteReference||!quote.leadTime||!quote.warranty||!quote.terms)throw new Error("Complete all required quotation details.");
+
+    rfq.quotes.push(quote);
+    rfq.updatedAt=now;
+    rfq.history.push({action:"Vendor Quotation Received",actor:quote.vendorName,comments:quote.quoteReference,at:now});
+    saveRFQs();
+    closeQuote();
+    render();
+    notify("Vendor quotation recorded successfully.");
+  }catch(error){notify(error.message)}
+});
+
+function openCompare(id){
+  const rfq=rfqs.find(r=>r.id===String(id));
+  if(!rfq)return;
+  activeCompareId=rfq.id;
+  const pr=findPR(rfq.prId);
+  if(!pr)return notify("Linked Purchase Requisition could not be found.");
+
+  const lines=getPRItems(pr);
+  const receivedIds=rfq.quotes.map(q=>String(q.vendorId));
+  const pending=rfq.vendorIds.filter(id=>!receivedIds.includes(String(id)));
+  const quotes=rfq.quotes;
+
+  const quoteCards=quotes.map(q=>`
+    <div class="detail-cell">
+      <small>${esc(q.vendorName)}</small>
+      <strong>${money(q.total)}</strong>
+      <div class="sub-text">Lead time: ${esc(q.leadTime)}</div>
+      <div class="sub-text">Warranty: ${esc(q.warranty)}</div>
+      <div class="sub-text">Terms: ${esc(q.terms)}</div>
+    </div>
+  `).join("");
+
+  let comparison="";
+  if(quotes.length){
+    const header=quotes.map(q=>`<th>${esc(q.vendorName)}</th>`).join("");
+    const rows=lines.map(line=>{
+      const rates=quotes.map(q=>{
+        const qLine=q.items.find(x=>String(x.itemId)===String(line.itemId) && line.itemId);
+        const fallback=q.items.find(x=>x.itemName===line.itemName);
+        const found=qLine||fallback;
+        return found?Number(found.rate):null;
+      });
+      const valid=rates.filter(x=>x!==null);
+      const min=valid.length?Math.min(...valid):null;
+      return `<tr><td><strong>${esc(line.itemName)}</strong><div class="sub-text">${esc(line.unit)} · Qty ${line.quantity}</div></td>`+
+        rates.map(rate=>`<td class="${rate!==null&&rate===min?"best-rate":""}">${rate===null?"—":money(rate)}</td>`).join("")+
+        `</tr>`;
+    }).join("");
+
+    const totals=quotes.map(q=>q.total);
+    const minTotal=Math.min(...totals);
+    comparison=`
+      <div class="detail-section">Item-wise Rate Comparison</div>
+      <div class="table-wrap"><table class="compare-table">
+        <thead><tr><th>PR Item</th>${header}</tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><th>Total Quotation</th>${quotes.map(q=>`<th class="${q.total===minTotal?"best-rate":""}">${money(q.total)}</th>`).join("")}</tr></tfoot>
+      </table></div>
+      <div class="detail-section">Commercial Comparison</div>
+      <div class="table-wrap"><table class="compare-table">
+        <thead><tr><th>Comparison Factor</th>${header}</tr></thead>
+        <tbody>
+          <tr><td>Lead Time</td>${quotes.map(q=>`<td>${esc(q.leadTime)}</td>`).join("")}</tr>
+          <tr><td>Warranty</td>${quotes.map(q=>`<td>${esc(q.warranty)}</td>`).join("")}</tr>
+          <tr><td>Commercial Terms</td>${quotes.map(q=>`<td style="white-space:normal;min-width:160px">${esc(q.terms)}</td>`).join("")}</tr>
+          <tr><td>Quote Reference</td>${quotes.map(q=>`<td>${esc(q.quoteReference)}</td>`).join("")}</tr>
+          <tr><td>Valid Until</td>${quotes.map(q=>`<td>${dateFormat(q.validity)}</td>`).join("")}</tr>
+        </tbody>
+      </table></div>
+    `;
+  }else{
+    comparison='<div class="empty">No vendor quotations have been recorded yet.</div>';
+  }
+
+  $("compareTitle").textContent=rfq.rfqNumber+" — Comparison";
+  $("compareBody").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-cell"><small>Linked PR</small><strong>${esc(pr.prNumber||pr.reference||"")}</strong></div>
+      <div class="detail-cell"><small>Project</small><strong>${esc(rfq.projectName||getProjectName(pr))}</strong></div>
+      <div class="detail-cell"><small>Submission Deadline</small><strong>${dateFormat(rfq.submissionDeadline)}</strong></div>
+      <div class="detail-cell"><small>RFQ Status</small><strong>${esc(rfq.status)}</strong></div>
+      <div class="detail-cell"><small>Vendors Invited</small><strong>${rfq.vendorIds.length}</strong></div>
+      <div class="detail-cell"><small>Quotes Received</small><strong>${quotes.length}</strong></div>
+    </div>
+    ${rfq.instructions?`<div class="detail-section">RFQ Instructions</div><p style="font-size:12px">${esc(rfq.instructions)}</p>`:""}
+    <div class="detail-section">Quotation Summary</div>
+    <div class="detail-grid">${quoteCards||'<div class="detail-cell">No quotations yet.</div>'}</div>
+    ${pending.length?`<div class="info-note" style="margin-top:14px">Awaiting quotation from: ${pending.map(id=>esc(vendorName(findVendor(id)))).join(", ")}</div>`:""}
+    ${comparison}
+    ${rfq.selectedQuoteId?`
+      <div class="detail-section">Selected Vendor for Purchase Order</div>
+      <div class="info-note">${esc((quotes.find(q=>q.id===rfq.selectedQuoteId)||{}).vendorName||"Selected vendor")}<br>${esc(rfq.selectionReason||"No selection note recorded.")}</div>
+    `:""}
+  `;
+
+  const actions=$("compareActions");
+  actions.innerHTML='<button class="btn" onclick="closeCompare()">Close</button>';
+
+  if(rfq.status==="Open" && pending.length){
+    actions.innerHTML+=`<button class="btn btn-primary" onclick="closeCompare();chooseVendor('${esc(rfq.id)}')"><i data-lucide="plus"></i> Record Quotation</button>`;
+  }
+  if(rfq.status==="Open" && quotes.length){
+    actions.innerHTML+=`<button class="btn btn-primary" onclick="selectQuote('${esc(rfq.id)}')"><i data-lucide="check-circle"></i> Select Vendor</button>`;
+  }
+  $("compareModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function closeCompare(){
+  $("compareModal").classList.remove("show");
+  activeCompareId=null;
+}
+
+function selectQuote(id){
+  const rfq=rfqs.find(r=>r.id===String(id));
+  if(!rfq||rfq.status!=="Open"||!rfq.quotes.length)return;
+
+  const options=rfq.quotes.map((q,i)=>
+    `${i+1}. ${q.vendorName} — ${money(q.total)} | Lead time: ${q.leadTime} | Warranty: ${q.warranty}`
+  ).join("\n");
+
+  const answer=prompt("Choose the vendor quotation to select:\n"+options+"\n\nEnter quotation number:");
+  if(answer===null)return;
+  const index=Number(answer)-1;
+  if(!Number.isInteger(index)||index<0||index>=rfq.quotes.length)return notify("Invalid quotation selection.");
+
+  const reason=prompt("Enter comparison / selection justification:");
+  if(reason===null)return;
+  if(!reason.trim())return notify("Selection justification is required.");
+
+  const selected=rfq.quotes[index];
+  const now=nowISO();
+  rfq.selectedQuoteId=selected.id;
+  rfq.selectionReason=reason.trim();
+  rfq.selectedAt=now;
+  rfq.selectedBy="Mehedi Hasan";
+  rfq.status="Comparison Complete";
+  rfq.updatedAt=now;
+  rfq.history.push({
+    action:"Vendor Quotation Selected",
+    actor:"Mehedi Hasan",
+    comments:selected.vendorName+" — "+reason.trim(),
+    at:now
+  });
+
+  saveRFQs();
+  closeCompare();
+  render();
+  notify("Quotation selected. RFQ is ready for Purchase Order.");
+}
+
+function exportCSV(){
+  const data=filteredRFQs();
+  if(!data.length)return notify("No RFQs to export.");
+  const headers=["RFQ Number","PR Number","Project","Vendor","Quote Reference","Quotation Total","Lead Time","Warranty","Terms","RFQ Status","Selected Vendor"];
+  const rows=[];
+  data.forEach(r=>{
+    const pr=findPR(r.prId);
+    if(!r.quotes.length){
+      rows.push([r.rfqNumber,pr?.prNumber||r.prNumber,r.projectName||getProjectName(pr||{}),"","","","","","",r.status,""]);
+    }else{
+      r.quotes.forEach(q=>rows.push([
+        r.rfqNumber,pr?.prNumber||r.prNumber,r.projectName||getProjectName(pr||{}),
+        q.vendorName,q.quoteReference,q.total,q.leadTime,q.warranty,q.terms,r.status,
+        r.selectedQuoteId===q.id?"Yes":""
+      ]));
+    }
+  });
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="rfq-quote-comparison.csv";a.click();
+  URL.revokeObjectURL(url);
+  notify("RFQ comparison exported.");
+}
+
+function notify(message){
+  const toast=$("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer=setTimeout(()=>toast.classList.remove("show"),2800);
+}
+
+$("createBtn").addEventListener("click",openCreate);
+$("exportBtn").addEventListener("click",exportCSV);
+$("searchInput").addEventListener("input",render);
+$("statusFilter").addEventListener("change",render);
+$("resetBtn").addEventListener("click",()=>{
+  $("searchInput").value="";
+  $("statusFilter").value="";
+  render();
+});
+
+$("createModal").addEventListener("click",e=>{if(e.target===$("createModal"))closeCreate()});
+$("quoteModal").addEventListener("click",e=>{if(e.target===$("quoteModal"))closeQuote()});
+$("compareModal").addEventListener("click",e=>{if(e.target===$("compareModal"))closeCompare()});
+
+window.closeCreate=closeCreate;
+window.closeQuote=closeQuote;
+window.closeCompare=closeCompare;
+window.openCompare=openCompare;
+window.chooseVendor=chooseVendor;
+window.selectQuote=selectQuote;
+
+loadData();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,919 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget vs Actual | Real Estate ERP</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #F3000E;
+      --dark-red: #600D07;
+      --white: #fff;
+      --bg: #f7f7f8;
+      --text: #242424;
+      --muted: #777;
+      --border: #e9e9e9;
+      --green: #16834a;
+      --orange: #c47b12;
+      --red-bg: #fff0f0;
+      --green-bg: #eaf8ef;
+      --orange-bg: #fff6e7;
+      --shadow: 0 5px 20px rgba(0,0,0,.045);
+    }
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .page { max-width: 1600px; margin: auto; padding: 28px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .eyebrow { color: var(--primary); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    h1 { margin: 6px 0; font-size: 25px; letter-spacing: -.6px; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: white; color: var(--text);
+      padding: 10px 14px; border-radius: 8px; display: inline-flex;
+      align-items: center; gap: 8px; font-weight: 650; transition: .15s;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--dark-red); border-color: var(--dark-red); color: white; }
+    .btn-danger { color: var(--primary); }
+    .btn-small { padding: 7px 10px; font-size: 12px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 15px; margin-bottom: 20px;
+    }
+    .stat, .panel {
+      background: white; border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .stat { padding: 18px; }
+    .stat-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px; display: grid;
+      place-items: center; color: var(--primary); background: #fff0f0;
+    }
+    .stat-value { font-size: 23px; font-weight: 800; margin: 13px 0 5px; letter-spacing: -.5px; }
+    .stat-note { color: var(--muted); font-size: 11px; }
+    .panel { padding: 19px; margin-bottom: 18px; }
+    .panel-title {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .panel-title h2 { margin: 0; font-size: 16px; }
+    .panel-title p { color: var(--muted); margin: 5px 0 0; font-size: 12px; }
+    .filters {
+      display: grid; grid-template-columns: 1.4fr repeat(4, 1fr);
+      gap: 10px; margin-bottom: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { font-size: 11px; font-weight: 750; color: #555; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #dedede; border-radius: 7px;
+      padding: 10px 11px; background: white; color: var(--text); outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 850px; }
+    th {
+      background: #fafafa; color: #666; font-size: 10px; text-transform: uppercase;
+      letter-spacing: .55px; text-align: left; padding: 12px 11px; white-space: nowrap;
+    }
+    td { border-top: 1px solid #f0f0f0; padding: 13px 11px; font-size: 12px; vertical-align: middle; }
+    tbody tr:hover { background: #fffafa; }
+    .strong { font-weight: 750; }
+    .muted { color: var(--muted); }
+    .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .badge { padding: 5px 8px; border-radius: 20px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .badge-green { color: var(--green); background: var(--green-bg); }
+    .badge-red { color: var(--primary); background: var(--red-bg); }
+    .badge-orange { color: var(--orange); background: var(--orange-bg); }
+    .badge-gray { color: #666; background: #f0f0f0; }
+    .progress { width: 105px; height: 6px; background: #eee; border-radius: 20px; overflow: hidden; }
+    .progress span { display: block; height: 100%; border-radius: 20px; background: var(--green); }
+    .progress.over span { background: var(--primary); }
+    .row-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 29px; height: 29px; border: 1px solid var(--border);
+      background: white; border-radius: 6px; display: grid; place-items: center;
+    }
+    .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .empty { padding: 35px; text-align: center; color: var(--muted); }
+    .empty i { display: block; margin-bottom: 10px; }
+    .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .breakdown-item { padding: 13px 0; border-bottom: 1px solid #f1f1f1; }
+    .breakdown-item:last-child { border-bottom: 0; }
+    .breakdown-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .breakdown-name { font-weight: 700; font-size: 12px; }
+    .breakdown-values { font-size: 11px; color: var(--muted); }
+    .bar-track { height: 8px; background: #f0f0f0; border-radius: 20px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 20px; }
+    .bar-fill.over { background: var(--dark-red); }
+    .legend { display: flex; gap: 15px; flex-wrap: wrap; color: var(--muted); font-size: 11px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--primary); }
+    .dot.gray { background: #cfcfcf; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 20; padding: 20px; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: white; width: 100%; max-width: 650px; max-height: 92vh;
+      overflow-y: auto; border-radius: 13px; padding: 22px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close-btn { border: 0; background: #f4f4f4; width: 31px; height: 31px; border-radius: 7px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .span-2 { grid-column: span 2; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    .notice { padding: 11px 13px; border-radius: 8px; font-size: 11px; line-height: 1.5; margin-bottom: 15px; background: #fff6e7; color: #80520c; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .detail-cell { padding: 12px; border-radius: 8px; background: #fafafa; }
+    .detail-cell small { display: block; color: var(--muted); margin-bottom: 6px; }
+    .detail-cell strong { font-size: 13px; }
+    .footer-note { text-align: center; color: #999; font-size: 10px; padding: 10px; }
+    @media(max-width: 1000px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .filters { grid-template-columns: repeat(3,1fr); }
+    }
+    @media(max-width: 650px) {
+      .page { padding: 17px 12px; }
+      h1 { font-size: 21px; }
+      .stats { gap: 9px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 19px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .breakdown-grid { grid-template-columns: 1fr; }
+      .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: span 1; }
+      .panel { padding: 14px; }
+    }
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Finance & Accounting</div>
+      <h1>Budget vs Actual</h1>
+      <p class="subtitle">Monitor project budgets, track expenditure and identify cost variances.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download" size="16"></i> Export CSV</button>
+      <button class="btn btn-primary" onclick="openBudgetModal()"><i data-lucide="plus" size="16"></i> Create Budget</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-head"><span>Total Budget</span><span class="stat-icon"><i data-lucide="wallet" size="17"></i></span></div>
+      <div class="stat-value" id="totalBudget">৳0</div>
+      <div class="stat-note">Approved budget allocation</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Actual Consumption</span><span class="stat-icon"><i data-lucide="receipt" size="17"></i></span></div>
+      <div class="stat-value" id="totalActual">৳0</div>
+      <div class="stat-note">Posted project expenditure</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Remaining Budget</span><span class="stat-icon"><i data-lucide="piggy-bank" size="17"></i></span></div>
+      <div class="stat-value" id="remainingBudget">৳0</div>
+      <div class="stat-note">Budget minus actual consumption</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Over Budget</span><span class="stat-icon"><i data-lucide="alert-triangle" size="17"></i></span></div>
+      <div class="stat-value" id="overBudgetCount">0</div>
+      <div class="stat-note">Budget heads exceeding allocation</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <div>
+        <h2>Budget Consumption Overview</h2>
+        <p>Actual cost compared with allocated budget for the selected records.</p>
+      </div>
+      <div class="legend">
+        <span><i class="dot"></i> Actual</span>
+        <span><i class="dot gray"></i> Remaining</span>
+      </div>
+    </div>
+    <div id="overviewBreakdown" class="breakdown-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <div>
+        <h2>Budget Register</h2>
+        <p>Manage project, tower, phase and budget head allocations.</p>
+      </div>
+      <span class="badge badge-gray" id="recordCount">0 Records</span>
+    </div>
+    <div class="filters">
+      <div class="field">
+        <label>Search</label>
+        <input id="searchInput" placeholder="Search project or budget head..." oninput="render()" />
+      </div>
+      <div class="field">
+        <label>Project</label>
+        <select id="projectFilter" onchange="render()"><option value="">All Projects</option></select>
+      </div>
+      <div class="field">
+        <label>Tower / Block</label>
+        <select id="towerFilter" onchange="render()"><option value="">All Towers</option></select>
+      </div>
+      <div class="field">
+        <label>Budget Head</label>
+        <select id="headFilter" onchange="render()"><option value="">All Budget Heads</option></select>
+      </div>
+      <div class="field">
+        <label>Budget Year</label>
+        <select id="yearFilter" onchange="render()"><option value="">All Years</option></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Project / Budget Head</th>
+            <th>Tower / Phase</th>
+            <th>Budget Year</th>
+            <th>Allocated Budget</th>
+            <th>Actual Cost</th>
+            <th>Variance</th>
+            <th>Consumption</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="budgetTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <div>
+        <h2>Variance Report</h2>
+        <p>Budget head-wise allocation, consumption and variance analysis.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Budget Head</th>
+            <th>Allocated</th>
+            <th>Actual</th>
+            <th>Variance</th>
+            <th>Variance %</th>
+            <th>Position</th>
+          </tr>
+        </thead>
+        <tbody id="varianceTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer-note">Real Estate ERP · Budget vs Actual · Demo data stored in this browser</div>
+</div>
+
+<!-- Create / Edit Budget -->
+<div class="modal-backdrop" id="budgetModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="budgetModalTitle">Create Budget</h2>
+      <button class="close-btn" onclick="closeModal('budgetModal')"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <div class="notice">
+      Create a budget allocation for a specific project, tower, phase and budget head.
+      Actual expenditure is calculated from posted Financial Log entries.
+    </div>
+    <form id="budgetForm" onsubmit="saveBudget(event)">
+      <input type="hidden" id="budgetId" />
+      <div class="form-grid">
+        <div class="field span-2">
+          <label>Project *</label>
+          <input id="budgetProject" list="projectOptions" placeholder="Enter or select project" required />
+          <datalist id="projectOptions"></datalist>
+        </div>
+        <div class="field">
+          <label>Tower / Block</label>
+          <input id="budgetTower" placeholder="e.g. Tower A" />
+        </div>
+        <div class="field">
+          <label>Phase</label>
+          <input id="budgetPhase" placeholder="e.g. Structure" />
+        </div>
+        <div class="field">
+          <label>Budget Head *</label>
+          <input id="budgetHead" list="headOptions" placeholder="e.g. Construction Materials" required />
+          <datalist id="headOptions">
+            <option value="Land Acquisition"></option>
+            <option value="Construction Materials"></option>
+            <option value="Labour Cost"></option>
+            <option value="Contractor Cost"></option>
+            <option value="Site Overhead"></option>
+            <option value="Professional Fees"></option>
+            <option value="Marketing & Advertising"></option>
+            <option value="Utility & Maintenance"></option>
+            <option value="Legal & Consultancy"></option>
+            <option value="Other Expenses"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Budget Year *</label>
+          <input type="number" id="budgetYear" min="2000" max="2100" required />
+        </div>
+        <div class="field">
+          <label>Allocated Amount (BDT) *</label>
+          <input type="number" id="budgetAmount" min="0.01" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field">
+          <label>Budget Status</label>
+          <select id="budgetStatus">
+            <option value="Active">Active</option>
+            <option value="Draft">Draft</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="field span-2">
+          <label>Notes</label>
+          <textarea id="budgetNotes" rows="3" placeholder="Optional budget notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('budgetModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Budget</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Budget Details -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Budget Details</h2>
+      <button class="close-btn" onclick="closeModal('detailModal')"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <div id="budgetDetails"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('detailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BUDGET_KEY = "estateERP_projectBudgets";
+  const FINANCIAL_KEY = "estateERP_financialLog";
+
+  const $ = id => document.getElementById(id);
+  const read = (key, fallback = []) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const uid = () => "BUD-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7).toUpperCase();
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[char]));
+  const money = value => "৳" + Number(value || 0).toLocaleString("en-BD", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  const number = value => Number(value || 0);
+  const yearNow = new Date().getFullYear();
+
+  function getBudgets() { return read(BUDGET_KEY); }
+  function getFinancialEntries() { return read(FINANCIAL_KEY); }
+
+  // Match Project Costing's approach: count expense debits, not AP settlement.
+  function calculateEntryCost(entry) {
+    if (!entry || String(entry.status || "").toLowerCase() !== "posted") return 0;
+
+    const isReversal = !!entry.reversalOf ||
+      String(entry.type || "").toLowerCase() === "reversal";
+
+    const explicit = entry.costAmount ?? entry.projectCost ?? entry.allocatedCost;
+    if (explicit !== undefined && explicit !== null && explicit !== "") {
+      const amount = Math.abs(number(explicit));
+      return isReversal ? -amount : amount;
+    }
+
+    if (!Array.isArray(entry.lines)) return 0;
+
+    const excludedNames = /cash|bank|accounts payable|accounts receivable|loan|capital|equity|tax payable|deposit|advance|inventory|stock|fixed asset/i;
+    const expenseNames = /expense|cost|construction|material consumption|labour|labor|contractor|subcontract|professional fee|utility|repair|maintenance|site overhead|project overhead|marketing|advertising|salary|wages|transport|rent|insurance|depreciation|legal fee|consultancy/i;
+    const excludedCodes = ["1001", "1002", "1101", "2001"];
+
+    return entry.lines.reduce((total, line) => {
+      const name = String(line.accountName || line.account || "");
+      const code = String(line.accountCode || "");
+      if (excludedNames.test(name) || excludedCodes.includes(code)) return total;
+      if (!expenseNames.test(name)) return total;
+      return total + number(line.debit) - number(line.credit);
+    }, 0);
+  }
+
+  function entryProject(entry) {
+    return String(entry.project || entry.projectName || "").trim();
+  }
+  function entryTower(entry) {
+    return String(entry.tower || entry.towerName || entry.block || entry.blockName || "").trim();
+  }
+  function entryPhase(entry) {
+    return String(entry.phase || entry.projectPhase || "").trim();
+  }
+  function entryHead(entry) {
+    return String(entry.budgetHead || entry.costHead || entry.budgetCategory || entry.costCategory || "").trim();
+  }
+  function entryDate(entry) {
+    const value = entry.date || entry.createdAt;
+    if (!value) return null;
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  function getActualForBudget(budget) {
+    const start = new Date(Number(budget.year), 0, 1);
+    const end = new Date(Number(budget.year) + 1, 0, 1);
+    const targetProject = String(budget.project || "").trim().toLowerCase();
+    const targetTower = String(budget.tower || "").trim().toLowerCase();
+    const targetPhase = String(budget.phase || "").trim().toLowerCase();
+    const targetHead = String(budget.head || "").trim().toLowerCase();
+
+    return getFinancialEntries().reduce((sum, entry) => {
+      const date = entryDate(entry);
+      if (!date || date < start || date >= end) return sum;
+
+      const project = entryProject(entry).toLowerCase();
+      const tower = entryTower(entry).toLowerCase();
+      const phase = entryPhase(entry).toLowerCase();
+      const head = entryHead(entry).toLowerCase();
+
+      if (project !== targetProject) return sum;
+      if (targetTower && tower !== targetTower) return sum;
+      if (targetPhase && phase !== targetPhase) return sum;
+      if (targetHead && head !== targetHead) return sum;
+
+      return sum + calculateEntryCost(entry);
+    }, 0);
+  }
+
+  function getActualByHead(records) {
+    const map = new Map();
+    records.forEach(budget => {
+      const key = budget.head || "Unspecified";
+      const item = map.get(key) || { head: key, budget: 0, actual: 0 };
+      item.budget += number(budget.amount);
+      item.actual += getActualForBudget(budget);
+      map.set(key, item);
+    });
+    return [...map.values()].sort((a,b) => b.actual - a.actual);
+  }
+
+  function getFilteredBudgets() {
+    const search = $("searchInput").value.trim().toLowerCase();
+    const project = $("projectFilter").value;
+    const tower = $("towerFilter").value;
+    const head = $("headFilter").value;
+    const year = $("yearFilter").value;
+
+    return getBudgets().filter(item => {
+      const matchesSearch = !search ||
+        [item.project, item.tower, item.phase, item.head, item.notes]
+          .some(value => String(value || "").toLowerCase().includes(search));
+      return matchesSearch &&
+        (!project || item.project === project) &&
+        (!tower || item.tower === tower) &&
+        (!head || item.head === head) &&
+        (!year || String(item.year) === year);
+    });
+  }
+
+  function refreshFilterOptions() {
+    const budgets = getBudgets();
+    const entries = getFinancialEntries();
+
+    const projects = [...new Set([
+      ...budgets.map(b => b.project),
+      ...entries.map(entryProject)
+    ].filter(Boolean))].sort();
+
+    const towers = [...new Set(budgets.map(b => b.tower).filter(Boolean))].sort();
+    const heads = [...new Set(budgets.map(b => b.head).filter(Boolean))].sort();
+    const years = [...new Set(budgets.map(b => String(b.year)).filter(Boolean))].sort().reverse();
+
+    fillSelect("projectFilter", projects, "All Projects");
+    fillSelect("towerFilter", towers, "All Towers");
+    fillSelect("headFilter", heads, "All Budget Heads");
+    fillSelect("yearFilter", years, "All Years");
+
+    $("projectOptions").innerHTML = projects.map(p => `<option value="${escapeHTML(p)}"></option>`).join("");
+  }
+
+  function fillSelect(id, values, label) {
+    const select = $(id);
+    const previous = select.value;
+    select.innerHTML = `<option value="">${label}</option>` +
+      values.map(value => `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join("");
+    if (values.includes(previous)) select.value = previous;
+  }
+
+  function renderStats(records) {
+    const totalBudget = records.reduce((sum, item) => sum + number(item.amount), 0);
+    const totalActual = records.reduce((sum, item) => sum + getActualForBudget(item), 0);
+    const remaining = totalBudget - totalActual;
+    const overCount = records.filter(item => getActualForBudget(item) > number(item.amount)).length;
+
+    $("totalBudget").textContent = money(totalBudget);
+    $("totalActual").textContent = money(totalActual);
+    $("remainingBudget").textContent = money(remaining);
+    $("remainingBudget").style.color = remaining < 0 ? "var(--primary)" : "var(--text)";
+    $("overBudgetCount").textContent = overCount;
+    $("overBudgetCount").style.color = overCount ? "var(--primary)" : "var(--text)";
+  }
+
+  function renderOverview(records) {
+    const container = $("overviewBreakdown");
+    if (!records.length) {
+      container.innerHTML = `<div class="empty">No budget records available. Create a budget to view consumption.</div>`;
+      return;
+    }
+
+    const grouped = getActualByHead(records);
+    container.innerHTML = grouped.map(item => {
+      const percentage = item.budget > 0 ? item.actual / item.budget * 100 : (item.actual > 0 ? 100 : 0);
+      const width = Math.min(100, Math.max(0, percentage));
+      const over = percentage > 100;
+      return `
+        <div class="breakdown-item">
+          <div class="breakdown-top">
+            <div>
+              <div class="breakdown-name">${escapeHTML(item.head)}</div>
+              <div class="breakdown-values">Actual ${money(item.actual)} / Budget ${money(item.budget)}</div>
+            </div>
+            <span class="badge ${over ? "badge-red" : "badge-green"}">${percentage.toFixed(1)}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${over ? "over" : ""}" style="width:${width}%"></div></div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderTable(records) {
+    $("recordCount").textContent = records.length + " Records";
+    const body = $("budgetTable");
+
+    if (!records.length) {
+      body.innerHTML = `<tr><td colspan="9"><div class="empty"><i data-lucide="folder-open"></i>No budget records found.</div></td></tr>`;
+      return;
+    }
+
+    body.innerHTML = records.map(item => {
+      const actual = getActualForBudget(item);
+      const budget = number(item.amount);
+      const variance = budget - actual;
+      const percentage = budget > 0 ? actual / budget * 100 : (actual > 0 ? 100 : 0);
+      const over = variance < 0;
+      const status = item.status || "Active";
+      const statusClass = status === "Active" ? "badge-green" : status === "Draft" ? "badge-orange" : "badge-gray";
+
+      return `
+        <tr>
+          <td>
+            <div class="strong">${escapeHTML(item.project)}</div>
+            <div class="muted">${escapeHTML(item.head)}</div>
+          </td>
+          <td>
+            <div>${escapeHTML(item.tower || "—")}</div>
+            <div class="muted">${escapeHTML(item.phase || "—")}</div>
+          </td>
+          <td>${escapeHTML(item.year)}</td>
+          <td class="money strong">${money(budget)}</td>
+          <td class="money">${money(actual)}</td>
+          <td class="money" style="color:${over ? "var(--primary)" : "var(--green)"}">${over ? "−" : ""}${money(Math.abs(variance))}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress ${over ? "over" : ""}"><span style="width:${Math.min(100, Math.max(0, percentage))}%"></span></div>
+              <span class="muted">${percentage.toFixed(0)}%</span>
+            </div>
+          </td>
+          <td><span class="badge ${statusClass}">${escapeHTML(status)}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" title="View details" onclick="viewBudget('${item.id}')"><i data-lucide="eye" size="14"></i></button>
+              <button class="icon-btn" title="Edit budget" onclick="editBudget('${item.id}')"><i data-lucide="pencil" size="14"></i></button>
+              <button class="icon-btn" title="Delete budget" onclick="deleteBudget('${item.id}')"><i data-lucide="trash-2" size="14"></i></button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
+  }
+
+  function renderVariance(records) {
+    const grouped = getActualByHead(records);
+    const body = $("varianceTable");
+
+    if (!grouped.length) {
+      body.innerHTML = `<tr><td colspan="6"><div class="empty">No variance data available.</div></td></tr>`;
+      return;
+    }
+
+    body.innerHTML = grouped.map(item => {
+      const variance = item.budget - item.actual;
+      const percentage = item.budget > 0 ? variance / item.budget * 100 : (item.actual > 0 ? -100 : 0);
+      const over = variance < 0;
+      return `
+        <tr>
+          <td class="strong">${escapeHTML(item.head)}</td>
+          <td class="money">${money(item.budget)}</td>
+          <td class="money">${money(item.actual)}</td>
+          <td class="money" style="color:${over ? "var(--primary)" : "var(--green)"}">${over ? "−" : ""}${money(Math.abs(variance))}</td>
+          <td style="color:${over ? "var(--primary)" : "var(--green)"}">${percentage.toFixed(1)}%</td>
+          <td><span class="badge ${over ? "badge-red" : "badge-green"}">${over ? "Over Budget" : "Within Budget"}</span></td>
+        </tr>`;
+    }).join("");
+  }
+
+  function render() {
+    refreshFilterOptions();
+    const records = getFilteredBudgets();
+    renderStats(records);
+    renderOverview(records);
+    renderTable(records);
+    renderVariance(records);
+    lucide.createIcons();
+  }
+
+  function openBudgetModal() {
+    $("budgetForm").reset();
+    $("budgetId").value = "";
+    $("budgetYear").value = yearNow;
+    $("budgetStatus").value = "Active";
+    $("budgetModalTitle").textContent = "Create Budget";
+    $("budgetModal").classList.add("show");
+    lucide.createIcons();
+  }
+
+  function closeModal(id) { $(id).classList.remove("show"); }
+
+  function saveBudget(event) {
+    event.preventDefault();
+    const budgets = getBudgets();
+    const id = $("budgetId").value;
+    const amount = number($("budgetAmount").value);
+
+    if (amount <= 0) {
+      alert("Please enter a valid budget amount.");
+      return;
+    }
+
+    const record = {
+      id: id || uid(),
+      project: $("budgetProject").value.trim(),
+      tower: $("budgetTower").value.trim(),
+      phase: $("budgetPhase").value.trim(),
+      head: $("budgetHead").value.trim(),
+      year: Number($("budgetYear").value),
+      amount,
+      status: $("budgetStatus").value,
+      notes: $("budgetNotes").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+
+    if (!record.project || !record.head || !record.year) {
+      alert("Project, Budget Head and Budget Year are required.");
+      return;
+    }
+
+    const duplicate = budgets.find(item =>
+      item.id !== id &&
+      item.project.toLowerCase() === record.project.toLowerCase() &&
+      String(item.tower || "").toLowerCase() === record.tower.toLowerCase() &&
+      String(item.phase || "").toLowerCase() === record.phase.toLowerCase() &&
+      item.head.toLowerCase() === record.head.toLowerCase() &&
+      Number(item.year) === record.year
+    );
+
+    if (duplicate) {
+      alert("A budget already exists for this project, tower, phase, head and year. Edit the existing record instead.");
+      return;
+    }
+
+    if (id) {
+      const index = budgets.findIndex(item => item.id === id);
+      if (index >= 0) budgets[index] = { ...budgets[index], ...record };
+    } else {
+      record.createdAt = new Date().toISOString();
+      budgets.push(record);
+    }
+
+    write(BUDGET_KEY, budgets);
+    closeModal("budgetModal");
+    render();
+  }
+
+  function editBudget(id) {
+    const item = getBudgets().find(b => b.id === id);
+    if (!item) return;
+
+    $("budgetId").value = item.id;
+    $("budgetProject").value = item.project || "";
+    $("budgetTower").value = item.tower || "";
+    $("budgetPhase").value = item.phase || "";
+    $("budgetHead").value = item.head || "";
+    $("budgetYear").value = item.year || yearNow;
+    $("budgetAmount").value = item.amount || "";
+    $("budgetStatus").value = item.status || "Active";
+    $("budgetNotes").value = item.notes || "";
+    $("budgetModalTitle").textContent = "Edit Budget";
+    $("budgetModal").classList.add("show");
+    lucide.createIcons();
+  }
+
+  function deleteBudget(id) {
+    const item = getBudgets().find(b => b.id === id);
+    if (!item) return;
+    if (!confirm(`Delete budget for "${item.project} – ${item.head}"? This will not delete Financial Log transactions.`)) return;
+    write(BUDGET_KEY, getBudgets().filter(b => b.id !== id));
+    render();
+  }
+
+  function viewBudget(id) {
+    const item = getBudgets().find(b => b.id === id);
+    if (!item) return;
+
+    const actual = getActualForBudget(item);
+    const budget = number(item.amount);
+    const variance = budget - actual;
+    const percentage = budget ? actual / budget * 100 : 0;
+    const matchingEntries = getFinancialEntries().filter(entry => {
+      const date = entryDate(entry);
+      if (!date || date.getFullYear() !== Number(item.year)) return false;
+      if (entryProject(entry).toLowerCase() !== item.project.toLowerCase()) return false;
+      if (item.tower && entryTower(entry).toLowerCase() !== item.tower.toLowerCase()) return false;
+      if (item.phase && entryPhase(entry).toLowerCase() !== item.phase.toLowerCase()) return false;
+      if (item.head && entryHead(entry).toLowerCase() !== item.head.toLowerCase()) return false;
+      return calculateEntryCost(entry) !== 0;
+    });
+
+    $("budgetDetails").innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-cell"><small>Project</small><strong>${escapeHTML(item.project)}</strong></div>
+        <div class="detail-cell"><small>Budget Head</small><strong>${escapeHTML(item.head)}</strong></div>
+        <div class="detail-cell"><small>Tower / Block</small><strong>${escapeHTML(item.tower || "—")}</strong></div>
+        <div class="detail-cell"><small>Phase</small><strong>${escapeHTML(item.phase || "—")}</strong></div>
+        <div class="detail-cell"><small>Budget Year</small><strong>${escapeHTML(item.year)}</strong></div>
+        <div class="detail-cell"><small>Status</small><strong>${escapeHTML(item.status || "Active")}</strong></div>
+        <div class="detail-cell"><small>Allocated Budget</small><strong>${money(budget)}</strong></div>
+        <div class="detail-cell"><small>Actual Consumption</small><strong>${money(actual)}</strong></div>
+        <div class="detail-cell"><small>Variance</small><strong style="color:${variance < 0 ? "var(--primary)" : "var(--green)"}">${variance < 0 ? "−" : ""}${money(Math.abs(variance))}</strong></div>
+        <div class="detail-cell"><small>Consumption</small><strong>${percentage.toFixed(2)}%</strong></div>
+      </div>
+      ${item.notes ? `<p class="muted" style="margin-top:14px">${escapeHTML(item.notes)}</p>` : ""}
+      <h3 style="font-size:14px;margin:22px 0 10px">Matching Financial Log Entries</h3>
+      <div class="table-wrap">
+        <table style="min-width:500px">
+          <thead><tr><th>Date</th><th>Reference</th><th>Narration</th><th>Cost</th></tr></thead>
+          <tbody>
+            ${matchingEntries.length ? matchingEntries.map(entry => `
+              <tr>
+                <td>${entryDate(entry).toLocaleDateString()}</td>
+                <td>${escapeHTML(entry.reference || "—")}</td>
+                <td>${escapeHTML(entry.narration || entry.description || entry.type || "—")}</td>
+                <td class="money">${money(calculateEntryCost(entry))}</td>
+              </tr>`).join("") : `<tr><td colspan="4" class="muted">No matching cost entries found.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:10px;margin-top:12px">Actual consumption is calculated from matching posted Financial Log records for the selected year.</p>
+    `;
+
+    $("detailModal").classList.add("show");
+    lucide.createIcons();
+  }
+
+  function exportCSV() {
+    const records = getFilteredBudgets();
+    if (!records.length) {
+      alert("There are no budget records to export.");
+      return;
+    }
+
+    const rows = [
+      ["Project","Tower / Block","Phase","Budget Head","Year","Allocated Budget","Actual Cost","Variance","Consumption %","Status"],
+      ...records.map(item => {
+        const actual = getActualForBudget(item);
+        const budget = number(item.amount);
+        return [
+          item.project, item.tower || "", item.phase || "", item.head, item.year,
+          budget, actual, budget - actual,
+          budget ? (actual / budget * 100).toFixed(2) : "0",
+          item.status || "Active"
+        ];
+      })
+    ];
+
+    const csv = rows.map(row => row.map(value =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`
+    ).join(",")).join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "budget-vs-actual-report.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function seedDemoBudgets() {
+    const projects=read("estateERP_projects");
+    const greenValley=projects.find(project=>String(project.name||project.projectName||"").toLowerCase().includes("green valley"));
+    const secondaryProject=projects.find(project=>project!==greenValley);
+    const projectName=greenValley?.name||greenValley?.projectName||"Green Valley Residency";
+    const secondaryName=secondaryProject?.name||secondaryProject?.projectName||projectName;
+    if (localStorage.getItem(BUDGET_KEY) !== null) {
+      const existing=getBudgets();
+      let changed=false;
+      existing.forEach(item=>{
+        const demoGreen=item.project==="Green Valley Residence"&&
+          ((item.head==="Construction Materials"&&item.notes==="Structural construction material allocation.")||
+           (item.head==="Labour Cost"&&item.notes==="Labour budget for structural works.")||
+           (item.head==="Contractor Cost"&&Number(item.amount)===2200000));
+        const demoSecondary=item.project==="Lakeview Heights"&&item.head==="Site Overhead"&&Number(item.amount)===900000;
+        if(demoGreen){item.project=projectName;changed=true}
+        if(demoSecondary){item.project=secondaryName;changed=true}
+      });
+      if(changed)write(BUDGET_KEY,existing);
+      return;
+    }
+
+    const demo = [
+      {
+        id: uid(), project: projectName, tower: "Tower A",
+        phase: "Structure", head: "Construction Materials", year: yearNow,
+        amount: 4500000, status: "Active", notes: "Structural construction material allocation."
+      },
+      {
+        id: uid(), project: projectName, tower: "Tower A",
+        phase: "Structure", head: "Labour Cost", year: yearNow,
+        amount: 1800000, status: "Active", notes: "Labour budget for structural works."
+      },
+      {
+        id: uid(), project: projectName, tower: "Tower B",
+        phase: "Foundation", head: "Contractor Cost", year: yearNow,
+        amount: 2200000, status: "Active", notes: ""
+      },
+      {
+        id: uid(), project: secondaryName, tower: "Tower A",
+        phase: "Finishing", head: "Site Overhead", year: yearNow,
+        amount: 900000, status: "Active", notes: ""
+      }
+    ];
+    write(BUDGET_KEY, demo);
+  }
+
+  // Close a modal when clicking outside its content.
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", event => {
+      if (event.target === backdrop) backdrop.classList.remove("show");
+    });
+  });
+
+  seedDemoBudgets();
+  window.ERPAccounting.syncBookings();
+  $("budgetYear").value = yearNow;
+  render();
+  lucide.createIcons();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

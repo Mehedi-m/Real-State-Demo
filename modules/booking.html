@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking & Reservation | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+ --primary:#fff;--secondary:#F3000E;--third:#600D07;
+ --text:#252525;--muted:#777;--border:#e9e9e9;
+ --bg:#f7f7f8;--green:#16834a;--orange:#bd791b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 15px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-size:18px;font-weight:800}
+.brand-icon{background:var(--secondary);color:#fff;padding:9px;border-radius:9px}
+.nav-label{font-size:10px;color:#999;font-weight:700;letter-spacing:1px;padding:17px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#666;padding:11px 12px;border-radius:7px;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:#fff0f0;color:var(--secondary)}
+.nav a.active{font-weight:700}
+.main{flex:1;min-width:0}
+.topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.topbar small{color:var(--muted)}
+.user{display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#ffe6e6;color:var(--third);display:grid;place-items:center;font-weight:bold}
+.content{padding:28px 30px;max-width:1500px;margin:auto}
+.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px;color:#444}
+.btn:hover{border-color:var(--secondary);color:var(--secondary)}
+.btn.primary{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.btn.dark{background:var(--third);border-color:var(--third);color:#fff}
+.btn.danger{color:#c62828}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{background:#fff0f0;color:var(--secondary);padding:8px;border-radius:8px}
+.stat strong{display:block;font-size:25px;margin-top:13px}
+.stat small{color:var(--muted);font-size:11px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:18px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head h3{font-size:14px;margin:0}
+.toolbar{padding:15px 20px;display:flex;gap:10px;flex-wrap:wrap}
+.field-control{border:1px solid var(--border);padding:10px 11px;border-radius:7px;background:#fff;font-size:12px;outline:none;color:#333}
+.field-control:focus{border-color:var(--secondary)}
+.search{min-width:230px;flex:1}
+select.field-control{min-width:145px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;background:#fafafa;color:#888;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:13px 16px}
+td{padding:14px 16px;border-top:1px solid #f0f0f0;font-size:12px}
+td strong{font-size:12px}
+.subline{display:block;color:#999;font-size:10px;margin-top:5px}
+.muted{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#555}
+.badge.available,.badge.booked,.badge.paid{background:#e5f5eb;color:#167342}
+.badge.locked,.badge.reserved,.badge.pending{background:#fff2d9;color:#9a6200}
+.badge.cancelled,.badge.expired,.badge.unpaid{background:#ffe8e8;color:#bd2525}
+.badge.sold,.badge.handed-over{background:#e9f1ff;color:#315b9b}
+.actions{display:flex;gap:5px}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:6px;padding:7px;color:#666}
+.icon-btn:hover{color:var(--secondary);border-color:var(--secondary)}
+.empty{text-align:center;padding:45px;color:#999;font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:850px;max-height:94vh;overflow:auto;border-radius:12px}
+.modal.small{max-width:650px}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h2{font-size:17px;margin:0}
+.close{border:0;background:none;color:#777;padding:5px}
+.modal-body{padding:22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:11px;font-size:12px;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--secondary)}
+.form-group textarea{min-height:70px;resize:vertical}
+.section-title{grid-column:1/-1;border-bottom:1px solid var(--border);padding-bottom:9px;margin-top:8px;font-size:12px;font-weight:800;color:var(--third)}
+.info-box{background:#fff7f7;border:1px solid #ffdddd;border-radius:8px;padding:14px;grid-column:1/-1}
+.info-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:7px 0}
+.info-row.total{font-weight:800;font-size:15px;border-top:1px solid #f0cccc;padding-top:10px;margin-top:12px}
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;grid-column:1/-1}
+.check-item{border:1px solid var(--border);border-radius:7px;padding:12px;display:flex;align-items:center;gap:9px;font-size:12px}
+.check-item input{accent-color:var(--secondary)}
+.help{font-size:10px;color:#999;line-height:1.5}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:#fff}
+.preview{border:1px solid var(--border);padding:28px;border-radius:7px}
+.preview-head{display:flex;justify-content:space-between;gap:15px;border-bottom:2px solid var(--secondary);padding-bottom:18px}
+.preview h2{color:var(--third);margin:0 0 5px}
+.preview table{margin:20px 0}
+.preview td,.preview th{padding:10px;border:1px solid var(--border)}
+.toast{position:fixed;right:22px;bottom:22px;background:#222;color:#fff;padding:13px 18px;border-radius:8px;font-size:12px;z-index:99;display:none;box-shadow:0 4px 20px #0002}
+.toast.show{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);padding:8px 12px;border-radius:7px;font-size:11px;background:#fff;color:#666}
+.tab.active{background:#fff0f0;color:var(--secondary);border-color:#ffcaca;font-weight:bold}
+@media(max-width:900px){
+ .sidebar{width:65px;padding:15px 7px}.brand{padding:0 8px 20px}.brand span,.nav a span,.nav-label{display:none}.nav a{justify-content:center;padding:12px 5px}.content{padding:22px 16px}.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .topbar{padding:0 15px}.content{padding:18px 12px}.page-heading{flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.form-grid{grid-template-columns:1fr}.form-group.full,.section-title,.info-box,.check-grid{grid-column:1}.check-grid{grid-template-columns:1fr}.modal-body{padding:15px}.preview{padding:14px}
+}
+@media print{
+ body{background:#fff}.sidebar,.topbar,.content,.modal-head,.modal-foot,.no-print{display:none!important}
+ #previewModal{display:block!important;position:static;background:#fff;padding:0}
+ #previewModal .modal{max-width:none;max-height:none;overflow:visible}
+ #previewModal .modal-body{padding:0}.preview{border:0}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon"><i data-lucide="building-2"></i></div><span>Estate<span style="color:#F3000E">ERP</span></span></div>
+ <nav class="nav">
+  <div class="nav-label">MAIN MENU</div>
+  <a href="../index.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+  <div class="nav-label">CRM & SALES</div>
+  <a href="crm.html?page=leads"><i data-lucide="users"></i><span>Lead Management</span></a>
+  <a href="followups.html"><i data-lucide="calendar-clock"></i><span>Follow-ups</span></a>
+  <a href="communication-log.html"><i data-lucide="messages-square"></i><span>Communication Log</span></a>
+  <a href="lead-scoring.html"><i data-lucide="chart-no-axes-column-increasing"></i><span>Lead Scoring</span></a>
+  <a href="buyer-requirements.html"><i data-lucide="clipboard-list"></i><span>Buyer Requirements</span></a>
+  <a href="quotation-offer.html"><i data-lucide="file-text"></i><span>Quotation & Offer</span></a>
+  <a href="booking.html" class="active"><i data-lucide="calendar-check"></i><span>Booking / Reservation</span></a>
+ </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div><strong>Booking & Reservation</strong><br><small>CRM / Sales / Booking & Reservation</small></div>
+ <div class="user"><div class="avatar">MH</div><div><strong>Mehedi Hasan</strong><br><small>Sales Manager</small></div></div>
+</header>
+
+<section class="content">
+ <div class="page-heading">
+  <div><h1>Booking & Reservation</h1><div class="subtitle">Manage unit reservations, booking fees and unit availability.</div></div>
+  <button class="btn primary" onclick="openReservation()"><i data-lucide="plus" size="15"></i> New Reservation</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Total Units <span class="stat-icon"><i data-lucide="building"></i></span></div><strong id="statUnits">0</strong><small>Registered inventory</small></div>
+  <div class="stat"><div class="stat-top">Available Units <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="statAvailable">0</strong><small>Ready for reservation</small></div>
+  <div class="stat"><div class="stat-top">Active Reservations <span class="stat-icon"><i data-lucide="clock"></i></span></div><strong id="statReserved">0</strong><small>Units currently locked</small></div>
+  <div class="stat"><div class="stat-top">Confirmed Bookings <span class="stat-icon"><i data-lucide="badge-check"></i></span></div><strong id="statBooked">0</strong><small>Converted from reservation</small></div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><h3>Reservation & Booking Register</h3><button class="btn" onclick="exportBookings()"><i data-lucide="download" size="14"></i> Export CSV</button></div>
+  <div class="toolbar">
+   <input class="field-control search" id="searchInput" placeholder="Search reference, buyer, unit..." oninput="render()">
+   <select class="field-control" id="statusFilter" onchange="render()">
+    <option value="">All Statuses</option><option>Reserved</option><option>Booked</option><option>Cancelled</option><option>Expired</option>
+   </select>
+   <select class="field-control" id="projectFilter" onchange="render()"><option value="">All Projects</option></select>
+  </div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Reference</th><th>Buyer</th><th>Project / Unit</th><th>Agreed Price</th><th>Reservation Fee</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+   <tbody id="bookingTable"></tbody>
+  </table></div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><h3>Unit Inventory</h3><button class="btn primary" onclick="openUnitModal()"><i data-lucide="plus" size="14"></i> Add Unit</button></div>
+  <div class="toolbar">
+   <input class="field-control search" id="unitSearch" placeholder="Search project, tower, unit..." oninput="renderUnits()">
+   <select class="field-control" id="unitStatusFilter" onchange="renderUnits()">
+    <option value="">All Unit Statuses</option><option>Available</option><option>Locked</option><option>Booked</option><option>Sold</option><option>Handed Over</option>
+   </select>
+  </div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Project</th><th>Tower</th><th>Unit</th><th>Floor</th><th>Size</th><th>Base Price</th><th>Status</th><th>Action</th></tr></thead>
+   <tbody id="unitTable"></tbody>
+  </table></div>
+ </div>
+ <p class="help">Demo mode: localStorage only. Reservation fee payments are recorded locally; accounting ledger posting and official receipts require the Phase 5 Accounting integration.</p>
+</section>
+</main>
+</div>
+
+<!-- RESERVATION FORM -->
+<div class="modal-backdrop" id="reservationModal">
+ <div class="modal">
+  <div class="modal-head"><h2>New Reservation</h2><button class="close" onclick="closeModal('reservationModal')"><i data-lucide="x"></i></button></div>
+  <form id="reservationForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="section-title">Accepted Quotation</div>
+     <div class="form-group full"><label>Accepted Quotation *</label><select id="quoteId" required><option value="">Select accepted quotation</option></select><span class="help">Only accepted quotations with valid price validity are eligible.</span></div>
+     <div class="info-box" id="quoteInfo" style="display:none">
+      <div class="info-row"><span>Buyer</span><strong id="qBuyer">—</strong></div>
+      <div class="info-row"><span>Project / Unit</span><strong id="qProperty">—</strong></div>
+      <div class="info-row"><span>Agreed Price</span><strong id="qPrice">—</strong></div>
+     </div>
+     <div class="section-title">Unit Allocation</div>
+     <div class="form-group"><label>Available Unit *</label><select id="unitId" required><option value="">Select unit</option></select></div>
+     <div class="form-group"><label>Reservation Expiry *</label><input type="date" id="expiryDate" required><span class="help">Unit lock will be released automatically after expiry.</span></div>
+     <div class="section-title">Reservation Fee</div>
+     <div class="form-group"><label>Reservation Fee (৳) *</label><input type="number" id="feeAmount" min="1" step="0.01" required></div>
+     <div class="form-group"><label>Payment Status *</label><select id="feeStatus"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div>
+     <div class="form-group"><label>Payment Method</label><select id="paymentMethod"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>Mobile Banking</option><option>Other</option></select></div>
+     <div class="form-group"><label>Transaction / Reference</label><input id="paymentReference" placeholder="Transaction ID or receipt reference"></div>
+     <div class="section-title">Customer Documents</div>
+     <div class="check-grid">
+      <label class="check-item"><input type="checkbox" id="docNid"> NID copy received</label>
+      <label class="check-item"><input type="checkbox" id="docPhoto"> Customer photo received</label>
+      <label class="check-item"><input type="checkbox" id="docNominee"> Nominee information received</label>
+      <label class="check-item"><input type="checkbox" id="docOffer"> Accepted offer copy received</label>
+     </div>
+     <div class="form-group full"><label>Reservation Notes</label><textarea id="reservationNotes" placeholder="Additional reservation details..."></textarea></div>
+    </div>
+   </div>
+   <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('reservationModal')">Cancel</button><button type="submit" class="btn primary"><i data-lucide="lock" size="14"></i> Create Reservation & Lock Unit</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- UNIT MODAL -->
+<div class="modal-backdrop" id="unitModal">
+ <div class="modal small">
+  <div class="modal-head"><h2>Add Unit to Inventory</h2><button class="close" onclick="closeModal('unitModal')"><i data-lucide="x"></i></button></div>
+  <form id="unitForm">
+   <div class="modal-body"><div class="form-grid">
+    <div class="form-group full"><label>Project Name *</label><input id="uProject" required></div>
+    <div class="form-group"><label>Tower / Block</label><input id="uTower" placeholder="Tower A"></div>
+    <div class="form-group"><label>Unit Number *</label><input id="uNumber" required placeholder="A-5B"></div>
+    <div class="form-group"><label>Floor</label><input id="uFloor" placeholder="5th"></div>
+    <div class="form-group"><label>Size (sq ft)</label><input id="uSize" type="number" min="0"></div>
+    <div class="form-group"><label>Facing</label><select id="uFacing"><option>North</option><option>South</option><option>East</option><option>West</option><option>Corner</option><option>Other</option></select></div>
+    <div class="form-group"><label>Base Price (৳) *</label><input id="uPrice" type="number" min="1" required></div>
+   </div></div>
+   <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('unitModal')">Cancel</button><button type="submit" class="btn primary">Save Unit</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-backdrop" id="detailsModal">
+ <div class="modal small">
+  <div class="modal-head"><h2>Reservation Details</h2><button class="close" onclick="closeModal('detailsModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailsBody"></div>
+  <div class="modal-foot" id="detailsActions"></div>
+ </div>
+</div>
+
+<!-- PRINT -->
+<div class="modal-backdrop" id="previewModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Reservation Confirmation</h2><button class="close no-print" onclick="closeModal('previewModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-body"><div class="preview" id="previewContent"></div></div>
+  <div class="modal-foot no-print"><button class="btn" onclick="closeModal('previewModal')">Close</button><button class="btn primary" onclick="window.print()"><i data-lucide="printer" size="14"></i> Print / Save PDF</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES_KEY='estateERP_crmQuotes';
+const LEADS_KEY='estateERP_crmLeads';
+const UNITS_KEY='estateERP_units';
+const BOOKINGS_KEY='estateERP_bookings';
+
+let quotes=[],leads=[],units=[],bookings=[],activeId=null;
+
+function read(key,fallback=[]){
+ try{const x=JSON.parse(localStorage.getItem(key));return Array.isArray(x)?x:fallback}
+ catch{return fallback}
+}
+function saveAll(){
+ localStorage.setItem(UNITS_KEY,JSON.stringify(units));
+ localStorage.setItem(BOOKINGS_KEY,JSON.stringify(bookings));
+}
+function id(prefix){
+ return prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
+}
+function safe(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(v){return '৳'+Number(v||0).toLocaleString('en-BD',{maximumFractionDigits:2})}
+function dateText(v){return v?new Date(v+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—'}
+function today(){return new Date().toISOString().slice(0,10)}
+function leadId(l){return String(l.id??l._id??l.leadId??'')}
+function leadName(l){return l?.name||l?.fullName||l?.customerName||l?.buyerName||'Unnamed Buyer'}
+function quoteVersion(q){return q.versions?.find(v=>v.version===q.currentVersion)||q.versions?.[q.versions.length-1]||q}
+function quoteStatus(q){return quoteVersion(q).status||q.status||'Draft'}
+function unitStatus(u){return u.status||'Available'}
+function getUnit(unitId){return units.find(u=>u.id===unitId)}
+function getQuote(quoteId){return quotes.find(q=>q.id===quoteId)}
+function getBooking(bookingId){return bookings.find(b=>b.id===bookingId)}
+function toast(msg){
+ const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+ setTimeout(()=>el.classList.remove('show'),3000);
+}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+function refreshData(){
+ quotes=read(QUOTES_KEY);
+ leads=read(LEADS_KEY);
+ units=read(UNITS_KEY);
+ bookings=read(BOOKINGS_KEY);
+ processExpiries();
+}
+function processExpiries(){
+ let changed=false;
+ bookings.forEach(b=>{
+  if(b.status==='Reserved'&&b.expiryDate&&b.expiryDate<today()){
+   b.status='Expired';b.expiredAt=new Date().toISOString();
+   b.history=b.history||[];
+   b.history.push({action:'Reservation expired; unit released',at:new Date().toISOString()});
+   const u=getUnit(b.unitId);
+   if(u&&u.status==='Locked'&&u.lockedBy===b.id){
+    u.status='Available';delete u.lockedBy;delete u.lockExpiry;
+   }
+   changed=true;
+  }
+ });
+ if(changed)saveAll();
+}
+function availableQuotes(){
+ return quotes.filter(q=>{
+  const v=quoteVersion(q);
+  return quoteStatus(q)==='Accepted'&&(!v.validUntil||v.validUntil>=today());
+ });
+}
+function availableUnits(){
+ return units.filter(u=>unitStatus(u)==='Available');
+}
+function refreshQuoteOptions(){
+ quotes=read(QUOTES_KEY);
+ const eligible=availableQuotes();
+ const select=document.getElementById('quoteId');
+ select.innerHTML='<option value="">Select accepted quotation</option>'+eligible.map(q=>{
+  const v=quoteVersion(q);
+  return `<option value="${safe(q.id)}">${safe(q.reference)} — ${safe(q.leadName)} — ${safe(v.project)} / ${safe(v.unit)}</option>`;
+ }).join('');
+}
+function refreshUnitOptions(){
+ units=read(UNITS_KEY);
+ const select=document.getElementById('unitId');
+ select.innerHTML='<option value="">Select available unit</option>'+availableUnits().map(u=>
+  `<option value="${safe(u.id)}">${safe(u.project)} — ${safe(u.tower||'')} ${safe(u.unitNumber)} (${money(u.basePrice)})</option>`
+ ).join('');
+}
+function openReservation(){
+ refreshData();
+ document.getElementById('reservationForm').reset();
+ document.getElementById('quoteInfo').style.display='none';
+ refreshQuoteOptions();refreshUnitOptions();
+ const expiry=new Date();expiry.setDate(expiry.getDate()+7);
+ document.getElementById('expiryDate').value=expiry.toISOString().slice(0,10);
+ openModal('reservationModal');lucide.createIcons();
+}
+document.getElementById('quoteId').addEventListener('change',()=>{
+ const q=getQuote(document.getElementById('quoteId').value);
+ const box=document.getElementById('quoteInfo');
+ if(!q){box.style.display='none';return}
+ const v=quoteVersion(q);
+ document.getElementById('qBuyer').textContent=q.leadName||'—';
+ document.getElementById('qProperty').textContent=`${v.project} / ${v.unit}`;
+ document.getElementById('qPrice').textContent=money(v.net);
+ box.style.display='block';
+ // Match an inventory unit by project and unit number where possible.
+ const match=availableUnits().find(u=>
+  u.project.toLowerCase()===String(v.project).toLowerCase()&&
+  u.unitNumber.toLowerCase()===String(v.unit).toLowerCase()
+ );
+ if(match)document.getElementById('unitId').value=match.id;
+});
+
+document.getElementById('reservationForm').addEventListener('submit',e=>{
+ e.preventDefault();refreshData();
+ const q=getQuote(document.getElementById('quoteId').value);
+ const u=getUnit(document.getElementById('unitId').value);
+ if(!q||quoteStatus(q)!=='Accepted'){toast('Select a valid accepted quotation.');return}
+ const v=quoteVersion(q);
+ if(v.validUntil&&v.validUntil<today()){toast('Quotation price validity has expired.');return}
+ if(!u||unitStatus(u)!=='Available'){toast('This unit is no longer available. Refresh and select another unit.');return}
+ const expiry=document.getElementById('expiryDate').value;
+ if(!expiry||expiry<today()){toast('Reservation expiry must be today or later.');return}
+ const fee=Number(document.getElementById('feeAmount').value);
+ if(fee<=0){toast('Enter a valid reservation fee.');return}
+ const feeStatus=document.getElementById('feeStatus').value;
+ if(feeStatus==='Paid'&&!document.getElementById('paymentReference').value.trim()){
+  if(!confirm('No transaction reference entered. Continue with demo payment record?'))return;
+ }
+ // Re-check unit availability immediately before locking.
+ if(unitStatus(u)!=='Available'){toast('Unit has already been reserved.');return}
+ const record={
+  id:id('BOOK'),reference:'RSV-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-6),
+  recordType:'Reservation',status:'Reserved',
+  quoteId:q.id,quoteReference:q.reference,quoteVersion:q.currentVersion,
+  leadId:q.leadId,customerName:q.leadName,customerPhone:q.leadPhone||'',
+  project:v.project,unitName:v.unit,unitId:u.id,tower:u.tower||'',
+  agreedPrice:Number(v.net),reservationFee:fee,feeStatus,
+  paymentMethod:document.getElementById('paymentMethod').value,
+  paymentReference:document.getElementById('paymentReference').value.trim(),
+  feePaidAt:feeStatus==='Paid'?new Date().toISOString():null,
+  expiryDate:expiry,createdAt:new Date().toISOString(),
+  documents:{
+   nid:document.getElementById('docNid').checked,
+   photo:document.getElementById('docPhoto').checked,
+   nominee:document.getElementById('docNominee').checked,
+   acceptedOffer:document.getElementById('docOffer').checked
+  },
+  notes:document.getElementById('reservationNotes').value,
+  history:[{action:'Reservation created; unit locked',at:new Date().toISOString()}]
+ };
+ bookings.unshift(record);
+ u.status='Locked';u.lockedBy=record.id;u.lockExpiry=expiry;
+ saveAll();
+ closeModal('reservationModal');render();
+ toast('Reservation created. Unit locked successfully.');
+});
+
+function openUnitModal(){
+ document.getElementById('unitForm').reset();openModal('unitModal');
+}
+document.getElementById('unitForm').addEventListener('submit',e=>{
+ e.preventDefault();refreshData();
+ const project=document.getElementById('uProject').value.trim();
+ const number=document.getElementById('uNumber').value.trim();
+ const duplicate=units.some(u=>u.project.toLowerCase()===project.toLowerCase()&&u.unitNumber.toLowerCase()===number.toLowerCase());
+ if(duplicate){toast('This unit already exists in the project.');return}
+ units.push({
+  id:id('UNIT'),project,tower:document.getElementById('uTower').value.trim(),
+  unitNumber:number,floor:document.getElementById('uFloor').value,
+  size:Number(document.getElementById('uSize').value||0),
+  facing:document.getElementById('uFacing').value,
+  basePrice:Number(document.getElementById('uPrice').value),
+  status:'Available',createdAt:new Date().toISOString()
+ });
+ saveAll();closeModal('unitModal');render();toast('Unit added to inventory.');
+});
+
+function render(){
+ refreshData();
+ const search=document.getElementById('searchInput').value.toLowerCase();
+ const status=document.getElementById('statusFilter').value;
+ const project=document.getElementById('projectFilter').value;
+ const rows=bookings.filter(b=>{
+  const txt=[b.reference,b.customerName,b.customerPhone,b.project,b.unitName].join(' ').toLowerCase();
+  return txt.includes(search)&&(!status||b.status===status)&&(!project||b.project===project);
+ });
+ document.getElementById('statUnits').textContent=units.length;
+ document.getElementById('statAvailable').textContent=units.filter(u=>unitStatus(u)==='Available').length;
+ document.getElementById('statReserved').textContent=bookings.filter(b=>b.status==='Reserved').length;
+ document.getElementById('statBooked').textContent=bookings.filter(b=>['Booked','Sold','Handed Over'].includes(b.status)).length;
+ const projects=[...new Set(bookings.map(b=>b.project).filter(Boolean))];
+ const pf=document.getElementById('projectFilter'),old=pf.value;
+ pf.innerHTML='<option value="">All Projects</option>'+projects.map(p=>`<option>${safe(p)}</option>`).join('');
+ pf.value=projects.includes(old)?old:'';
+ const tbody=document.getElementById('bookingTable');
+ if(!rows.length)tbody.innerHTML='<tr><td colspan="8" class="empty">No reservations found.</td></tr>';
+ else tbody.innerHTML=rows.map(b=>`
+ <tr>
+  <td><strong>${safe(b.reference)}</strong><span class="subline">${safe(b.recordType)} · ${dateText(b.createdAt?.slice(0,10))}</span></td>
+  <td><strong>${safe(b.customerName)}</strong><span class="subline">${safe(b.customerPhone)}</span></td>
+  <td><strong>${safe(b.project)}</strong><span class="subline">${safe(b.tower)} ${safe(b.unitName)}</span></td>
+  <td><strong>${money(b.agreedPrice)}</strong></td>
+  <td>${money(b.reservationFee)}<span class="subline">${safe(b.feeStatus)}</span></td>
+  <td>${b.status==='Reserved'?dateText(b.expiryDate):'—'}</td>
+  <td><span class="badge ${b.status.toLowerCase().replaceAll(' ','-')}">${safe(b.status)}</span></td>
+  <td><div class="actions">
+   <button class="icon-btn" title="View" onclick="viewBooking('${b.id}')"><i data-lucide="eye" size="14"></i></button>
+   <button class="icon-btn" title="Print" onclick="printBooking('${b.id}')"><i data-lucide="printer" size="14"></i></button>
+  </div></td>
+ </tr>`).join('');
+ renderUnits();lucide.createIcons();
+}
+function renderUnits(){
+ units=read(UNITS_KEY);
+ const search=document.getElementById('unitSearch').value.toLowerCase();
+ const status=document.getElementById('unitStatusFilter').value;
+ const rows=units.filter(u=>
+  [u.project,u.tower,u.unitNumber,u.floor].join(' ').toLowerCase().includes(search)&&
+  (!status||unitStatus(u)===status)
+ );
+ const tbody=document.getElementById('unitTable');
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="8" class="empty">No units found. Add units to start.</td></tr>';return}
+ tbody.innerHTML=rows.map(u=>`
+ <tr>
+  <td><strong>${safe(u.project)}</strong></td><td>${safe(u.tower||'—')}</td>
+  <td><strong>${safe(u.unitNumber)}</strong></td><td>${safe(u.floor||'—')}</td>
+  <td>${Number(u.size||0).toLocaleString()} sq ft</td><td>${money(u.basePrice)}</td>
+  <td><span class="badge ${unitStatus(u).toLowerCase().replaceAll(' ','-')}">${safe(unitStatus(u))}</span></td>
+  <td>${unitStatus(u)==='Available'?`<button class="icon-btn" title="Remove unit" onclick="removeUnit('${u.id}')"><i data-lucide="trash-2" size="14"></i></button>`:'—'}</td>
+ </tr>`).join('');
+ lucide.createIcons();
+}
+function removeUnit(unitId){
+ refreshData();const u=getUnit(unitId);if(!u||u.status!=='Available')return;
+ if(!confirm(`Remove unit ${u.unitNumber} from inventory?`))return;
+ units=units.filter(x=>x.id!==unitId);saveAll();render();toast('Unit removed.');
+}
+
+function addHistory(b,action){
+ b.history=b.history||[];
+ b.history.push({action,at:new Date().toISOString()});
+ b.updatedAt=new Date().toISOString();saveAll();render();
+}
+function viewBooking(bookingId){
+ refreshData();const b=getBooking(bookingId);if(!b)return;activeId=bookingId;
+ const u=getUnit(b.unitId);
+ const docs=b.documents||{};
+ document.getElementById('detailsBody').innerHTML=`
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:16px">
+  <strong>${safe(b.reference)}</strong><span class="badge ${b.status.toLowerCase().replaceAll(' ','-')}">${safe(b.status)}</span>
+ </div>
+ <div class="form-grid">
+  <div><small class="muted">Customer</small><p><strong>${safe(b.customerName)}</strong></p></div>
+  <div><small class="muted">Phone</small><p>${safe(b.customerPhone||'—')}</p></div>
+  <div><small class="muted">Project</small><p>${safe(b.project)}</p></div>
+  <div><small class="muted">Unit</small><p>${safe(b.tower)} ${safe(b.unitName)}</p></div>
+  <div><small class="muted">Agreed Price</small><p><strong>${money(b.agreedPrice)}</strong></p></div>
+  <div><small class="muted">Reservation Fee</small><p>${money(b.reservationFee)}</p></div>
+  <div><small class="muted">Fee Status</small><p><span class="badge ${String(b.feeStatus).toLowerCase()}">${safe(b.feeStatus)}</span></p></div>
+  <div><small class="muted">Payment Method</small><p>${safe(b.paymentMethod||'—')}</p></div>
+  <div><small class="muted">Payment Reference</small><p>${safe(b.paymentReference||'—')}</p></div>
+  <div><small class="muted">Expiry Date</small><p>${dateText(b.expiryDate)}</p></div>
+  <div class="form-group full"><small class="muted">Documents Checklist</small>
+   <p>${docs.nid?'✓':'○'} NID &nbsp; ${docs.photo?'✓':'○'} Photo &nbsp; ${docs.nominee?'✓':'○'} Nominee &nbsp; ${docs.acceptedOffer?'✓':'○'} Accepted Offer</p>
+  </div>
+  <div class="form-group full"><small class="muted">Notes</small><p>${safe(b.notes||'—')}</p></div>
+  <div class="form-group full"><small class="muted">Unit Status</small><p>${safe(u?.status||'Unknown')}</p></div>
+  <div class="form-group full"><small class="muted">Activity History</small>
+   ${(b.history||[]).slice().reverse().map(h=>`<p class="help">• ${safe(h.action)} — ${new Date(h.at).toLocaleString()}</p>`).join('')}
+  </div>
+ </div>`;
+ let buttons=`<button class="btn" onclick="closeModal('detailsModal')">Close</button>`;
+ if(b.status==='Reserved'){
+  if(b.feeStatus!=='Paid')buttons+=`<button class="btn" onclick="markFeePaid('${b.id}')">Record Fee Payment</button>`;
+  if(b.feeStatus==='Paid')buttons+=`<button class="btn primary" onclick="convertToBooking('${b.id}')">Confirm Booking</button>`;
+  buttons+=`<button class="btn danger" onclick="cancelBooking('${b.id}')">Cancel Reservation</button>`;
+ }
+ if(b.status==='Booked')buttons+=`<button class="btn danger" onclick="cancelBooking('${b.id}')">Cancel Booking</button>`;
+ document.getElementById('detailsActions').innerHTML=buttons;
+ openModal('detailsModal');lucide.createIcons();
+}
+function markFeePaid(bookingId){
+ refreshData();const b=getBooking(bookingId);if(!b||b.status!=='Reserved')return;
+ const ref=prompt('Enter payment / transaction reference:');
+ if(ref===null)return;
+ b.feeStatus='Paid';b.paymentReference=ref.trim();b.feePaidAt=new Date().toISOString();
+ addHistory(b,'Reservation fee recorded as paid');
+ closeModal('detailsModal');toast('Reservation fee payment recorded.');viewBooking(bookingId);
+}
+function convertToBooking(bookingId){
+ refreshData();const b=getBooking(bookingId);if(!b||b.status!=='Reserved')return;
+ if(b.expiryDate<today()){toast('Reservation has expired.');render();return}
+ if(b.feeStatus!=='Paid'){toast('Record reservation fee before confirming booking.');return}
+ const u=getUnit(b.unitId);
+ if(!u||u.status!=='Locked'||u.lockedBy!==b.id){toast('Unit lock is no longer valid.');return}
+ if(!confirm('Convert this reservation to a confirmed booking? The same record will be retained.'))return;
+ b.status='Booked';b.recordType='Booking';b.bookedAt=new Date().toISOString();
+ u.status='Booked';delete u.lockedBy;delete u.lockExpiry;
+ addHistory(b,'Reservation converted to booking; unit booked');
+ closeModal('detailsModal');toast('Booking confirmed. Same reservation record retained.');viewBooking(bookingId);
+}
+function cancelBooking(bookingId){
+ refreshData();const b=getBooking(bookingId);
+ if(!b||!['Reserved','Booked'].includes(b.status))return;
+ const reason=prompt('Enter cancellation reason:');if(reason===null)return;
+ if(!confirm('Cancel this record and release the unit?'))return;
+ b.status='Cancelled';b.cancelledAt=new Date().toISOString();b.cancellationReason=reason;
+ const u=getUnit(b.unitId);
+ if(u&&((u.status==='Locked'&&u.lockedBy===b.id)||u.status==='Booked')){
+  u.status='Available';delete u.lockedBy;delete u.lockExpiry;
+ }
+ addHistory(b,'Cancelled; unit released. Reason: '+reason);
+ closeModal('detailsModal');toast('Reservation cancelled and unit released.');render();
+}
+function printBooking(bookingId){
+ const b=getBooking(bookingId);if(!b)return;
+ document.getElementById('previewContent').innerHTML=`
+ <div class="preview-head">
+  <div><h2>ESTATE ERP</h2><small>Real Estate Sales & CRM</small></div>
+  <div style="text-align:right"><strong>RESERVATION CONFIRMATION</strong><br><small>${safe(b.reference)}</small><br><small>Date: ${dateText(b.createdAt?.slice(0,10))}</small></div>
+ </div>
+ <h3>Customer Information</h3>
+ <p><strong>${safe(b.customerName)}</strong><br>${safe(b.customerPhone)}</p>
+ <h3>Property Details</h3>
+ <table><tr><th>Project</th><th>Tower</th><th>Unit</th></tr><tr><td>${safe(b.project)}</td><td>${safe(b.tower||'—')}</td><td>${safe(b.unitName)}</td></tr></table>
+ <h3>Financial Summary</h3>
+ <table><tr><td>Agreed Price</td><td style="text-align:right">${money(b.agreedPrice)}</td></tr>
+ <tr><td>Reservation Fee</td><td style="text-align:right">${money(b.reservationFee)}</td></tr>
+ <tr><td>Fee Payment Status</td><td style="text-align:right">${safe(b.feeStatus)}</td></tr></table>
+ <p><strong>Reservation Status:</strong> ${safe(b.status)}<br><strong>Expiry:</strong> ${dateText(b.expiryDate)}</p>
+ <p><strong>Payment Reference:</strong> ${safe(b.paymentReference||'—')}</p>
+ <p style="margin-top:40px">________________________<br>Authorized Signature</p>
+ <p style="text-align:center;color:#999;font-size:10px;margin-top:35px">System-generated demo confirmation. This document is not a legal deed or final sale agreement.</p>`;
+ openModal('previewModal');
+}
+function exportBookings(){
+ refreshData();
+ const rows=[['Reference','Record Type','Status','Buyer','Phone','Project','Unit','Agreed Price','Reservation Fee','Fee Status','Payment Reference','Expiry','Created']];
+ bookings.forEach(b=>rows.push([b.reference,b.recordType,b.status,b.customerName,b.customerPhone,b.project,b.unitName,b.agreedPrice,b.reservationFee,b.feeStatus,b.paymentReference,b.expiryDate,b.createdAt]));
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='booking-register.csv';a.click();URL.revokeObjectURL(a.href);
+}
+document.querySelectorAll('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('show')}));
+window.addEventListener('storage',e=>{
+ if([QUOTES_KEY,LEADS_KEY,UNITS_KEY,BOOKINGS_KEY].includes(e.key))render();
+});
+render();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

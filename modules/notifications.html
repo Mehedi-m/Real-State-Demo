@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | Notifications</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">Workspace / Activity</span>
+          <h1>Notifications</h1>
+          <p>In-app updates for project work, approvals, site reports and operational records.</p>
+        </div>
+        <div class="system-actions">
+          <button class="system-button" id="markAllRead" type="button">Mark all read</button>
+          <button class="system-button" id="clearRead" type="button">Clear read</button>
+          <a class="system-button" href="notification-settings.html">Channel settings</a>
+        </div>
+      </header>
+      <div class="system-stats">
+        <div class="system-stat"><span>All notifications</span><strong id="totalCount">0</strong></div>
+        <div class="system-stat"><span>Unread</span><strong id="unreadCount">0</strong></div>
+        <div class="system-stat"><span>Signed-in role</span><strong id="currentRole">—</strong></div>
+      </div>
+      <section class="system-panel">
+        <div class="system-actions" style="justify-content:space-between;margin-bottom:14px">
+          <h2 style="margin:0">Activity inbox</h2>
+          <label class="system-field" style="display:flex;align-items:center;gap:8px">
+            <span>Show</span>
+            <select id="notificationFilter" aria-label="Filter notifications">
+              <option value="all">All activity</option>
+              <option value="unread">Unread only</option>
+            </select>
+          </label>
+        </div>
+        <div id="notificationList" class="system-list"></div>
+      </section>
+      <div class="system-notice">Notifications are stored in this browser for this demo. In-app delivery works locally; Email and SMS settings are visual toggles only and do not send messages.</div>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script>
+    const listElement = document.getElementById("notificationList");
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    function renderNotifications() {
+      const current = ERPApp.getCurrentUser();
+      const all = ERPApp.getNotifications().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const unread = all.filter(item => !(item.readBy || []).includes(current.role)).length;
+      document.getElementById("totalCount").textContent = all.length;
+      document.getElementById("unreadCount").textContent = unread;
+      document.getElementById("currentRole").textContent = current.role;
+      const rows = document.getElementById("notificationFilter").value === "unread"
+        ? all.filter(item => !(item.readBy || []).includes(current.role))
+        : all;
+      if (!rows.length) {
+        listElement.innerHTML = '<div class="system-empty">No notifications match this view.</div>';
+        return;
+      }
+      listElement.innerHTML = rows.map(item => {
+        const isUnread = !(item.readBy || []).includes(current.role);
+        const date = new Date(item.createdAt);
+        return `<article class="system-list-item">
+          <div>
+            <h3>${escapeHTML(item.title)} ${isUnread ? '<span class="system-badge pending">Unread</span>' : ''}</h3>
+            <p>${escapeHTML(item.message)}</p>
+            <time>${escapeHTML(item.category || "Activity")} · ${Number.isNaN(date.getTime()) ? "" : date.toLocaleString()}</time>
+          </div>
+          <div class="system-inline-actions">
+            <a class="system-button" href="${escapeHTML(item.href || "notifications.html")}" data-open-notification="${escapeHTML(item.id)}">Open</a>
+            ${isUnread ? `<button class="system-button" type="button" data-mark-read="${escapeHTML(item.id)}">Mark read</button>` : ""}
+          </div>
+        </article>`;
+      }).join("");
+    }
+    listElement.addEventListener("click", event => {
+      const markButton = event.target.closest("[data-mark-read]");
+      if (markButton) {
+        ERPApp.markNotificationRead(markButton.dataset.markRead);
+        renderNotifications();
+        return;
+      }
+      const openLink = event.target.closest("[data-open-notification]");
+      if (openLink) ERPApp.markNotificationRead(openLink.dataset.openNotification);
+    });
+    document.getElementById("markAllRead").addEventListener("click", () => {
+      ERPApp.markAllRead();
+      renderNotifications();
+    });
+    document.getElementById("clearRead").addEventListener("click", () => {
+      ERPApp.clearReadNotifications();
+      renderNotifications();
+    });
+    document.getElementById("notificationFilter").addEventListener("change", renderNotifications);
+    document.addEventListener("estateerp:notifications", renderNotifications);
+    renderNotifications();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

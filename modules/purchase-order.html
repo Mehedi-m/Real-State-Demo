@@ -1,0 +1,901 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase Orders | Real Estate ERP</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #F3000E;
+      --dark: #600D07;
+      --white: #fff;
+      --bg: #f6f7f9;
+      --text: #242424;
+      --muted: #737373;
+      --border: #e7e7e7;
+      --green: #16834b;
+      --amber: #b7791f;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .page { max-width: 1500px; margin: auto; padding: 28px; }
+    .topbar {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    h1 { font-size: 25px; margin: 0 0 7px; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: white; color: var(--text);
+      padding: 10px 14px; border-radius: 7px; display: inline-flex;
+      align-items: center; gap: 7px; font-weight: 600;
+    }
+    .btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+    .btn.dark { background: var(--dark); color: white; border-color: var(--dark); }
+    .btn.danger { color: var(--primary); border-color: #ffc7ca; }
+    .btn.small { padding: 7px 10px; font-size: 12px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat, .panel {
+      background: white; border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .stat { padding: 17px; }
+    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 9px; }
+    .stat-value { font-size: 25px; font-weight: 750; }
+    .stat-foot { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .panel { padding: 18px; margin-bottom: 18px; }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 15px; flex-wrap: wrap;
+    }
+    .panel-head h2 { font-size: 16px; margin: 0; }
+    .filters {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 10px; margin-bottom: 15px;
+    }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 7px;
+      padding: 10px 11px; background: white; color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 75px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 850px; }
+    th {
+      text-align: left; color: var(--muted); font-size: 11px;
+      text-transform: uppercase; letter-spacing: .04em;
+      padding: 12px 10px; background: #fafafa; white-space: nowrap;
+    }
+    td { padding: 13px 10px; border-top: 1px solid #eee; vertical-align: middle; }
+    .main-text { font-weight: 650; }
+    .sub-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 5px 8px; border-radius: 20px;
+      font-size: 11px; font-weight: 650; white-space: nowrap;
+      background: #f1f1f1; color: #555;
+    }
+    .badge.draft { background: #f0f0f0; color: #555; }
+    .badge.issued { background: #fff0f0; color: var(--dark); }
+    .badge.acknowledged { background: #eaf1ff; color: #2455a6; }
+    .badge.partial { background: #fff4df; color: #94620d; }
+    .badge.completed { background: #e7f7ed; color: #147442; }
+    .badge.cancelled { background: #ffe9e9; color: #b42318; }
+    .row-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: white; border-radius: 6px;
+      padding: 7px; color: #555; display: inline-flex;
+    }
+    .empty {
+      padding: 35px 15px; text-align: center; color: var(--muted);
+    }
+    .empty i { display: block; margin-bottom: 10px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.48);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: white; border-radius: 12px; width: min(850px, 100%);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal.large { width: min(1050px, 100%); }
+    .modal-head {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 2;
+    }
+    .modal-head h2 { font-size: 17px; margin: 0; }
+    .close {
+      border: 0; background: transparent; color: #666;
+      font-size: 23px; line-height: 1;
+    }
+    .modal-body { padding: 22px; }
+    .modal-foot {
+      padding: 15px 22px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 650; margin-bottom: 7px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .section-title {
+      font-size: 13px; font-weight: 750; margin: 22px 0 12px;
+      padding-bottom: 9px; border-bottom: 1px solid var(--border);
+    }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .info-box { background: #fafafa; border: 1px solid var(--border); padding: 12px; border-radius: 7px; }
+    .info-box small { display: block; color: var(--muted); margin-bottom: 6px; }
+    .info-box strong { font-size: 13px; overflow-wrap: anywhere; }
+    .items-table { min-width: 650px; }
+    .items-table input { min-width: 75px; padding: 7px; }
+    .total-box {
+      margin: 15px 0 0 auto; width: min(300px, 100%);
+      border: 1px solid var(--border); border-radius: 8px; padding: 13px;
+    }
+    .total-line { display: flex; justify-content: space-between; margin: 7px 0; }
+    .total-line.grand { font-size: 16px; font-weight: 750; border-top: 1px solid var(--border); padding-top: 10px; }
+    .notice {
+      background: #fff8e9; border: 1px solid #f2dfb4; color: #765313;
+      padding: 11px 13px; border-radius: 7px; font-size: 12px; margin-bottom: 14px;
+    }
+    .timeline { border-left: 2px solid #eee; margin: 8px 0 8px 6px; padding-left: 17px; }
+    .timeline-item { position: relative; padding: 0 0 15px; }
+    .timeline-item:before {
+      content: ""; position: absolute; left: -23px; top: 3px;
+      width: 9px; height: 9px; background: var(--primary); border-radius: 50%;
+    }
+    .timeline-item small { color: var(--muted); }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+    @media(max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width: 600px) {
+      .page { padding: 16px; }
+      .stats { gap: 9px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 21px; }
+      .filters, .form-grid, .info-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .topbar { margin-bottom: 18px; }
+    }
+    @media print {
+      body { background: white; }
+      .no-print { display: none !important; }
+      .page { padding: 0; }
+      .panel { border: 0; }
+    }
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="topbar">
+    <div>
+      <h1>Purchase Orders</h1>
+      <p class="subtitle">Create and manage purchase orders from selected vendor quotations.</p>
+    </div>
+    <div class="actions no-print">
+      <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn primary" id="createBtn"><i data-lucide="plus"></i> Create Purchase Order</button>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">Total Purchase Orders</div>
+      <div class="stat-value" id="totalPO">0</div>
+      <div class="stat-foot">All recorded orders</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Issued Orders</div>
+      <div class="stat-value" id="issuedPO">0</div>
+      <div class="stat-foot">Issued to vendors</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pending Delivery</div>
+      <div class="stat-value" id="pendingPO">0</div>
+      <div class="stat-foot">Issued or partially received</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total PO Value</div>
+      <div class="stat-value" id="totalValue">৳0</div>
+      <div class="stat-foot">Based on recorded PO totals</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Purchase Order Register</h2>
+      <span class="muted" id="recordCount">0 records</span>
+    </div>
+    <div class="filters no-print">
+      <input id="searchInput" placeholder="Search PO, vendor, PR or project..." />
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option>Draft</option>
+        <option>Issued</option>
+        <option>Acknowledged</option>
+        <option>Partially Received</option>
+        <option>Completed</option>
+        <option>Cancelled</option>
+      </select>
+      <select id="vendorFilter"><option value="">All Vendors</option></select>
+      <select id="projectFilter"><option value="">All Projects</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PO Number</th>
+            <th>Vendor</th>
+            <th>Project / PR</th>
+            <th>Issue Date</th>
+            <th>Expected Delivery</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="poTable"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty hidden">
+      <i data-lucide="clipboard-list" width="30" height="30"></i>
+      No purchase orders found. Create a PO from a completed RFQ comparison.
+    </div>
+  </section>
+</div>
+
+<!-- CREATE PO MODAL -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal large">
+    <div class="modal-head">
+      <h2>Create Purchase Order</h2>
+      <button class="close" data-close="createModal">&times;</button>
+    </div>
+    <form id="createForm">
+      <div class="modal-body">
+        <div class="notice">
+          Only RFQs with a completed comparison and a selected vendor quotation can be converted into a PO.
+          Item quantities and rates are copied from the selected quotation.
+        </div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Selected RFQ / Vendor Quotation *</label>
+            <select id="rfqSelect" required>
+              <option value="">Select eligible RFQ</option>
+            </select>
+          </div>
+        </div>
+        <div id="sourcePreview" class="hidden">
+          <div class="section-title">Source Information</div>
+          <div class="info-grid" id="sourceInfo"></div>
+          <div class="section-title">Quotation Items</div>
+          <div class="table-wrap">
+            <table class="items-table">
+              <thead>
+                <tr><th>Item</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr>
+              </thead>
+              <tbody id="sourceItems"></tbody>
+            </table>
+          </div>
+          <div class="total-box">
+            <div class="total-line"><span>Subtotal</span><strong id="sourceSubtotal">৳0</strong></div>
+            <div class="total-line grand"><span>PO Total</span><strong id="sourceTotal">৳0</strong></div>
+          </div>
+        </div>
+        <div class="section-title">Purchase Order Details</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>PO Number</label>
+            <input id="poNumber" readonly />
+          </div>
+          <div class="field">
+            <label>Issue Date *</label>
+            <input type="date" id="issueDate" required />
+          </div>
+          <div class="field">
+            <label>Expected Delivery Date *</label>
+            <input type="date" id="expectedDate" required />
+          </div>
+          <div class="field">
+            <label>Delivery Schedule</label>
+            <input id="deliverySchedule" placeholder="e.g. Within 15 working days" />
+          </div>
+          <div class="field full">
+            <label>Delivery Address / Site</label>
+            <textarea id="deliveryAddress" placeholder="Enter project site or delivery address"></textarea>
+          </div>
+          <div class="field full">
+            <label>Payment Terms</label>
+            <textarea id="paymentTerms" placeholder="e.g. 30% advance, balance after delivery and inspection"></textarea>
+          </div>
+          <div class="field full">
+            <label>Other PO Terms & Conditions</label>
+            <textarea id="poTerms" placeholder="Warranty, quality requirements, delivery conditions, penalties, etc."></textarea>
+          </div>
+          <div class="field full">
+            <label>Internal Notes</label>
+            <textarea id="internalNotes" placeholder="Internal remarks (not part of vendor-facing PO)"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="createModal">Cancel</button>
+        <button type="submit" class="btn primary" id="savePOBtn">Create PO</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal large">
+    <div class="modal-head">
+      <h2>Purchase Order Details</h2>
+      <button class="close" data-close="detailModal">&times;</button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-foot no-print" id="detailActions">
+      <button class="btn" data-close="detailModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS MODAL -->
+<div class="modal-backdrop" id="statusModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Update Purchase Order Status</h2>
+      <button class="close" data-close="statusModal">&times;</button>
+    </div>
+    <form id="statusForm">
+      <div class="modal-body">
+        <input type="hidden" id="statusPOId" />
+        <div class="field">
+          <label>New Status *</label>
+          <select id="newStatus" required>
+            <option>Draft</option>
+            <option>Issued</option>
+            <option>Acknowledged</option>
+            <option>Partially Received</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Remarks</label>
+          <textarea id="statusRemarks" placeholder="Reason or status update notes"></textarea>
+        </div>
+        <div class="notice" style="margin-top:14px">
+          Status updates are simulated in this browser demo. Actual GRN receipt should update PO delivery status through the GRN module.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="statusModal">Cancel</button>
+        <button type="submit" class="btn primary">Update Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const KEYS = {
+    rfqs: "estateERP_rfqs",
+    vendors: "estateERP_vendors",
+    prs: "estateERP_purchaseRequisitions",
+    pos: "estateERP_purchaseOrders"
+  };
+
+  const $ = id => document.getElementById(id);
+  const read = key => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const uid = () => "PO-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const money = n => "৳" + Number(n || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+  const idOf = obj => String(obj?.id ?? obj?._id ?? "");
+  const rfqs = () => read(KEYS.rfqs);
+  const vendors = () => read(KEYS.vendors);
+  const prs = () => read(KEYS.prs);
+  const pos = () => read(KEYS.pos);
+
+  let selectedSource = null;
+  let activeDetailId = null;
+
+  function getVendorName(vendorId, fallback = "") {
+    const vendor = vendors().find(v => idOf(v) === String(vendorId));
+    return vendor?.vendorName || vendor?.name || vendor?.companyName || fallback || "Unknown Vendor";
+  }
+
+  function getPR(rfq) {
+    return prs().find(p => idOf(p) === String(rfq.prId || rfq.purchaseRequisitionId));
+  }
+
+  function getSelectedQuote(rfq) {
+    const quotes = Array.isArray(rfq.quotes) ? rfq.quotes : [];
+    return quotes.find(q => idOf(q) === String(rfq.selectedQuoteId)) ||
+      quotes.find(q => q.id === rfq.selectedQuoteId);
+  }
+
+  function getQuoteItems(quote) {
+    return Array.isArray(quote?.items) ? quote.items : [];
+  }
+
+  function quoteAmount(quote) {
+    return getQuoteItems(quote).reduce((sum, item) => {
+      const qty = Number(item.quantity || 0);
+      const rate = Number(item.rate ?? item.unitRate ?? 0);
+      return sum + (Number(item.amount) || qty * rate);
+    }, 0);
+  }
+
+  function getProjectName(rfq) {
+    const pr = getPR(rfq);
+    return rfq.projectName || pr?.projectName || pr?.project || "—";
+  }
+
+  function eligibleRFQs() {
+    return rfqs().filter(rfq => {
+      const status = String(rfq.status || "").toLowerCase();
+      const hasSelectedQuote = Boolean(rfq.selectedQuoteId && getSelectedQuote(rfq));
+      return status === "comparison complete" && hasSelectedQuote && !rfq.convertedToPOId;
+    });
+  }
+
+  function nextPONumber() {
+    const year = new Date().getFullYear();
+    const current = pos().filter(p => String(p.poNumber || "").includes(String(year))).length + 1;
+    return `PO-${year}-${String(current).padStart(4, "0")}`;
+  }
+
+  function showModal(id) { $(id).classList.add("show"); }
+  function closeModal(id) { $(id).classList.remove("show"); }
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", e => {
+      if (e.target === backdrop) backdrop.classList.remove("show");
+    });
+  });
+
+  function badgeClass(status) {
+    return ({
+      "Draft": "draft",
+      "Issued": "issued",
+      "Acknowledged": "acknowledged",
+      "Partially Received": "partial",
+      "Completed": "completed",
+      "Cancelled": "cancelled"
+    })[status] || "draft";
+  }
+
+  function renderStats() {
+    const all = pos();
+    $("totalPO").textContent = all.length;
+    $("issuedPO").textContent = all.filter(p => ["Issued", "Acknowledged"].includes(p.status)).length;
+    $("pendingPO").textContent = all.filter(p => ["Issued", "Acknowledged", "Partially Received"].includes(p.status)).length;
+    $("totalValue").textContent = money(all.filter(p => p.status !== "Cancelled").reduce((s, p) => s + Number(p.total || p.subtotal || 0), 0));
+  }
+
+  function populateFilters() {
+    const oldVendor = $("vendorFilter").value;
+    const oldProject = $("projectFilter").value;
+    const vendorList = [...new Set(pos().map(p => p.vendorId).filter(Boolean))];
+    const projects = [...new Set(pos().map(p => p.projectName).filter(Boolean))];
+
+    $("vendorFilter").innerHTML = '<option value="">All Vendors</option>' +
+      vendorList.map(id => `<option value="${esc(id)}">${esc(getVendorName(id))}</option>`).join("");
+    $("projectFilter").innerHTML = '<option value="">All Projects</option>' +
+      projects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+    $("vendorFilter").value = oldVendor;
+    $("projectFilter").value = oldProject;
+  }
+
+  function renderTable() {
+    const search = $("searchInput").value.toLowerCase().trim();
+    const status = $("statusFilter").value;
+    const vendor = $("vendorFilter").value;
+    const project = $("projectFilter").value;
+
+    const filtered = pos().filter(p => {
+      const text = [p.poNumber, p.vendorName, p.projectName, p.prNumber, p.rfqNumber].join(" ").toLowerCase();
+      return (!search || text.includes(search)) &&
+        (!status || p.status === status) &&
+        (!vendor || String(p.vendorId) === vendor) &&
+        (!project || p.projectName === project);
+    }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+    $("recordCount").textContent = `${filtered.length} records`;
+    $("poTable").innerHTML = filtered.map(p => `
+      <tr>
+        <td><div class="main-text">${esc(p.poNumber)}</div><div class="sub-text">${esc(p.rfqNumber || "")}</div></td>
+        <td><div class="main-text">${esc(p.vendorName)}</div></td>
+        <td><div class="main-text">${esc(p.projectName || "—")}</div><div class="sub-text">${esc(p.prNumber || "—")}</div></td>
+        <td>${esc(p.issueDate || "—")}</td>
+        <td>${esc(p.expectedDeliveryDate || "—")}</td>
+        <td><strong>${money(p.total || p.subtotal)}</strong></td>
+        <td><span class="badge ${badgeClass(p.status)}">${esc(p.status)}</span></td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn" title="View details" onclick="POPage.view('${esc(p.id)}')"><i data-lucide="eye"></i></button>
+            <button class="icon-btn" title="Update status" onclick="POPage.changeStatus('${esc(p.id)}')"><i data-lucide="refresh-cw"></i></button>
+            <button class="icon-btn" title="Print PO" onclick="POPage.print('${esc(p.id)}')"><i data-lucide="printer"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    $("emptyState").classList.toggle("hidden", filtered.length > 0);
+    $("poTable").closest(".table-wrap").classList.toggle("hidden", filtered.length === 0);
+    lucide.createIcons();
+  }
+
+  function renderAll() {
+    renderStats();
+    populateFilters();
+    renderTable();
+  }
+
+  function openCreate() {
+    selectedSource = null;
+    $("createForm").reset();
+    $("poNumber").value = nextPONumber();
+    $("issueDate").value = today();
+    $("expectedDate").value = "";
+    $("sourcePreview").classList.add("hidden");
+    populateEligibleRFQs();
+    showModal("createModal");
+  }
+
+  function populateEligibleRFQs() {
+    const list = eligibleRFQs();
+    $("rfqSelect").innerHTML = '<option value="">Select eligible RFQ</option>' +
+      list.map(rfq => {
+        const quote = getSelectedQuote(rfq);
+        const vendorName = quote?.vendorName || getVendorName(quote?.vendorId);
+        return `<option value="${esc(idOf(rfq))}">${esc(rfq.rfqNumber || "RFQ")} — ${esc(vendorName)} — ${money(quoteAmount(quote))}</option>`;
+      }).join("");
+
+    if (!list.length) {
+      $("rfqSelect").innerHTML = '<option value="">No eligible RFQ available</option>';
+    }
+  }
+
+  function showSource(rfqId) {
+    const rfq = rfqs().find(r => idOf(r) === String(rfqId));
+    if (!rfq) {
+      selectedSource = null;
+      $("sourcePreview").classList.add("hidden");
+      return;
+    }
+    const quote = getSelectedQuote(rfq);
+    if (!quote) return;
+
+    selectedSource = { rfq, quote };
+    const pr = getPR(rfq);
+    const vendorName = quote.vendorName || getVendorName(quote.vendorId);
+    const items = getQuoteItems(quote);
+    const total = quoteAmount(quote);
+
+    $("sourceInfo").innerHTML = [
+      ["RFQ Number", rfq.rfqNumber || "—"],
+      ["PR Number", rfq.prNumber || pr?.prNumber || pr?.reference || "—"],
+      ["Project", getProjectName(rfq)],
+      ["Selected Vendor", vendorName],
+      ["Quote Reference", quote.quoteReference || "—"],
+      ["Lead Time", quote.leadTime || "—"]
+    ].map(([label, value]) => `<div class="info-box"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join("");
+
+    $("sourceItems").innerHTML = items.map(item => {
+      const qty = Number(item.quantity || 0);
+      const rate = Number(item.rate ?? item.unitRate ?? 0);
+      const amount = Number(item.amount) || qty * rate;
+      return `<tr>
+        <td><strong>${esc(item.itemName || item.name || "Item")}</strong><div class="sub-text">${esc(item.itemCode || "")}</div></td>
+        <td>${esc(item.unit || "—")}</td>
+        <td>${qty.toLocaleString("en-BD")}</td>
+        <td>${money(rate)}</td>
+        <td>${money(amount)}</td>
+      </tr>`;
+    }).join("");
+
+    $("sourceSubtotal").textContent = money(total);
+    $("sourceTotal").textContent = money(total);
+    $("sourcePreview").classList.remove("hidden");
+  }
+
+  $("rfqSelect").addEventListener("change", e => showSource(e.target.value));
+
+  $("createForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!selectedSource) return alert("Please select an eligible RFQ.");
+
+    const { rfq, quote } = selectedSource;
+    const latestRFQ = rfqs().find(r => idOf(r) === idOf(rfq));
+    if (!latestRFQ || latestRFQ.convertedToPOId) {
+      alert("This RFQ has already been converted into a Purchase Order.");
+      closeModal("createModal");
+      renderAll();
+      return;
+    }
+
+    const issueDate = $("issueDate").value;
+    const expectedDate = $("expectedDate").value;
+    if (!issueDate || !expectedDate) return alert("Please enter issue date and expected delivery date.");
+    if (expectedDate < issueDate) return alert("Expected delivery date cannot be earlier than the issue date.");
+
+    const vendorId = quote.vendorId || "";
+    const vendorName = quote.vendorName || getVendorName(vendorId);
+    const items = getQuoteItems(quote).map(item => {
+      const quantity = Number(item.quantity || 0);
+      const rate = Number(item.rate ?? item.unitRate ?? 0);
+      return {
+        itemId: item.itemId || item.catalogItemId || "",
+        itemName: item.itemName || item.name || "Item",
+        itemCode: item.itemCode || "",
+        unit: item.unit || "",
+        quantity,
+        rate,
+        amount: Number(item.amount) || quantity * rate
+      };
+    });
+
+    const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+    const po = {
+      id: uid(),
+      poNumber: $("poNumber").value,
+      rfqId: idOf(rfq),
+      rfqNumber: rfq.rfqNumber || "",
+      prId: rfq.prId || rfq.purchaseRequisitionId || "",
+      prNumber: rfq.prNumber || getPR(rfq)?.prNumber || getPR(rfq)?.reference || "",
+      projectName: getProjectName(rfq),
+      vendorId,
+      vendorName,
+      quoteId: idOf(quote) || quote.id || "",
+      quoteReference: quote.quoteReference || "",
+      items,
+      subtotal,
+      total: subtotal,
+      currency: "BDT",
+      issueDate,
+      expectedDeliveryDate: expectedDate,
+      deliverySchedule: $("deliverySchedule").value.trim(),
+      deliveryAddress: $("deliveryAddress").value.trim(),
+      paymentTerms: $("paymentTerms").value.trim(),
+      terms: $("poTerms").value.trim(),
+      internalNotes: $("internalNotes").value.trim(),
+      status: "Draft",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      createdBy: "Demo User",
+      history: [{
+        action: "Purchase Order Created",
+        status: "Draft",
+        remarks: "Created from selected RFQ quotation.",
+        by: "Demo User",
+        at: new Date().toISOString()
+      }]
+    };
+
+    const all = pos();
+    all.push(po);
+    write(KEYS.pos, all);
+
+    const updatedRFQs = rfqs().map(r => {
+      if (idOf(r) !== idOf(rfq)) return r;
+      return {
+        ...r,
+        convertedToPOId: po.id,
+        poCreatedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    });
+    write(KEYS.rfqs, updatedRFQs);
+
+    closeModal("createModal");
+    renderAll();
+    alert(`Purchase Order ${po.poNumber} created successfully.`);
+  });
+
+  function viewPO(id) {
+    const po = pos().find(p => idOf(p) === String(id));
+    if (!po) return;
+    activeDetailId = id;
+
+    const items = Array.isArray(po.items) ? po.items : [];
+    $("detailContent").innerHTML = `
+      <div class="topbar">
+        <div>
+          <h1 style="font-size:22px">PURCHASE ORDER</h1>
+          <p class="subtitle">${esc(po.poNumber)}</p>
+        </div>
+        <span class="badge ${badgeClass(po.status)}">${esc(po.status)}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-box"><small>Vendor</small><strong>${esc(po.vendorName)}</strong></div>
+        <div class="info-box"><small>Project</small><strong>${esc(po.projectName || "—")}</strong></div>
+        <div class="info-box"><small>PO Issue Date</small><strong>${esc(po.issueDate || "—")}</strong></div>
+        <div class="info-box"><small>PR Reference</small><strong>${esc(po.prNumber || "—")}</strong></div>
+        <div class="info-box"><small>RFQ Reference</small><strong>${esc(po.rfqNumber || "—")}</strong></div>
+        <div class="info-box"><small>Expected Delivery</small><strong>${esc(po.expectedDeliveryDate || "—")}</strong></div>
+      </div>
+      <div class="section-title">Vendor & Delivery Information</div>
+      <div class="info-grid">
+        <div class="info-box"><small>Vendor</small><strong>${esc(po.vendorName)}</strong></div>
+        <div class="info-box"><small>Quote Reference</small><strong>${esc(po.quoteReference || "—")}</strong></div>
+        <div class="info-box"><small>Delivery Schedule</small><strong>${esc(po.deliverySchedule || "—")}</strong></div>
+      </div>
+      <div class="info-box" style="margin-top:12px"><small>Delivery Address / Site</small><strong>${esc(po.deliveryAddress || "—")}</strong></div>
+      <div class="section-title">Ordered Items</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Item</th><th>Code</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody>${items.map((item, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${esc(item.itemName)}</td>
+              <td>${esc(item.itemCode || "—")}</td>
+              <td>${esc(item.unit || "—")}</td>
+              <td>${Number(item.quantity || 0).toLocaleString("en-BD")}</td>
+              <td>${money(item.rate)}</td>
+              <td>${money(item.amount)}</td>
+            </tr>`).join("")}</tbody>
+        </table>
+      </div>
+      <div class="total-box">
+        <div class="total-line"><span>Subtotal</span><strong>${money(po.subtotal)}</strong></div>
+        <div class="total-line grand"><span>Total</span><strong>${money(po.total || po.subtotal)}</strong></div>
+      </div>
+      <div class="section-title">Terms & Conditions</div>
+      <p><strong>Payment Terms:</strong><br>${esc(po.paymentTerms || "Not specified")}</p>
+      <p><strong>Other Terms:</strong><br>${esc(po.terms || "Not specified")}</p>
+      <p><strong>Internal Notes:</strong><br>${esc(po.internalNotes || "—")}</p>
+      <div class="section-title">Activity History</div>
+      <div class="timeline">${(po.history || []).slice().reverse().map(h => `
+        <div class="timeline-item">
+          <strong>${esc(h.action || h.status || "Update")}</strong>
+          <div>${esc(h.remarks || "")}</div>
+          <small>${esc(h.by || "Demo User")} · ${h.at ? new Date(h.at).toLocaleString() : ""}</small>
+        </div>`).join("")}</div>
+      <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+        <div style="border-top:1px solid #999;padding-top:8px">Prepared By</div>
+        <div style="border-top:1px solid #999;padding-top:8px">Authorized Signature</div>
+      </div>
+    `;
+
+    $("detailActions").innerHTML = `
+      <button class="btn" data-close="detailModal">Close</button>
+      <button class="btn" onclick="POPage.print('${esc(po.id)}')"><i data-lucide="printer"></i> Print PO</button>
+    `;
+    showModal("detailModal");
+    lucide.createIcons();
+  }
+
+  function changeStatus(id) {
+    const po = pos().find(p => idOf(p) === String(id));
+    if (!po) return;
+    $("statusPOId").value = id;
+    $("newStatus").value = po.status || "Draft";
+    $("statusRemarks").value = "";
+    showModal("statusModal");
+  }
+
+  $("statusForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const id = $("statusPOId").value;
+    const nextStatus = $("newStatus").value;
+    const remarks = $("statusRemarks").value.trim();
+    const all = pos();
+    const index = all.findIndex(p => idOf(p) === id);
+    if (index < 0) return;
+
+    const current = all[index];
+    if (current.status === "Cancelled" && nextStatus !== "Cancelled") {
+      return alert("A cancelled PO cannot be reactivated in this demo.");
+    }
+
+    const now = new Date().toISOString();
+    all[index] = {
+      ...current,
+      status: nextStatus,
+      updatedAt: now,
+      history: [...(current.history || []), {
+        action: "Status Updated",
+        status: nextStatus,
+        remarks: remarks || `Status changed to ${nextStatus}.`,
+        by: "Demo User",
+        at: now
+      }]
+    };
+    write(KEYS.pos, all);
+    closeModal("statusModal");
+    renderAll();
+    if (activeDetailId === id) viewPO(id);
+  });
+
+
+
+  function exportCSV() {
+    const rows = pos();
+    if (!rows.length) return alert("No purchase orders to export.");
+    const headers = ["PO Number", "RFQ Number", "PR Number", "Vendor", "Project", "Issue Date", "Expected Delivery", "Subtotal", "Total", "Status"];
+    const values = rows.map(p => [
+      p.poNumber, p.rfqNumber, p.prNumber, p.vendorName, p.projectName,
+      p.issueDate, p.expectedDeliveryDate, p.subtotal, p.total, p.status
+    ]);
+    const csv = [headers, ...values].map(row =>
+      row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")
+    ).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "purchase-orders.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  $("createBtn").addEventListener("click", openCreate);
+  $("exportBtn").addEventListener("click", exportCSV);
+  ["searchInput", "statusFilter", "vendorFilter", "projectFilter"].forEach(id => {
+    $(id).addEventListener("input", renderTable);
+    $(id).addEventListener("change", renderTable);
+  });
+
+  window.POPage = {
+    view: viewPO,
+    changeStatus,
+    print: printPO
+  };
+
+  renderAll();
+  lucide.createIcons();
+})();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

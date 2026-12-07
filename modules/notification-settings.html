@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | Notification Settings</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">Workspace / Preferences</span>
+          <h1>Notification Channel Settings</h1>
+          <p>Configure demo Email and SMS preferences by role.</p>
+        </div>
+        <a class="system-button" href="notifications.html">Back to inbox</a>
+      </header>
+      <div class="system-notice"><strong>Demo only:</strong> Email and SMS toggles save preferences in this browser but are not connected to delivery providers. In-app notifications remain active for every role.</div>
+      <section class="system-panel">
+        <h2>Role delivery preferences</h2>
+        <p>Each row represents one application role. Toggle the channels to preview notification preferences.</p>
+        <div class="system-table-wrap">
+          <table class="system-table">
+            <thead><tr><th>Roles</th><th>Email</th><th>SMS</th></tr></thead>
+            <tbody id="settingsRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script>
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const rows = document.getElementById("settingsRows");
+    function renderSettings() {
+      const preferences = ERPApp.getNotificationPreferences();
+      rows.innerHTML = ERPApp.getRoles().map(role => {
+        const value = preferences[role.name] || { email: true, sms: false };
+        const toggle = (channel, enabled) => `<button class="system-toggle" type="button" role="switch" aria-checked="${enabled}" aria-label="${channel} notifications for ${escapeHTML(role.name)}" data-role="${escapeHTML(role.name)}" data-channel="${channel}"><span class="system-toggle-track"></span><span>${enabled ? "On" : "Off"}</span></button>`;
+        return `<tr><td><strong>${escapeHTML(role.name)}</strong></td><td>${toggle("email", !!value.email)}</td><td>${toggle("sms", !!value.sms)}</td></tr>`;
+      }).join("");
+    }
+    rows.addEventListener("click", event => {
+      const button = event.target.closest(".system-toggle");
+      if (!button) return;
+      const preferences = ERPApp.getNotificationPreferences();
+      const value = preferences[button.dataset.role] || { email: true, sms: false };
+      value[button.dataset.channel] = button.getAttribute("aria-checked") !== "true";
+      preferences[button.dataset.role] = value;
+      ERPApp.saveNotificationPreferences(preferences);
+      renderSettings();
+    });
+    renderSettings();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

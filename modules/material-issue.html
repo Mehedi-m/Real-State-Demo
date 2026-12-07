@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material Issue Note | EstateFlow ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f7f7f8;--border:#ececec;--text:#252525;--muted:#888;--green:#16834a;--orange:#bd7600}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-size:18px;font-weight:800;color:var(--dark)}
+.brand-icon{width:35px;height:35px;background:var(--red);border-radius:9px;color:#fff;display:grid;place-items:center}
+.nav-label{font-size:10px;font-weight:800;color:#aaa;letter-spacing:1px;padding:15px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#626262;padding:11px 12px;border-radius:7px;margin:3px 0;font-size:13px}
+.nav a:hover,.nav a.active{background:#fff0f0;color:var(--red)}
+.nav a.active{font-weight:700;border-left:3px solid var(--red)}
+.nav i{width:17px;height:17px}
+.main{flex:1;min-width:0}
+.topbar{height:65px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.breadcrumb{color:#888;font-size:13px}
+.breadcrumb strong{color:#333}
+.user{display:flex;align-items:center;gap:9px;font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:#ffe5e5;color:var(--dark);display:grid;place-items:center;font-weight:800}
+.content{padding:27px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:#444;padding:9px 13px;border-radius:6px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.btn:hover{border-color:#f5a4a4}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.success{background:#16834a;border-color:#16834a;color:#fff}
+.btn.danger{color:#c62828;border-color:#fecaca}
+.btn.small{padding:6px 9px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:9px;padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:#777}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat-value{font-size:24px;font-weight:800;margin-top:12px}
+.stat-note{font-size:11px;color:#999;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:18px}
+.panel-head{padding:16px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-weight:800;font-size:14px}
+.panel-body{padding:17px 19px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.field{height:36px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px;background:#fff;color:#444;outline:none;min-width:130px}
+.field:focus,.form-group textarea:focus,.form-group input:focus,.form-group select:focus{border-color:var(--red)}
+.search{min-width:230px}
+.tabs{display:flex;gap:17px;overflow-x:auto}
+.tab{border:0;background:none;color:#888;padding:0 0 10px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-color:var(--red)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:11px;color:#888;background:#fafafa;padding:12px 14px;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid #f1f1f1;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.item-name{font-weight:700;color:#333}
+.subtext{font-size:10px;color:#999;margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.badge.pending{background:#fff3df;color:#b76a00}
+.badge.approved{background:#e8f7ee;color:#16834a}
+.badge.rejected{background:#ffe8e8;color:#c62828}
+.badge.cancelled{background:#f0f0f0;color:#666}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:5px;padding:6px;color:#666;display:grid;place-items:center}
+.icon-btn:hover{color:var(--red);border-color:#f4aaaa}
+.row-actions{display:flex;gap:5px}
+.empty{text-align:center;padding:35px;color:#999}
+.modal-backdrop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:850px;max-height:92vh;overflow:auto;border-radius:10px}
+.modal-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-content{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #e5e5e5;border-radius:6px;padding:10px;outline:none;background:#fff}
+.form-group textarea{min-height:70px;resize:vertical}
+.required{color:var(--red)}
+.line-header{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.line-header strong{font-size:13px}
+.issue-line{border:1px solid var(--border);border-radius:8px;padding:13px;margin-bottom:10px;background:#fff}
+.line-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end}
+.line-grid label{display:block;font-size:10px;color:#777;margin-bottom:6px;font-weight:700}
+.line-grid select,.line-grid input{width:100%;height:36px;border:1px solid #e5e5e5;border-radius:5px;padding:0 8px;min-width:0}
+.line-meta{font-size:10px;color:#999;margin-top:8px}
+.total-row{display:flex;justify-content:flex-end;padding:12px 0;font-size:13px;font-weight:800}
+.notice{padding:11px 13px;background:#fff8eb;border:1px solid #f5dfb5;border-radius:7px;color:#865500;font-size:11px;margin:12px 0}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.detail-cell{background:#fafafa;border:1px solid var(--border);padding:12px;border-radius:7px}
+.detail-cell small{display:block;color:#999;font-size:10px;margin-bottom:7px}
+.detail-cell strong{font-size:13px}
+.history{border-left:2px solid #f2d1d1;margin:18px 0 0 7px;padding-left:17px}
+.history-item{position:relative;margin-bottom:16px;font-size:12px}
+.history-item:before{content:"";position:absolute;width:8px;height:8px;background:var(--red);border-radius:50%;left:-22px;top:3px}
+.toast{position:fixed;right:22px;bottom:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:7px;z-index:50;display:none;font-size:12px}
+.toast.show{display:block}
+.footer-note{font-size:11px;color:#999;padding:9px 2px}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:22px 18px}.line-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.sidebar{display:none}.topbar{padding:0 15px}.content{padding:18px 12px}.page-head{flex-direction:column}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:20px}.panel-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.detail-grid{grid-template-columns:repeat(2,1fr)}.line-grid{grid-template-columns:1fr 1fr}.line-grid .line-item{grid-column:1/-1}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateFlow ERP</div>
+  <div class="nav">
+    <div class="nav-label">MAIN MENU</div>
+    <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a href="projects.html"><i data-lucide="land-plot"></i> Projects</a>
+    <div class="nav-label">PROCUREMENT</div>
+    <a href="vendors.html"><i data-lucide="truck"></i> Vendors</a>
+    <a href="item-catalog.html"><i data-lucide="list"></i> Item / BOQ Catalog</a>
+    <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Requisitions</a>
+    <a href="purchase-orders.html"><i data-lucide="shopping-cart"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <div class="nav-label">INVENTORY</div>
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouse & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a class="active" href="material-issue.html"><i data-lucide="package-minus"></i> Material Issue Note</a>
+    <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+    <a href="asset-management.html"><i data-lucide="wrench"></i> Asset Management</a>
+    <a href="inventory-analytics.html"><i data-lucide="chart-no-axes-combined"></i> Inventory Analytics</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="breadcrumb">Inventory / <strong>Material Issue Note</strong></div>
+  <div class="user"><span class="avatar">M</span><span>Mehedi Hasan</span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div>
+      <h1>Material Issue Note</h1>
+      <div class="subtitle">Issue materials from site stores to projects, sites and contractors with approval control.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn primary" onclick="openCreate()"><i data-lucide="plus"></i> Create Issue Note</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Issue Notes</span><span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><div class="stat-value" id="totalCount">0</div><div class="stat-note">All recorded requests</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Pending Approval</span><span class="stat-icon"><i data-lucide="clock"></i></span></div><div class="stat-value" id="pendingCount">0</div><div class="stat-note">Awaiting reviewer decision</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Approved Issues</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div><div class="stat-value" id="approvedCount">0</div><div class="stat-note">Stock deduction completed</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Quantity Issued</span><span class="stat-icon"><i data-lucide="package-minus"></i></span></div><div class="stat-value" id="issuedQty">0</div><div class="stat-note">Approved issue quantities</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="All" onclick="setTab('All',this)">All Notes</button>
+        <button class="tab" data-tab="Pending Approval" onclick="setTab('Pending Approval',this)">Pending</button>
+        <button class="tab" data-tab="Approved" onclick="setTab('Approved',this)">Approved</button>
+        <button class="tab" data-tab="Rejected" onclick="setTab('Rejected',this)">Rejected</button>
+        <button class="tab" data-tab="Cancelled" onclick="setTab('Cancelled',this)">Cancelled</button>
+      </div>
+      <div class="filters">
+        <input id="search" class="field search" placeholder="Search issue no, project, requester..." oninput="renderTable()">
+        <select id="projectFilter" class="field" onchange="renderTable()"><option value="">All Projects</option></select>
+        <select id="warehouseFilter" class="field" onchange="renderTable()"><option value="">All Stores</option></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>ISSUE NOTE</th><th>PROJECT / SITE</th><th>STORE</th><th>ISSUED TO</th><th>ITEMS</th><th>REQUEST DATE</th><th>STATUS</th><th>ACTIONS</th>
+        </tr></thead>
+        <tbody id="issueTable"></tbody>
+      </table>
+    </div>
+    <div class="footer-note" style="padding:12px 18px">Only approved issue notes deduct stock. Rejected and pending notes do not change inventory balances.</div>
+  </section>
+</div>
+</main>
+</div>
+
+<!-- CREATE ISSUE -->
+<div class="modal-backdrop" id="createModal">
+<div class="modal">
+  <div class="modal-head"><h3>Create Material Issue Note</h3><button class="icon-btn" onclick="closeModal('createModal')"><i data-lucide="x"></i></button></div>
+  <form id="issueForm" onsubmit="submitIssue(event)">
+    <div class="modal-content">
+      <div class="form-grid">
+        <div class="form-group"><label>Project <span class="required">*</span></label><select id="project" required></select></div>
+        <div class="form-group"><label>Site / Tower / Location</label><input id="site" placeholder="e.g. Block A - 3rd Floor"></div>
+        <div class="form-group"><label>Issue From Store <span class="required">*</span></label><select id="warehouse" required onchange="refreshLineOptions()"></select></div>
+        <div class="form-group"><label>Issue To <span class="required">*</span></label><select id="recipientType" required><option value="Site">Project Site</option><option value="Contractor">Contractor</option></select></div>
+        <div class="form-group"><label>Contractor / Site In-charge</label><input id="recipientName" placeholder="Recipient name"></div>
+        <div class="form-group"><label>Requested By <span class="required">*</span></label><input id="requestedBy" required value="Mehedi Hasan"></div>
+        <div class="form-group"><label>Issue Date <span class="required">*</span></label><input id="issueDate" type="date" required></div>
+        <div class="form-group"><label>Required By</label><input id="requiredDate" type="date"></div>
+        <div class="form-group full"><label>Purpose / Work Description <span class="required">*</span></label><textarea id="purpose" required placeholder="Describe the work for which materials are requested..."></textarea></div>
+      </div>
+
+      <div class="line-header">
+        <strong>Material Details</strong>
+        <button type="button" class="btn small" onclick="addLine()"><i data-lucide="plus"></i> Add Item</button>
+      </div>
+      <div id="issueLines"></div>
+      <div class="total-row">Total Requested Quantity: <span id="totalRequested" style="margin-left:8px;color:var(--red)">0</span></div>
+      <div class="notice"><i data-lucide="info" style="width:14px;vertical-align:middle"></i> Submitting this note creates a Pending Approval request. Stock will only be deducted after approval.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closeModal('createModal')">Cancel</button>
+      <button type="submit" class="btn primary">Submit for Approval</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- DETAILS -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal">
+  <div class="modal-head"><h3>Material Issue Details</h3><button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content" id="detailContent"></div>
+  <div class="modal-foot" id="detailActions"></div>
+</div>
+</div>
+
+<!-- REJECTION -->
+<div class="modal-backdrop" id="rejectModal">
+<div class="modal" style="max-width:480px">
+  <div class="modal-head"><h3>Reject Issue Request</h3><button class="icon-btn" onclick="closeModal('rejectModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="rejectId">
+    <div class="form-group"><label>Rejection Reason <span class="required">*</span></label><textarea id="rejectReason" required placeholder="Explain why this request is rejected..."></textarea></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeModal('rejectModal')">Cancel</button>
+    <button class="btn danger" onclick="confirmReject()">Confirm Rejection</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY={
+  issues:"estateERP_materialIssues",
+  items:"estateERP_inventoryItems",
+  balances:"estateERP_stockBalances",
+  movements:"estateERP_stockMovements",
+  warehouses:"estateERP_warehouses",
+  projects:"estateERP_projects"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=prefix=>`${prefix}-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
+const num=value=>Number(value)||0;
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=value=>"৳"+num(value).toLocaleString("en-BD",{maximumFractionDigits:2});
+const dateOnly=()=>new Date().toISOString().slice(0,10);
+const dateText=value=>{
+  if(!value)return "—";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString("en-GB");
+};
+let activeTab="All";
+let currentDetailId=null;
+
+function issues(){return read(KEY.issues,[])}
+function items(){return read(KEY.items,[])}
+function balances(){return read(KEY.balances,[])}
+function movements(){return read(KEY.movements,[])}
+function warehouses(){return read(KEY.warehouses,[])}
+function activeWarehouses(){return warehouses().filter(w=>w.isActive!==false&&w.status!=="Inactive")}
+function warehouseId(w){return String(w.id??w._id??w.warehouseId??"")}
+function warehouseName(w){return w.name||w.storeName||w.warehouseName||w.title||"Unnamed Store"}
+function getWarehouseName(id){
+  const w=warehouses().find(x=>warehouseId(x)===String(id));
+  return w?warehouseName(w):"Unknown Store";
+}
+function itemById(id){return items().find(i=>String(i.id)===String(id))}
+function projectName(p){
+  if(typeof p==="string")return p;
+  return p?.name||p?.projectName||p?.title||"";
+}
+function getProjects(){
+  const rows=read(KEY.projects,[]);
+  const names=Array.isArray(rows)?rows.map(projectName).filter(Boolean):[];
+  const fromIssues=issues().map(x=>x.projectName).filter(Boolean);
+  const result=[...new Set([...names,...fromIssues])];
+  return result.length?result:["Green Valley Residence","Skyline Tower","Lake View Apartments"];
+}
+function issueStatusClass(status){
+  return status==="Approved"?"approved":status==="Rejected"?"rejected":status==="Cancelled"?"cancelled":"pending";
+}
+function statusBadge(status){
+  return `<span class="badge ${issueStatusClass(status)}">${esc(status)}</span>`;
+}
+function getBalance(itemId,warehouseIdValue){
+  return balances().find(b=>String(b.itemId)===String(itemId)&&String(b.warehouseId)===String(warehouseIdValue));
+}
+function availableQty(itemId,warehouseIdValue){
+  const b=getBalance(itemId,warehouseIdValue);
+  return b?num(b.quantity):0;
+}
+
+function populateSelects(){
+  const projectValues=getProjects();
+  $("projectFilter").innerHTML='<option value="">All Projects</option>'+projectValues.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("project").innerHTML='<option value="">Select project</option>'+projectValues.map(p=>`<option>${esc(p)}</option>`).join("");
+
+  const wh=activeWarehouses();
+  const whOptions=wh.map(w=>`<option value="${esc(warehouseId(w))}">${esc(warehouseName(w))}</option>`).join("");
+  $("warehouseFilter").innerHTML='<option value="">All Stores</option>'+whOptions;
+  $("warehouse").innerHTML='<option value="">Select store</option>'+whOptions;
+}
+
+function renderStats(){
+  const rows=issues();
+  const approved=rows.filter(x=>x.status==="Approved");
+  const pending=rows.filter(x=>x.status==="Pending Approval");
+  const qty=approved.reduce((sum,x)=>sum+(x.lines||[]).reduce((s,l)=>s+num(l.quantity),0),0);
+  $("totalCount").textContent=rows.length;
+  $("pendingCount").textContent=pending.length;
+  $("approvedCount").textContent=approved.length;
+  $("issuedQty").textContent=qty.toLocaleString("en-BD",{maximumFractionDigits:2});
+}
+
+function renderTable(){
+  populateSelects();
+  const search=$("search").value.toLowerCase().trim();
+  const project=$("projectFilter").value;
+  const warehouse=$("warehouseFilter").value;
+  const filtered=issues().filter(x=>{
+    const matchesTab=activeTab==="All"||x.status===activeTab;
+    const matchesSearch=!search||[
+      x.issueNo,x.projectName,x.requestedBy,x.recipientName,x.recipientType,x.site
+    ].some(v=>String(v||"").toLowerCase().includes(search));
+    return matchesTab&&matchesSearch&&(!project||x.projectName===project)&&(!warehouse||String(x.warehouseId)===warehouse);
+  }).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  $("issueTable").innerHTML=filtered.length?filtered.map(x=>{
+    const lineCount=(x.lines||[]).length;
+    const qty=(x.lines||[]).reduce((s,l)=>s+num(l.quantity),0);
+    return `<tr>
+      <td><div class="item-name">${esc(x.issueNo)}</div><div class="subtext">${esc(x.requestedBy)}</div></td>
+      <td><div class="item-name">${esc(x.projectName)}</div><div class="subtext">${esc(x.site||"Main Site")}</div></td>
+      <td>${esc(getWarehouseName(x.warehouseId))}</td>
+      <td><div>${esc(x.recipientName||x.recipientType||"Site")}</div><div class="subtext">${esc(x.recipientType||"")}</div></td>
+      <td>${lineCount} item(s)<div class="subtext">${qty.toLocaleString("en-BD")} total qty</div></td>
+      <td>${dateText(x.issueDate)}</td>
+      <td>${statusBadge(x.status)}</td>
+      <td><div class="row-actions">
+        <button class="icon-btn" title="View" onclick="viewIssue('${esc(x.id)}')"><i data-lucide="eye"></i></button>
+        ${x.status==="Pending Approval"?`
+          <button class="icon-btn" title="Approve" onclick="approveIssue('${esc(x.id)}')"><i data-lucide="check"></i></button>
+          <button class="icon-btn" title="Reject" onclick="openReject('${esc(x.id)}')"><i data-lucide="x"></i></button>`:""}
+      </div></td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="8"><div class="empty"><i data-lucide="clipboard-list"></i>No material issue notes found.</div></td></tr>`;
+  renderStats();
+  lucide.createIcons();
+}
+
+function setTab(tab,button){
+  activeTab=tab;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  renderTable();
+}
+
+function openCreate(){
+  $("issueForm").reset();
+  $("issueDate").value=dateOnly();
+  $("requestedBy").value="Mehedi Hasan";
+  $("issueLines").innerHTML="";
+  populateSelects();
+  addLine();
+  $("createModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function refreshLineOptions(){
+  document.querySelectorAll(".issue-line").forEach(line=>populateLineItems(line));
+}
+
+function populateLineItems(line){
+  const warehouse=$("warehouse").value;
+  const select=line.querySelector(".line-item");
+  const current=select.value;
+  const list=items();
+  select.innerHTML='<option value="">Select item</option>'+list.map(i=>{
+    const qty=availableQty(i.id,warehouse);
+    return `<option value="${esc(i.id)}">${esc(i.name)} (${esc(i.code||"")}) — Available: ${qty} ${esc(i.unit||"")}</option>`;
+  }).join("");
+  if(list.some(i=>String(i.id)===current))select.value=current;
+  updateLineInfo(line);
+}
+
+function addLine(){
+  const line=document.createElement("div");
+  line.className="issue-line";
+  line.innerHTML=`
+    <div class="line-grid">
+      <div class="line-item"><label>Item</label><select class="line-item" required onchange="updateLineInfo(this.closest('.issue-line'))"><option value="">Select item</option></select></div>
+      <div><label>Available</label><input class="line-available" disabled value="0"></div>
+      <div><label>Issue Qty</label><input class="line-qty" type="number" min="0.01" step="0.01" value="1" required oninput="updateLineInfo(this.closest('.issue-line'))"></div>
+      <div><label>Unit</label><input class="line-unit" disabled value="—"></div>
+      <div><label>Remove</label><button type="button" class="icon-btn" onclick="removeLine(this)"><i data-lucide="trash-2"></i></button></div>
+    </div>
+    <div class="line-meta">Select an item to view available stock.</div>`;
+  $("issueLines").appendChild(line);
+  populateLineItems(line);
+  lucide.createIcons();
+  updateTotal();
+}
+function removeLine(button){
+  const all=document.querySelectorAll(".issue-line");
+  if(all.length<=1){showToast("At least one item is required.");return;}
+  button.closest(".issue-line").remove();
+  updateTotal();
+}
+function updateLineInfo(line){
+  const item=itemById(line.querySelector(".line-item").value);
+  const warehouse=$("warehouse").value;
+  const qty=item?availableQty(item.id,warehouse):0;
+  const requested=num(line.querySelector(".line-qty").value);
+  line.querySelector(".line-available").value=qty;
+  line.querySelector(".line-unit").value=item?.unit||"—";
+  line.querySelector(".line-meta").textContent=item
+    ? `Reorder level: ${num(item.reorderLevel)} ${item.unit||""} · ${requested>qty?"Insufficient stock for this request.":"Available stock is sufficient."}`
+    : "Select an item to view available stock.";
+  updateTotal();
+}
+function updateTotal(){
+  let total=0;
+  document.querySelectorAll(".issue-line").forEach(line=>total+=num(line.querySelector(".line-qty").value));
+  $("totalRequested").textContent=total.toLocaleString("en-BD",{maximumFractionDigits:2});
+}
+
+function submitIssue(event){
+  event.preventDefault();
+  const warehouse=$("warehouse").value;
+  const lines=[];
+  let hasError=false;
+  document.querySelectorAll(".issue-line").forEach(line=>{
+    const item=itemById(line.querySelector(".line-item").value);
+    const qty=num(line.querySelector(".line-qty").value);
+    if(!item||qty<=0){hasError=true;return;}
+    const available=availableQty(item.id,warehouse);
+    if(qty>available){
+      showToast(`Insufficient stock: ${item.name}. Available ${available} ${item.unit}.`);
+      hasError=true;
+      return;
+    }
+    lines.push({
+      itemId:item.id,
+      itemCode:item.code||"",
+      itemName:item.name,
+      category:item.category||"",
+      unit:item.unit||"",
+      quantity:qty,
+      requestedQuantity:qty
+    });
+  });
+  if(hasError||!lines.length)return;
+
+  const records=issues();
+  const serial=String(records.length+1).padStart(4,"0");
+  const issue={
+    id:uid("MIN"),
+    issueNo:`MIN-${new Date().getFullYear()}-${serial}`,
+    projectName:$("project").value,
+    site:$("site").value.trim(),
+    warehouseId:warehouse,
+    recipientType:$("recipientType").value,
+    recipientName:$("recipientName").value.trim(),
+    requestedBy:$("requestedBy").value.trim(),
+    issueDate:$("issueDate").value,
+    requiredDate:$("requiredDate").value,
+    purpose:$("purpose").value.trim(),
+    lines,
+    status:"Pending Approval",
+    approvalHistory:[{
+      action:"Submitted",
+      by:$("requestedBy").value.trim(),
+      at:new Date().toISOString(),
+      note:"Submitted for approval"
+    }],
+    createdAt:new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  records.push(issue);
+  write(KEY.issues,records);
+  closeModal("createModal");
+  renderTable();
+  showToast("Issue note submitted for approval.");
+}
+
+function approveIssue(id){
+  const records=issues();
+  const index=records.findIndex(x=>String(x.id)===String(id));
+  if(index<0)return;
+  const issue=records[index];
+  if(issue.status!=="Pending Approval"){showToast("This issue note has already been processed.");return;}
+
+  // Validate every line before deducting any stock.
+  for(const line of issue.lines||[]){
+    const available=availableQty(line.itemId,issue.warehouseId);
+    if(num(line.quantity)>available){
+      showToast(`Approval blocked: ${line.itemName} has only ${available} ${line.unit} available.`);
+      return;
+    }
+  }
+
+  // All stock checks passed. Now deduct every line.
+  const balanceRows=balances();
+  const movementRows=movements();
+  const now=new Date().toISOString();
+
+  for(const line of issue.lines||[]){
+    const balance=balanceRows.find(b=>
+      String(b.itemId)===String(line.itemId)&&String(b.warehouseId)===String(issue.warehouseId)
+    );
+    if(!balance)continue;
+
+    const qty=num(line.quantity);
+    balance.quantity=num(balance.quantity)-qty;
+    balance.updatedAt=now;
+
+    // Consume lot quantities in receipt order (FIFO quantity allocation).
+    let remaining=qty;
+    if(Array.isArray(balance.lots)){
+      const lots=balance.lots.slice().sort((a,b)=>new Date(a.receivedAt||0)-new Date(b.receivedAt||0));
+      for(const lot of lots){
+        if(remaining<=0)break;
+        const lotAvailable=num(lot.quantity);
+        const used=Math.min(lotAvailable,remaining);
+        lot.quantity=lotAvailable-used;
+        remaining-=used;
+      }
+      balance.lots=lots;
+    }
+
+    movementRows.push({
+      id:uid("MOV"),
+      date:now,
+      itemId:line.itemId,
+      itemName:line.itemName,
+      warehouseId:issue.warehouseId,
+      type:"Issue",
+      reference:issue.issueNo,
+      quantity:-qty,
+      rate:num(balance.averageRate),
+      lotNo:"",
+      projectName:issue.projectName,
+      issueNoteId:issue.id,
+      recipientName:issue.recipientName,
+      note:issue.purpose
+    });
+  }
+
+  write(KEY.balances,balanceRows);
+  write(KEY.movements,movementRows);
+
+  issue.status="Approved";
+  issue.approvedBy="Mehedi Hasan";
+  issue.approvedAt=now;
+  issue.stockPosted=true;
+  issue.updatedAt=now;
+  issue.approvalHistory=issue.approvalHistory||[];
+  issue.approvalHistory.push({
+    action:"Approved",
+    by:"Mehedi Hasan",
+    at:now,
+    note:"Stock deducted from selected store."
+  });
+  write(KEY.issues,records);
+
+  renderTable();
+  if($("detailModal").classList.contains("show"))viewIssue(id);
+  showToast("Issue approved. Stock has been deducted.");
+}
+
+function openReject(id){
+  $("rejectId").value=id;
+  $("rejectReason").value="";
+  $("rejectModal").classList.add("show");
+}
+function confirmReject(){
+  const id=$("rejectId").value;
+  const reason=$("rejectReason").value.trim();
+  if(!reason){showToast("Please enter a rejection reason.");return;}
+  const records=issues();
+  const issue=records.find(x=>String(x.id)===String(id));
+  if(!issue||issue.status!=="Pending Approval"){showToast("This request cannot be rejected.");return;}
+  const now=new Date().toISOString();
+  issue.status="Rejected";
+  issue.rejectionReason=reason;
+  issue.rejectedBy="Mehedi Hasan";
+  issue.rejectedAt=now;
+  issue.updatedAt=now;
+  issue.approvalHistory=issue.approvalHistory||[];
+  issue.approvalHistory.push({action:"Rejected",by:"Mehedi Hasan",at:now,note:reason});
+  write(KEY.issues,records);
+  closeModal("rejectModal");
+  renderTable();
+  if($("detailModal").classList.contains("show"))viewIssue(id);
+  showToast("Issue request rejected. Stock unchanged.");
+}
+
+function cancelIssue(id){
+  const records=issues();
+  const issue=records.find(x=>String(x.id)===String(id));
+  if(!issue||issue.status!=="Pending Approval"){showToast("Only pending requests can be cancelled.");return;}
+  if(!confirm("Cancel this pending issue request?"))return;
+  const now=new Date().toISOString();
+  issue.status="Cancelled";
+  issue.cancelledAt=now;
+  issue.updatedAt=now;
+  issue.approvalHistory=issue.approvalHistory||[];
+  issue.approvalHistory.push({action:"Cancelled",by:"Mehedi Hasan",at:now,note:"Request cancelled"});
+  write(KEY.issues,records);
+  renderTable();
+  viewIssue(id);
+  showToast("Issue request cancelled.");
+}
+
+function viewIssue(id){
+  const issue=issues().find(x=>String(x.id)===String(id));
+  if(!issue)return;
+  currentDetailId=id;
+  const qty=(issue.lines||[]).reduce((s,l)=>s+num(l.quantity),0);
+  $("detailContent").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+      <div><div style="font-size:18px;font-weight:800">${esc(issue.issueNo)}</div><div class="subtext">Created ${dateText(issue.createdAt)}</div></div>
+      ${statusBadge(issue.status)}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-cell"><small>Project</small><strong>${esc(issue.projectName)}</strong></div>
+      <div class="detail-cell"><small>Store</small><strong>${esc(getWarehouseName(issue.warehouseId))}</strong></div>
+      <div class="detail-cell"><small>Issue Date</small><strong>${dateText(issue.issueDate)}</strong></div>
+      <div class="detail-cell"><small>Site / Location</small><strong>${esc(issue.site||"—")}</strong></div>
+      <div class="detail-cell"><small>Issued To</small><strong>${esc(issue.recipientName||issue.recipientType)}</strong></div>
+      <div class="detail-cell"><small>Requested By</small><strong>${esc(issue.requestedBy)}</strong></div>
+    </div>
+    <div style="margin-top:18px;font-size:12px"><strong>Purpose:</strong> ${esc(issue.purpose||"—")}</div>
+    <div style="margin-top:20px;font-weight:800;font-size:13px">Requested Materials</div>
+    <div class="table-wrap" style="margin-top:9px"><table>
+      <thead><tr><th>ITEM</th><th>REQUESTED QTY</th><th>UNIT</th><th>STOCK AT REQUEST</th></tr></thead>
+      <tbody>${(issue.lines||[]).map(l=>`<tr>
+        <td><strong>${esc(l.itemName)}</strong><div class="subtext">${esc(l.itemCode)}</div></td>
+        <td>${num(l.quantity)}</td><td>${esc(l.unit)}</td>
+        <td>${l.stockAtRequest!==undefined?num(l.stockAtRequest):"—"}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+    <div class="total-row">Total Quantity: ${qty.toLocaleString("en-BD")}</div>
+    ${issue.rejectionReason?`<div class="notice" style="background:#fff0f0;border-color:#ffd1d1;color:#a00"><strong>Rejection Reason:</strong> ${esc(issue.rejectionReason)}</div>`:""}
+    <div class="history"><strong style="font-size:12px">Approval History</strong>
+      ${(issue.approvalHistory||[]).map(h=>`<div class="history-item"><strong>${esc(h.action)}</strong><div class="subtext">${esc(h.by)} · ${dateText(h.at)} ${new Date(h.at).toLocaleTimeString()}</div><div style="margin-top:4px;color:#666">${esc(h.note||"")}</div></div>`).join("")}
+    </div>
+    ${issue.stockPosted?`<div class="notice" style="background:#eaf7ee;border-color:#c9ead5;color:#176b3e">Stock deduction has been posted to Item Stock. Movement reference: ${esc(issue.issueNo)}</div>`:""}
+  `;
+
+  $("detailActions").innerHTML=`
+    ${issue.status==="Pending Approval"?`
+      <button class="btn" onclick="cancelIssue('${esc(issue.id)}')">Cancel Request</button>
+      <button class="btn danger" onclick="closeModal('detailModal');openReject('${esc(issue.id)}')">Reject</button>
+      <button class="btn success" onclick="approveIssue('${esc(issue.id)}')">Approve & Issue Stock</button>`:
+      `<button class="btn" onclick="window.print()">Print</button>`}
+    <button class="btn" onclick="closeModal('detailModal')">Close</button>`;
+  $("detailModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function exportCSV(){
+  const rows=[["Issue Note","Project","Site","Warehouse","Recipient Type","Recipient","Requested By","Issue Date","Status","Item Code","Item Name","Quantity","Unit"]];
+  issues().forEach(x=>(x.lines||[]).forEach(l=>rows.push([
+    x.issueNo,x.projectName,x.site,getWarehouseName(x.warehouseId),x.recipientType,x.recipientName,x.requestedBy,x.issueDate,x.status,l.itemCode,l.itemName,l.quantity,l.unit
+  ])));
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="material-issue-notes.csv";a.click();
+  URL.revokeObjectURL(url);
+  showToast("Issue notes exported.");
+}
+
+function closeModal(id){$(id).classList.remove("show")}
+function showToast(message){
+  const toast=$("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>toast.classList.remove("show"),3200);
+}
+
+document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
+  backdrop.addEventListener("click",e=>{
+    if(e.target===backdrop)backdrop.classList.remove("show");
+  });
+});
+
+// Demo reviewer identity; replace with authenticated user from Phase 0.
+function init(){
+  renderTable();
+  $("issueDate").value=dateOnly();
+  lucide.createIcons();
+}
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contractor Management | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --white:#fff;--red:#F3000E;--dark:#600D07;
+  --text:#252525;--muted:#777;--border:#e9e9e9;
+  --bg:#f7f7f8;--green:#16834a;--orange:#b97810;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.header h1{font-size:25px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.danger{color:var(--red);border-color:#ffd5d7}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:19px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;background:#fff0f0;color:var(--red);border-radius:8px;display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:17px}
+.tab{border:0;background:none;padding:11px 15px;color:var(--muted);font-size:13px;border-bottom:2px solid transparent}
+.tab.active{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{min-height:75px;resize:vertical}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#fffafa}
+.primary-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.primary-cell small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666;white-space:nowrap}
+.badge.active,.badge.approved,.badge.paid,.badge.completed{background:#e5f5ec;color:var(--green)}
+.badge.pending,.badge.submitted,.badge.expiring{background:#fff4d9;color:#986800}
+.badge.inactive,.badge.rejected,.badge.terminated{background:#ffe9e9;color:var(--red)}
+.badge.draft{background:#eee;color:#666}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:24px;color:#777}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.detail-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.detail-item strong{font-size:13px;font-weight:600}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;color:#765315;font-size:12px;line-height:1.5}
+.rating{color:#a56a00;font-weight:700}
+.hidden{display:none!important}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+ .page{padding:14px}.header h1{font-size:21px}
+ .stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}
+ .filters,.form-grid,.detail-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}.panel{padding:13px}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <header class="header">
+    <div>
+      <h1>Contractor Management</h1>
+      <div class="subtitle">Manage contractor profiles, contracts, measurement bills and performance.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn primary" id="mainAddBtn" onclick="openContractorForm()"><i data-lucide="plus"></i> Add Contractor</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-top">Total Contractors <span class="stat-icon"><i data-lucide="users"></i></span></div>
+      <strong id="totalContractors">0</strong><small>Registered contractors</small>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Active Contractors <span class="stat-icon"><i data-lucide="user-check"></i></span></div>
+      <strong id="activeContractors">0</strong><small>Currently active</small>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Active Contracts <span class="stat-icon"><i data-lucide="file-check"></i></span></div>
+      <strong id="activeContracts">0</strong><small>Running contracts</small>
+    </div>
+    <div class="stat">
+      <div class="stat-top">Pending Bills <span class="stat-icon"><i data-lucide="receipt"></i></span></div>
+      <strong id="pendingBills">0</strong><small>Awaiting review or approval</small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="contractors" onclick="switchTab('contractors')">Contractors</button>
+      <button class="tab" data-tab="contracts" onclick="switchTab('contracts')">Contracts</button>
+      <button class="tab" data-tab="bills" onclick="switchTab('bills')">Measurement Bills</button>
+    </div>
+
+    <div id="contractorsSection">
+      <div class="panel-head">
+        <h2>Contractor Directory</h2>
+        <button class="btn primary" onclick="openContractorForm()"><i data-lucide="plus"></i> Add Contractor</button>
+      </div>
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="contractorSearch" placeholder="Name, code, phone, specialization..." oninput="renderContractors()"></div>
+        <div class="field"><label>Specialization</label><select id="specializationFilter" onchange="renderContractors()"><option value="">All Specializations</option></select></div>
+        <div class="field"><label>Status</label><select id="contractorStatusFilter" onchange="renderContractors()"><option value="">All Statuses</option><option>Active</option><option>Inactive</option><option>Blacklisted</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Contractor</th><th>Contact</th><th>Specialization</th><th>Rating</th><th>Contracts</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="contractorTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="contractsSection" class="hidden">
+      <div class="panel-head">
+        <h2>Contract Register</h2>
+        <button class="btn primary" onclick="openContractForm()"><i data-lucide="plus"></i> Add Contract</button>
+      </div>
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="contractSearch" placeholder="Contract, contractor, project..." oninput="renderContracts()"></div>
+        <div class="field"><label>Status</label><select id="contractStatusFilter" onchange="renderContracts()"><option value="">All Statuses</option><option>Draft</option><option>Active</option><option>Completed</option><option>Terminated</option></select></div>
+        <div class="field"><label>Contract Type</label><select id="contractTypeFilter" onchange="renderContracts()"><option value="">All Types</option><option>Labour</option><option>Work Package</option><option>Subcontract</option><option>Supply & Installation</option><option>Other</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Contract Reference</th><th>Contractor</th><th>Project</th><th>Type</th><th>Contract Value</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="contractTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="billsSection" class="hidden">
+      <div class="panel-head">
+        <h2>Measurement Bill Register</h2>
+        <button class="btn primary" onclick="openBillForm()"><i data-lucide="plus"></i> Create Bill</button>
+      </div>
+      <div class="notice" style="margin-bottom:14px">
+        Record measured work quantities against a contractor and, where available, a Work Order. Approval and payment are simulated in this demo.
+      </div>
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="billSearch" placeholder="Bill reference, contractor, project..." oninput="renderBills()"></div>
+        <div class="field"><label>Status</label><select id="billStatusFilter" onchange="renderBills()"><option value="">All Statuses</option><option>Draft</option><option>Submitted</option><option>Approved</option><option>Rejected</option><option>Paid</option></select></div>
+        <div class="field"><label>Contractor</label><select id="billContractorFilter" onchange="renderBills()"><option value="">All Contractors</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bill Reference</th><th>Contractor</th><th>Work Order</th><th>Project</th><th>Measured Amount</th><th>Bill Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="billTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Contractor Performance</h2>
+      <span class="subtitle">Based on linked work orders and registered bills</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Contractor</th><th>Assigned Work Orders</th><th>Completed</th><th>Completion Rate</th><th>Measurement Bills</th><th>Rating</th></tr></thead>
+        <tbody id="performanceTable"></tbody>
+      </table>
+    </div>
+    <p class="help" style="margin-bottom:0">Performance figures are calculated from the local demo records. Rating is a manually maintained contractor profile field.</p>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add Contractor</h2>
+      <button class="close" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const KEY={
+  contractors:"estateERP_contractors",
+  contracts:"estateERP_contractorContracts",
+  bills:"estateERP_measurementBills",
+  workOrders:"estateERP_workOrders",
+  projects:"estateERP_projects",
+  milestones:"estateERP_milestones",
+  audit:"estateERP_auditTrail"
+};
+
+let currentTab="contractors";
+
+function read(key,fallback=[]){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  }catch{return fallback}
+}
+function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function list(key){const value=read(key,[]);return Array.isArray(value)?value:[]}
+function uid(prefix="CT"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function esc(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function money(value){return "৳ "+(Number(value)||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function date(value){
+  if(!value)return "—";
+  const d=new Date(value+"T00:00:00");
+  return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function statusClass(status){
+  return String(status||"").toLowerCase().replace(/\s+/g,"-");
+}
+function audit(action,record,description){
+  const logs=list(KEY.audit);
+  logs.unshift({
+    id:uid("AUD"),
+    module:"Contractor Management",
+    action,
+    recordId:record.id,
+    reference:record.reference||record.name||record.code||"",
+    description,
+    createdAt:new Date().toISOString(),
+    createdBy:"Demo User"
+  });
+  write(KEY.audit,logs);
+}
+function contractors(){return list(KEY.contractors)}
+function contracts(){return list(KEY.contracts)}
+function bills(){return list(KEY.bills)}
+function projects(){return list(KEY.projects)}
+function workOrders(){return list(KEY.workOrders)}
+function getContractor(id){return contractors().find(x=>String(x.id)===String(id))}
+function getProject(id){return projects().find(x=>String(x.id??x._id??x.projectId)===String(id))}
+function projectName(p){return p?(p.name||p.projectName||p.title||"Unnamed Project"):"—"}
+function contractorName(c){return c?(c.companyName||c.name||"Unknown Contractor"):"—"}
+function workOrderRef(w){return w?(w.reference||w.workOrderNumber||w.woNumber||w.id||w._id||""):""}
+function contractorWorkOrders(id){
+  return workOrders().filter(w=>{
+    const assigned=[
+      w.contractorId,w.assignedContractorId,w.contractor?.id,
+      w.contractor?.contractorId
+    ].filter(Boolean).map(String);
+    const names=[w.contractorName,w.assignedContractor,w.contractor?.name].filter(Boolean);
+    const c=getContractor(id);
+    return assigned.includes(String(id)) || (c&&names.includes(contractorName(c)));
+  });
+}
+function isWorkCompleted(w){
+  const s=String(w.status||w.workStatus||"").toLowerCase();
+  return ["completed","closed","done"].includes(s);
+}
+
+function init(){
+  refreshDropdowns();
+  renderAll();
+  lucide.createIcons();
+}
+function refreshDropdowns(){
+  const specs=[...new Set(contractors().map(c=>c.specialization).filter(Boolean))];
+  const spec=document.getElementById("specializationFilter");
+  const oldSpec=spec.value;
+  spec.innerHTML='<option value="">All Specializations</option>'+specs.map(s=>`<option>${esc(s)}</option>`).join("");
+  spec.value=oldSpec;
+
+  const billFilter=document.getElementById("billContractorFilter");
+  const oldBill=billFilter.value;
+  billFilter.innerHTML='<option value="">All Contractors</option>'+contractors().map(c=>`<option value="${esc(c.id)}">${esc(contractorName(c))}</option>`).join("");
+  billFilter.value=oldBill;
+}
+function renderAll(){
+  renderStats();
+  renderContractors();
+  renderContracts();
+  renderBills();
+  renderPerformance();
+  lucide.createIcons();
+}
+function renderStats(){
+  const cs=contractors(),ks=contracts(),bs=bills();
+  document.getElementById("totalContractors").textContent=cs.length;
+  document.getElementById("activeContractors").textContent=cs.filter(c=>c.status==="Active").length;
+  document.getElementById("activeContracts").textContent=ks.filter(c=>c.status==="Active").length;
+  document.getElementById("pendingBills").textContent=bs.filter(b=>["Submitted","Draft"].includes(b.status)).length;
+}
+function switchTab(tab){
+  currentTab=tab;
+  ["contractors","contracts","bills"].forEach(name=>{
+    document.getElementById(name+"Section").classList.toggle("hidden",name!==tab);
+  });
+  document.querySelectorAll(".tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
+  const config={
+    contractors:["Add Contractor",openContractorForm],
+    contracts:["Add Contract",openContractForm],
+    bills:["Create Bill",openBillForm]
+  };
+  const [label]=config[tab];
+  document.getElementById("mainAddBtn").innerHTML=`<i data-lucide="plus"></i> ${label}`;
+  document.getElementById("mainAddBtn").onclick=config[tab][1];
+  lucide.createIcons();
+}
+
+function renderContractors(){
+  const search=(document.getElementById("contractorSearch").value||"").toLowerCase().trim();
+  const spec=document.getElementById("specializationFilter").value;
+  const status=document.getElementById("contractorStatusFilter").value;
+  const rows=contractors().filter(c=>{
+    const hay=[c.name,c.companyName,c.code,c.phone,c.email,c.specialization].join(" ").toLowerCase();
+    return (!search||hay.includes(search))&&(!spec||c.specialization===spec)&&(!status||c.status===status);
+  });
+  const tbody=document.getElementById("contractorTable");
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7"><div class="empty">No contractors found. Add a contractor to get started.</div></td></tr>';return}
+  tbody.innerHTML=rows.map(c=>{
+    const count=contracts().filter(k=>k.contractorId===c.id).length;
+    return `<tr>
+      <td class="primary-cell"><strong>${esc(contractorName(c))}</strong><small>${esc(c.code||c.id)}</small></td>
+      <td>${esc(c.contactPerson||"—")}<br><small>${esc(c.phone||"")}</small></td>
+      <td>${esc(c.specialization||"—")}</td>
+      <td class="rating">★ ${Number(c.rating||0).toFixed(1)} / 5</td>
+      <td>${count}</td>
+      <td><span class="badge ${statusClass(c.status)}">${esc(c.status)}</span></td>
+      <td><div class="actions">
+        <button class="icon-btn" title="View" onclick="viewContractor('${c.id}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Edit" onclick="openContractorForm('${c.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteContractor('${c.id}')"><i data-lucide="trash-2"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+  lucide.createIcons();
+}
+
+function renderContracts(){
+  const search=(document.getElementById("contractSearch").value||"").toLowerCase().trim();
+  const status=document.getElementById("contractStatusFilter").value;
+  const type=document.getElementById("contractTypeFilter").value;
+  const rows=contracts().filter(k=>{
+    const hay=[k.reference,k.contractorName,k.projectName,k.type].join(" ").toLowerCase();
+    return (!search||hay.includes(search))&&(!status||k.status===status)&&(!type||k.type===type);
+  });
+  const tbody=document.getElementById("contractTable");
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="8"><div class="empty">No contracts found.</div></td></tr>';return}
+  tbody.innerHTML=rows.map(k=>`<tr>
+    <td class="primary-cell"><strong>${esc(k.reference)}</strong><small>${esc(k.title||"Contract")}</small></td>
+    <td>${esc(k.contractorName)}</td>
+    <td>${esc(k.projectName||"—")}</td>
+    <td>${esc(k.type)}</td>
+    <td><strong>${money(k.value)}</strong></td>
+    <td>${date(k.startDate)}<br><small>to ${date(k.endDate)}</small></td>
+    <td><span class="badge ${statusClass(k.status)}">${esc(k.status)}</span></td>
+    <td><div class="actions">
+      <button class="icon-btn" title="View" onclick="viewContract(' ${k.id}'.trim())"><i data-lucide="eye"></i></button>
+      <button class="icon-btn" title="Edit" onclick="openContractForm('${k.id}')"><i data-lucide="pencil"></i></button>
+      <button class="icon-btn" title="Delete" onclick="deleteContract('${k.id}')"><i data-lucide="trash-2"></i></button>
+    </div></td>
+  </tr>`).join("");
+  lucide.createIcons();
+}
+
+function renderBills(){
+  const search=(document.getElementById("billSearch").value||"").toLowerCase().trim();
+  const status=document.getElementById("billStatusFilter").value;
+  const contractorId=document.getElementById("billContractorFilter").value;
+  const rows=bills().filter(b=>{
+    const hay=[b.reference,b.contractorName,b.projectName,b.workOrderReference].join(" ").toLowerCase();
+    return (!search||hay.includes(search))&&(!status||b.status===status)&&(!contractorId||b.contractorId===contractorId);
+  });
+  const tbody=document.getElementById("billTable");
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="8"><div class="empty">No measurement bills found.</div></td></tr>';return}
+  tbody.innerHTML=rows.map(b=>`<tr>
+    <td class="primary-cell"><strong>${esc(b.reference)}</strong><small>${esc(b.billType||"Measurement Bill")}</small></td>
+    <td>${esc(b.contractorName)}</td>
+    <td>${esc(b.workOrderReference||"—")}</td>
+    <td>${esc(b.projectName||"—")}</td>
+    <td><strong>${money(b.amount)}</strong></td>
+    <td>${date(b.billDate)}</td>
+    <td><span class="badge ${statusClass(b.status)}">${esc(b.status)}</span></td>
+    <td><div class="actions">
+      <button class="icon-btn" title="View" onclick="viewBill('${b.id}')"><i data-lucide="eye"></i></button>
+      ${["Draft","Submitted"].includes(b.status)?`<button class="icon-btn" title="Review" onclick="reviewBill('${b.id}')"><i data-lucide="clipboard-check"></i></button>`:""}
+      <button class="icon-btn" title="Delete" onclick="deleteBill('${b.id}')"><i data-lucide="trash-2"></i></button>
+    </div></td>
+  </tr>`).join("");
+  lucide.createIcons();
+}
+
+function renderPerformance(){
+  const tbody=document.getElementById("performanceTable");
+  const rows=contractors();
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty">No contractor performance data available.</div></td></tr>';return}
+  tbody.innerHTML=rows.map(c=>{
+    const assigned=contractorWorkOrders(c.id);
+    const completed=assigned.filter(isWorkCompleted).length;
+    const rate=assigned.length?Math.round(completed/assigned.length*100):0;
+    const billCount=bills().filter(b=>b.contractorId===c.id).length;
+    return `<tr>
+      <td class="primary-cell"><strong>${esc(contractorName(c))}</strong><small>${esc(c.code||c.id)}</small></td>
+      <td>${assigned.length}</td><td>${completed}</td>
+      <td>${rate}%</td><td>${billCount}</td>
+      <td class="rating">★ ${Number(c.rating||0).toFixed(1)} / 5</td>
+    </tr>`;
+  }).join("");
+}
+
+function showModal(title,html){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modalBackdrop").classList.add("show");
+  lucide.createIcons();
+}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("show")}
+function projectOptions(selected=""){
+  return '<option value="">Select Project</option>'+projects().map(p=>{
+    const id=String(p.id??p._id??p.projectId??"");
+    return `<option value="${esc(id)}" ${id===String(selected)?"selected":""}>${esc(projectName(p))}</option>`;
+  }).join("");
+}
+function contractorOptions(selected=""){
+  return '<option value="">Select Contractor</option>'+contractors().map(c=>
+    `<option value="${esc(c.id)}" ${c.id===selected?"selected":""}>${esc(contractorName(c))}</option>`
+  ).join("");
+}
+function contractOptions(contractorId="",selected=""){
+  return '<option value="">No contract selected</option>'+contracts().filter(k=>!contractorId||k.contractorId===contractorId).map(k=>
+    `<option value="${esc(k.id)}" ${k.id===selected?"selected":""}>${esc(k.reference)} — ${esc(k.projectName||"")}</option>`
+  ).join("");
+}
+
+function openContractorForm(id=""){
+  const old=getContractor(id)||{};
+  showModal(id?"Edit Contractor":"Add Contractor",`
+    <form id="contractorForm">
+      <div class="form-grid">
+        <div class="field"><label>Contractor / Company Name *</label><input name="companyName" required value="${esc(old.companyName||old.name||"")}"></div>
+        <div class="field"><label>Contractor Code</label><input name="code" value="${esc(old.code||"")}" placeholder="e.g. CON-001"></div>
+        <div class="field"><label>Business Type</label><select name="businessType">
+          ${["Individual","Proprietorship","Partnership","Private Limited","Other"].map(x=>`<option ${old.businessType===x?"selected":""}>${x}</option>`).join("")}
+        </select></div>
+        <div class="field"><label>Specialization *</label><select name="specialization" required>
+          ${["Civil Construction","Structural Work","Electrical","Plumbing","MEP","Painting","Tiles & Finishing","Earthwork","Interior","Land Development","Other"].map(x=>`<option ${old.specialization===x?"selected":""}>${x}</option>`).join("")}
+        </select></div>
+        <div class="field"><label>Contact Person</label><input name="contactPerson" value="${esc(old.contactPerson||"")}"></div>
+        <div class="field"><label>Designation</label><input name="designation" value="${esc(old.designation||"")}"></div>
+        <div class="field"><label>Phone *</label><input name="phone" required value="${esc(old.phone||"")}"></div>
+        <div class="field"><label>Email</label><input name="email" type="email" value="${esc(old.email||"")}"></div>
+        <div class="field"><label>Trade License</label><input name="tradeLicense" value="${esc(old.tradeLicense||"")}"></div>
+        <div class="field"><label>VAT / BIN</label><input name="vatBin" value="${esc(old.vatBin||"")}"></div>
+        <div class="field"><label>TIN</label><input name="tin" value="${esc(old.tin||"")}"></div>
+        <div class="field"><label>Rating (1–5)</label><input name="rating" type="number" min="1" max="5" step=".1" value="${esc(old.rating??3)}"></div>
+        <div class="field"><label>Status</label><select name="status">${["Active","Inactive","Blacklisted"].map(x=>`<option ${old.status===x?"selected":(!old.status&&x==="Active")?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div class="field"><label>Address</label><input name="address" value="${esc(old.address||"")}"></div>
+        <div class="field full"><label>Notes</label><textarea name="notes">${esc(old.notes||"")}</textarea></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save Contractor</button></div>
+    </form>
+  `);
+  document.getElementById("contractorForm").onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target).entries());
+    const list=contractors();
+    const record={
+      ...old,...data,
+      id:old.id||uid("CON"),
+      name:data.companyName,
+      rating:Math.max(1,Math.min(5,Number(data.rating)||3)),
+      createdAt:old.createdAt||new Date().toISOString(),
+      updatedAt:new Date().toISOString()
+    };
+    if(old.id)list[list.findIndex(x=>x.id===old.id)]=record;else list.unshift(record);
+    write(KEY.contractors,list);
+    audit(old.id?"Updated":"Created",record,`${contractorName(record)} ${old.id?"updated":"registered"}`);
+    closeModal();refreshDropdowns();renderAll();
+  };
+}
+
+function viewContractor(id){
+  const c=getContractor(id);if(!c)return;
+  const assigned=contractorWorkOrders(id);
+  const completed=assigned.filter(isWorkCompleted).length;
+  const html=`
+    <div class="primary-cell"><strong style="font-size:18px">${esc(contractorName(c))}</strong><small>${esc(c.code||c.id)}</small></div>
+    <div class="detail-grid">
+      ${detail("Specialization",c.specialization)}
+      ${detail("Business Type",c.businessType)}
+      ${detail("Contact Person",c.contactPerson)}
+      ${detail("Phone",c.phone)}
+      ${detail("Email",c.email)}
+      ${detail("Address",c.address)}
+      ${detail("Trade License",c.tradeLicense)}
+      ${detail("VAT / BIN",c.vatBin)}
+      ${detail("TIN",c.tin)}
+      ${detail("Rating",Number(c.rating||0).toFixed(1)+" / 5")}
+      ${detail("Status",c.status)}
+      ${detail("Assigned Work Orders",assigned.length)}
+      ${detail("Completed Work Orders",completed)}
+      ${detail("Registered Contracts",contracts().filter(k=>k.contractorId===id).length)}
+    </div>
+    <div class="field" style="margin-top:15px"><label>Notes</label><div>${esc(c.notes||"No notes")}</div></div>
+  `;
+  showModal("Contractor Profile",html);
+}
+function detail(label,value){return `<div class="detail-item"><label>${esc(label)}</label><strong>${esc(value||"—")}</strong></div>`}
+
+function deleteContractor(id){
+  const c=getContractor(id);if(!c)return;
+  const hasContracts=contracts().some(k=>k.contractorId===id);
+  const hasBills=bills().some(b=>b.contractorId===id);
+  if(hasContracts||hasBills)return alert("This contractor has linked contracts or measurement bills. Change the contractor status to Inactive instead of deleting.");
+  if(!confirm(`Delete ${contractorName(c)}?`))return;
+  write(KEY.contractors,contractors().filter(x=>x.id!==id));
+  audit("Deleted",c,`${contractorName(c)} deleted`);
+  refreshDropdowns();renderAll();
+}
+
+function openContractForm(id=""){
+  const old=contracts().find(k=>k.id===id)||{};
+  showModal(id?"Edit Contract":"Add Contract",`
+    <form id="contractForm">
+      <div class="form-grid">
+        <div class="field"><label>Contractor *</label><select name="contractorId" required>${contractorOptions(old.contractorId||"")}</select></div>
+        <div class="field"><label>Contract Reference *</label><input name="reference" required value="${esc(old.reference||"")}" placeholder="e.g. CTR-2026-001"></div>
+        <div class="field full"><label>Contract Title *</label><input name="title" required value="${esc(old.title||"")}" placeholder="e.g. Structural Work - Tower A"></div>
+        <div class="field"><label>Project</label><select name="projectId">${projectOptions(old.projectId||"")}</select></div>
+        <div class="field"><label>Contract Type</label><select name="type">${["Labour","Work Package","Subcontract","Supply & Installation","Other"].map(x=>`<option ${old.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div class="field"><label>Contract Value (BDT) *</label><input name="value" type="number" min="0" step=".01" required value="${esc(old.value??"")}"></div>
+        <div class="field"><label>Payment Terms</label><input name="paymentTerms" value="${esc(old.paymentTerms||"")}"></div>
+        <div class="field"><label>Start Date *</label><input name="startDate" type="date" required value="${esc(old.startDate||"")}"></div>
+        <div class="field"><label>End Date *</label><input name="endDate" type="date" required value="${esc(old.endDate||"")}"></div>
+        <div class="field"><label>Status</label><select name="status">${["Draft","Active","Completed","Terminated"].map(x=>`<option ${old.status===x?"selected":(!old.status&&x==="Draft")?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div class="field full"><label>Scope / Terms</label><textarea name="terms">${esc(old.terms||"")}</textarea></div>
+        <div class="field full"><label>Document Vault Reference</label><input name="documentRef" value="${esc(old.documentRef||"")}" placeholder="Vault document ID or reference"></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save Contract</button></div>
+    </form>
+  `);
+  document.getElementById("contractForm").onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target).entries());
+    if(data.endDate<data.startDate)return alert("Contract end date cannot be before start date.");
+    const contractor=getContractor(data.contractorId);
+    if(!contractor)return alert("Select a valid contractor.");
+    const project=getProject(data.projectId);
+    const list=contracts();
+    const record={
+      ...old,...data,
+      id:old.id||uid("CTR"),
+      contractorName:contractorName(contractor),
+      projectName:project?projectName(project):"",
+      value:Number(data.value)||0,
+      createdAt:old.createdAt||new Date().toISOString(),
+      updatedAt:new Date().toISOString()
+    };
+    if(old.id)list[list.findIndex(x=>x.id===old.id)]=record;else list.unshift(record);
+    write(KEY.contracts,list);
+    audit(old.id?"Updated":"Created",record,`Contract ${record.reference} ${old.id?"updated":"created"}`);
+    closeModal();renderAll();
+  };
+}
+function viewContract(id){
+  const k=contracts().find(x=>x.id===id);if(!k)return;
+  showModal("Contract Details",`
+    <div class="primary-cell"><strong style="font-size:18px">${esc(k.reference)}</strong><small>${esc(k.title)}</small></div>
+    <div class="detail-grid">
+      ${detail("Contractor",k.contractorName)}
+      ${detail("Project",k.projectName)}
+      ${detail("Contract Type",k.type)}
+      ${detail("Contract Value",money(k.value))}
+      ${detail("Start Date",date(k.startDate))}
+      ${detail("End Date",date(k.endDate))}
+      ${detail("Payment Terms",k.paymentTerms)}
+      ${detail("Status",k.status)}
+      ${detail("Vault Reference",k.documentRef)}
+    </div>
+    <div class="field" style="margin-top:15px"><label>Scope / Terms</label><div>${esc(k.terms||"—")}</div></div>
+  `);
+}
+function deleteContract(id){
+  const k=contracts().find(x=>x.id===id);if(!k)return;
+  if(bills().some(b=>b.contractId===id))return alert("This contract has linked measurement bills and cannot be deleted.");
+  if(!confirm(`Delete contract ${k.reference}?`))return;
+  write(KEY.contracts,contracts().filter(x=>x.id!==id));
+  audit("Deleted",k,`Contract ${k.reference} deleted`);
+  renderAll();
+}
+
+function openBillForm(){
+  if(!contractors().length)return alert("Add a contractor before creating a measurement bill.");
+  showModal("Create Measurement Bill",`
+    <form id="billForm">
+      <div class="form-grid">
+        <div class="field"><label>Bill Reference *</label><input name="reference" required value="MB-${new Date().getFullYear()}-${String(bills().length+1).padStart(4,"0")}"></div>
+        <div class="field"><label>Bill Date *</label><input name="billDate" type="date" required value="${today()}"></div>
+        <div class="field"><label>Contractor *</label><select name="contractorId" id="billContractor" required>${contractorOptions()}</select></div>
+        <div class="field"><label>Contract</label><select name="contractId" id="billContract">${contractOptions()}</select></div>
+        <div class="field"><label>Work Order</label><select name="workOrderId" id="billWorkOrder"><option value="">Select Work Order (optional)</option></select></div>
+        <div class="field"><label>Project</label><select name="projectId" id="billProject">${projectOptions()}</select></div>
+        <div class="field"><label>Work Description *</label><input name="description" required placeholder="e.g. Concrete casting - Level 3"></div>
+        <div class="field"><label>Measurement Unit</label><select name="unit">${["SFT","CFT","RFT","SQM","CBM","KG","MT","Nos","Day","LS"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+        <div class="field"><label>Measured Quantity *</label><input name="quantity" type="number" min="0.001" step=".001" required id="billQty"></div>
+        <div class="field"><label>Rate (BDT) *</label><input name="rate" type="number" min="0" step=".01" required id="billRate"></div>
+        <div class="field"><label>Bill Amount (BDT)</label><input id="billAmount" readonly></div>
+        <div class="field"><label>Bill Period</label><input name="billPeriod" placeholder="e.g. December 2026"></div>
+        <div class="field full"><label>Measurement Notes</label><textarea name="notes"></textarea></div>
+        <div class="field full"><label>Supporting Document / Vault Reference</label><input name="documentRef" placeholder="Document Vault reference"></div>
+      </div>
+      <p class="help">Amount is calculated as measured quantity × rate. This demo records the measurement; it does not validate engineering measurements or execute payment.</p>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save Draft Bill</button></div>
+    </form>
+  `);
+
+  const form=document.getElementById("billForm");
+  const contractorSelect=document.getElementById("billContractor");
+  const contractSelect=document.getElementById("billContract");
+  const woSelect=document.getElementById("billWorkOrder");
+  const projectSelect=document.getElementById("billProject");
+  function refreshBillLinks(){
+    const contractorId=contractorSelect.value;
+    contractSelect.innerHTML=contractOptions(contractorId);
+    const assigned=contractorWorkOrders(contractorId);
+    woSelect.innerHTML='<option value="">Select Work Order (optional)</option>'+assigned.map(w=>
+      `<option value="${esc(w.id||w._id)}">${esc(workOrderRef(w))} — ${esc(w.title||w.taskName||w.description||"Work Order")}</option>`
+    ).join("");
+  }
+  contractorSelect.addEventListener("change",refreshBillLinks);
+  contractSelect.addEventListener("change",()=>{
+    const k=contracts().find(x=>x.id===contractSelect.value);
+    if(k&&k.projectId)projectSelect.value=k.projectId;
+  });
+  woSelect.addEventListener("change",()=>{
+    const w=workOrders().find(x=>String(x.id||x._id)===woSelect.value);
+    if(w){
+      const pId=w.projectId||w.project?.id||"";
+      if(pId)projectSelect.value=pId;
+    }
+  });
+  const updateAmount=()=>{
+    const amount=(Number(document.getElementById("billQty").value)||0)*(Number(document.getElementById("billRate").value)||0);
+    document.getElementById("billAmount").value=amount.toFixed(2);
+  };
+  document.getElementById("billQty").addEventListener("input",updateAmount);
+  document.getElementById("billRate").addEventListener("input",updateAmount);
+
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(form).entries());
+    const contractor=getContractor(data.contractorId);
+    if(!contractor)return alert("Select a contractor.");
+    const qty=Number(data.quantity),rate=Number(data.rate);
+    if(qty<=0||rate<0)return alert("Enter a valid quantity and rate.");
+    if(bills().some(b=>b.reference.toLowerCase()===data.reference.trim().toLowerCase()))return alert("This bill reference already exists.");
+    const contract=contracts().find(k=>k.id===data.contractId);
+    const project=getProject(data.projectId);
+    const wo=workOrders().find(w=>String(w.id||w._id)===data.workOrderId);
+    const record={
+      ...data,
+      id:uid("MB"),
+      contractorName:contractorName(contractor),
+      contractReference:contract?.reference||"",
+      workOrderReference:workOrderRef(wo),
+      projectName:project?projectName(project):(wo?.projectName||""),
+      quantity:qty,rate,amount:qty*rate,
+      status:"Draft",
+      createdAt:new Date().toISOString(),
+      updatedAt:new Date().toISOString(),
+      history:[{status:"Draft",date:new Date().toISOString(),by:"Demo User",remarks:"Bill created"}]
+    };
+    const all=bills();all.unshift(record);write(KEY.bills,all);
+    audit("Created",record,`Measurement bill ${record.reference} created for ${record.contractorName}`);
+    closeModal();renderAll();
+  };
+}
+
+function viewBill(id){
+  const b=bills().find(x=>x.id===id);if(!b)return;
+  showModal("Measurement Bill Details",`
+    <div class="primary-cell"><strong style="font-size:18px">${esc(b.reference)}</strong><small>${esc(b.status)}</small></div>
+    <div class="detail-grid">
+      ${detail("Contractor",b.contractorName)}
+      ${detail("Contract",b.contractReference)}
+      ${detail("Work Order",b.workOrderReference)}
+      ${detail("Project",b.projectName)}
+      ${detail("Bill Date",date(b.billDate))}
+      ${detail("Bill Period",b.billPeriod)}
+      ${detail("Description",b.description)}
+      ${detail("Measured Quantity",`${b.quantity} ${b.unit}`)}
+      ${detail("Rate",money(b.rate))}
+      ${detail("Total Amount",money(b.amount))}
+      ${detail("Document Reference",b.documentRef)}
+    </div>
+    <div class="field" style="margin-top:15px"><label>Measurement Notes</label><div>${esc(b.notes||"—")}</div></div>
+    <div class="field" style="margin-top:15px"><label>History</label>
+      ${(b.history||[]).map(h=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">${esc(h.status)} — ${esc(h.remarks||"")} <small style="color:#888">${new Date(h.date).toLocaleString()}</small></div>`).join("")}
+    </div>
+  `);
+}
+
+function reviewBill(id){
+  const b=bills().find(x=>x.id===id);if(!b)return;
+  const action=prompt("Enter action: APPROVE or REJECT");
+  if(!action)return;
+  const decision=action.trim().toUpperCase();
+  if(!["APPROVE","REJECT"].includes(decision))return alert("Enter APPROVE or REJECT.");
+  const remarks=prompt("Enter review remarks:");
+  if(remarks===null)return;
+  const next=decision==="APPROVE"?"Approved":"Rejected";
+  if(!remarks.trim())return alert("Please enter review remarks.");
+  b.status=next;
+  b.updatedAt=new Date().toISOString();
+  b.history=b.history||[];
+  b.history.push({status:next,date:new Date().toISOString(),by:"Demo Reviewer",remarks:remarks.trim()});
+  write(KEY.bills,bills());
+  audit(next,b,`Measurement bill ${b.reference} ${next.toLowerCase()}`);
+  renderAll();
+}
+function deleteBill(id){
+  const b=bills().find(x=>x.id===id);if(!b)return;
+  if(["Approved","Paid"].includes(b.status))return alert("Approved or paid bills cannot be deleted. Keep them for audit history.");
+  if(!confirm(`Delete measurement bill ${b.reference}?`))return;
+  write(KEY.bills,bills().filter(x=>x.id!==id));
+  audit("Deleted",b,`Measurement bill ${b.reference} deleted`);
+  renderAll();
+}
+
+function exportCSV(){
+  const data=currentTab==="contractors"?contractors():currentTab==="contracts"?contracts():bills();
+  if(!data.length)return alert("No records to export.");
+  let headers,rows;
+  if(currentTab==="contractors"){
+    headers=["ID","Code","Company Name","Specialization","Contact Person","Phone","Email","Trade License","VAT/BIN","TIN","Rating","Status"];
+    rows=data.map(c=>[c.id,c.code,contractorName(c),c.specialization,c.contactPerson,c.phone,c.email,c.tradeLicense,c.vatBin,c.tin,c.rating,c.status]);
+  }else if(currentTab==="contracts"){
+    headers=["ID","Reference","Title","Contractor","Project","Type","Value","Start Date","End Date","Status"];
+    rows=data.map(k=>[k.id,k.reference,k.title,k.contractorName,k.projectName,k.type,k.value,k.startDate,k.endDate,k.status]);
+  }else{
+    headers=["ID","Reference","Contractor","Work Order","Project","Description","Quantity","Unit","Rate","Amount","Bill Date","Status"];
+    rows=data.map(b=>[b.id,b.reference,b.contractorName,b.workOrderReference,b.projectName,b.description,b.quantity,b.unit,b.rate,b.amount,b.billDate,b.status]);
+  }
+  const csv=[headers,...rows].map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=`contractor-${currentTab}.csv`;a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("modalBackdrop").addEventListener("click",e=>{
+  if(e.target.id==="modalBackdrop")closeModal();
+});
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

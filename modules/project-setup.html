@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Setup | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--primary:#F3000E;--dark-red:#600D07;--white:#fff;--bg:#f7f7f8;--text:#242424;--muted:#777;--border:#e9e9e9;--green:#16834a;--orange:#b87512;--red-bg:#fff0f0;--green-bg:#eaf8ef;--orange-bg:#fff6e7}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1550px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{color:var(--primary);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:25px;margin:6px 0;letter-spacing:-.5px}
+.subtitle{margin:0;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-weight:650}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--dark-red);border-color:var(--dark-red);color:#fff}
+.btn-small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:12px}
+.stat{padding:17px}
+.stat-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:34px;height:34px;border-radius:9px;background:#fff0f0;color:var(--primary);display:grid;place-items:center}
+.stat-value{font-size:22px;font-weight:800;margin:12px 0 5px}
+.stat-note{font-size:11px;color:var(--muted)}
+.panel{padding:19px;margin-bottom:17px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-title h2{font-size:16px;margin:0}
+.panel-title p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11px;font-weight:750;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #dedede;border-radius:7px;background:#fff;outline:none;color:var(--text)}
+.field textarea{min-height:75px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{background:#fafafa;color:#666;font-size:10px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:12px 11px;white-space:nowrap}
+td{padding:12px 11px;border-top:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+tr:hover td{background:#fffafa}
+.project-name{font-weight:750;color:#222}
+.project-code{font-size:10px;color:var(--muted);margin-top:4px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:750;white-space:nowrap}
+.status-active{color:var(--green);background:var(--green-bg)}
+.status-planning{color:var(--orange);background:var(--orange-bg)}
+.status-onhold{color:var(--primary);background:var(--red-bg)}
+.status-completed{color:#555;background:#eee}
+.status-cancelled{color:#777;background:#f1f1f1}
+.row-actions{display:flex;gap:5px;white-space:nowrap}
+.icon-btn{width:30px;height:30px;border:1px solid var(--border);background:#fff;border-radius:6px;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--primary);border-color:var(--primary)}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:13px}
+.modal-header{padding:18px 21px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-header h2{font-size:17px;margin:0}
+.close-btn{border:0;background:#f4f4f4;width:32px;height:32px;border-radius:7px}
+.modal-body{padding:20px}
+.modal-footer{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:#fff}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.form-grid .full{grid-column:1/-1}
+.form-section{grid-column:1/-1;border-bottom:1px solid var(--border);padding:7px 0 9px;margin-top:7px;font-size:12px;font-weight:800;color:var(--dark-red)}
+.dynamic-list{display:flex;flex-direction:column;gap:8px}
+.dynamic-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.dynamic-row input,.dynamic-row select{width:100%;padding:9px;border:1px solid #dedede;border-radius:7px;min-width:0}
+.remove-row{width:34px;height:34px;border:1px solid var(--border);background:#fff;border-radius:7px;color:var(--primary)}
+.add-row{margin-top:9px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.detail-item{padding:12px;background:#fafafa;border-radius:8px;min-width:0}
+.detail-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.detail-item strong{font-size:12px;overflow-wrap:anywhere}
+.detail-section{margin-top:19px}
+.detail-section h3{font-size:13px;margin:0 0 10px}
+.chip-list{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:11px;background:#f2f2f2;border-radius:20px;padding:6px 9px}
+.progress-track{height:7px;background:#eee;border-radius:10px;overflow:hidden;margin-top:7px}
+.progress-fill{height:100%;background:var(--primary);border-radius:10px}
+.notice{padding:12px 14px;background:#fff6e7;color:#80520c;border-radius:8px;font-size:11px;line-height:1.55;margin-bottom:15px}
+.footer-note{text-align:center;color:#999;font-size:10px;padding:10px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page{padding:16px 11px}h1{font-size:21px}.panel{padding:13px}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:18px}.filters,.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.detail-grid{grid-template-columns:repeat(2,1fr)}.dynamic-row{grid-template-columns:1fr 1fr auto}.modal-body{padding:14px}}
+@media print{body{background:#fff}.page{padding:0}.actions,.filters,.row-actions,.footer-note{display:none!important}.panel,.stat{box-shadow:none}.modal-backdrop{display:none!important}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Project Management · Phase 6</div>
+      <h1>Project Setup</h1>
+      <p class="subtitle">Manage project information, land details, approvals, phases and timelines.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportProjects()"><i data-lucide="download" size="16"></i> Export CSV</button>
+      <button class="btn btn-primary" onclick="openCreate()"><i data-lucide="plus" size="16"></i> Add Project</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">Total Projects <span class="stat-icon"><i data-lucide="building-2" size="17"></i></span></div>
+      <div class="stat-value" id="totalProjects">0</div>
+      <div class="stat-note">All registered projects</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Active Projects <span class="stat-icon"><i data-lucide="activity" size="17"></i></span></div>
+      <div class="stat-value" id="activeProjects">0</div>
+      <div class="stat-note">Currently in progress</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total Land Area <span class="stat-icon"><i data-lucide="map" size="17"></i></span></div>
+      <div class="stat-value" id="totalLand">0</div>
+      <div class="stat-note">Combined registered land area</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total Towers / Blocks <span class="stat-icon"><i data-lucide="layers" size="17"></i></span></div>
+      <div class="stat-value" id="totalTowers">0</div>
+      <div class="stat-note">Across all projects</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <div>
+        <h2>Project Register</h2>
+        <p>Search, review and manage all real estate projects.</p>
+      </div>
+      <span class="status status-active" id="recordCount">0 Projects</span>
+    </div>
+    <div class="filters">
+      <div class="field">
+        <label>Search Projects</label>
+        <input id="searchInput" placeholder="Search project name, code or location..." oninput="renderTable()">
+      </div>
+      <div class="field">
+        <label>Project Type</label>
+        <select id="typeFilter" onchange="renderTable()">
+          <option value="">All Types</option>
+          <option value="Residential">Residential</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Land Development">Land Development</option>
+          <option value="Mixed Use">Mixed Use</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option>Planning</option><option>Active</option><option>On Hold</option><option>Completed</option><option>Cancelled</option>
+        </select>
+      </div>
+      <button class="btn" onclick="resetFilters()">Reset</button>
+    </div>
+    <div class="table-wrap" style="margin-top:17px">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th><th>Type</th><th>Location</th><th>Land Size</th><th>Timeline</th><th>Towers / Blocks</th><th>Phases</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="projectTable"></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="footer-note">Real Estate ERP · Project Setup · Demo data stored in this browser</div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-backdrop" id="projectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Project</h2>
+      <button class="close-btn" onclick="closeModal()"><i data-lucide="x" size="17"></i></button>
+    </div>
+    <form id="projectForm" onsubmit="saveProject(event)">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-section">Basic Information</div>
+          <div class="field"><label>Project Name *</label><input id="projectName" required placeholder="e.g. Green Valley Residency"></div>
+          <div class="field"><label>Project Code *</label><input id="projectCode" required placeholder="e.g. GVR-001"></div>
+          <div class="field">
+            <label>Project Type *</label>
+            <select id="projectType" required>
+              <option value="">Select Type</option><option>Residential</option><option>Commercial</option><option>Land Development</option><option>Mixed Use</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Project Status *</label>
+            <select id="projectStatus" required><option>Planning</option><option>Active</option><option>On Hold</option><option>Completed</option><option>Cancelled</option></select>
+          </div>
+          <div class="field full"><label>Project Location *</label><input id="projectLocation" required placeholder="Area, Road, City, District"></div>
+          <div class="field"><label>Land Size *</label><input id="landSize" type="number" min="0" step="any" required placeholder="e.g. 12.5"></div>
+          <div class="field">
+            <label>Land Size Unit</label>
+            <select id="landUnit"><option value="Katha">Katha</option><option value="Bigha">Bigha</option><option value="Acre">Acre</option><option value="Decimal">Decimal</option><option value="Square Feet">Square Feet</option></select>
+          </div>
+          <div class="field"><label>Land Ownership</label><select id="landOwnership"><option>Company Owned</option><option>Joint Venture</option><option>Third Party</option><option>Other</option></select></div>
+          <div class="field"><label>Land Deed / Reference No.</label><input id="landReference" placeholder="Deed or reference number"></div>
+
+          <div class="form-section">Project Timeline</div>
+          <div class="field"><label>Planned Start Date</label><input type="date" id="startDate"></div>
+          <div class="field"><label>Planned Completion Date</label><input type="date" id="endDate"></div>
+          <div class="field"><label>Actual Start Date</label><input type="date" id="actualStartDate"></div>
+          <div class="field"><label>Actual Completion Date</label><input type="date" id="actualEndDate"></div>
+
+          <div class="form-section">Approvals & Compliance</div>
+          <div class="field"><label>Approval Authority</label><input id="approvalAuthority" placeholder="e.g. RAJUK / CDA / Local Authority"></div>
+          <div class="field">
+            <label>Overall Approval Status</label>
+            <select id="approvalStatus"><option>Not Applied</option><option>Applied</option><option>Under Review</option><option>Partially Approved</option><option>Approved</option><option>Rejected</option></select>
+          </div>
+          <div class="field full"><label>Approval Notes / Reference</label><textarea id="approvalNotes" placeholder="Approval references, conditions or pending requirements..."></textarea></div>
+          <div class="form-section">Towers / Blocks</div>
+          <div class="field full">
+            <div id="towerList" class="dynamic-list"></div>
+            <button type="button" class="btn btn-small add-row" onclick="addTowerRow()"><i data-lucide="plus" size="14"></i> Add Tower / Block</button>
+          </div>
+
+          <div class="form-section">Project Phases</div>
+          <div class="field full">
+            <div id="phaseList" class="dynamic-list"></div>
+            <button type="button" class="btn btn-small add-row" onclick="addPhaseRow()"><i data-lucide="plus" size="14"></i> Add Phase</button>
+          </div>
+
+          <div class="form-section">Budget Heads</div>
+          <div class="field full">
+            <div id="budgetList" class="dynamic-list"></div>
+            <button type="button" class="btn btn-small add-row" onclick="addBudgetRow()"><i data-lucide="plus" size="14"></i> Add Budget Head</button>
+          </div>
+
+          <div class="form-section">Additional Information</div>
+          <div class="field full"><label>Project Description</label><textarea id="projectDescription" placeholder="Brief project description..."></textarea></div>
+          <div class="field full"><label>Internal Notes</label><textarea id="projectNotes" placeholder="Internal notes..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save" size="15"></i> Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Project Details</h2>
+      <button class="close-btn" onclick="closeDetail()"><i data-lucide="x" size="17"></i></button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeDetail()">Close</button>
+      <button class="btn btn-primary" id="detailEditButton">Edit Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROJECT_KEY = "estateERP_projects";
+const AUDIT_KEY = "estateERP_auditTrail";
+const $ = id => document.getElementById(id);
+let editingId = null;
+let activeDetailId = null;
+
+function uid(){return "PRJ-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7).toUpperCase()}
+function readArray(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value)?value:[];
+  }catch{return []}
+}
+function saveArray(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function getId(item){return String(item.id||item._id||item.projectId||"")}
+function projects(){return readArray(PROJECT_KEY)}
+function logAudit(action,record,description){
+  const logs=readArray(AUDIT_KEY);
+  logs.unshift({
+    id:uid(),module:"Project Setup",action,recordId:getId(record),
+    recordName:record.name||record.projectName||"",
+    description,createdAt:new Date().toISOString(),createdBy:"Demo User"
+  });
+  saveArray(AUDIT_KEY,logs);
+}
+function statusClass(status){
+  return ({
+    "Active":"status-active","Planning":"status-planning","On Hold":"status-onhold",
+    "Completed":"status-completed","Cancelled":"status-cancelled"
+  })[status]||"status-completed";
+}
+function fmtDate(date){
+  if(!date)return "—";
+  const d=new Date(date+"T00:00:00");
+  return isNaN(d)?esc(date):d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function getTowers(project){
+  return Array.isArray(project.towers)?project.towers:[];
+}
+function getPhases(project){
+  return Array.isArray(project.phases)?project.phases:[];
+}
+function getBudgets(project){
+  return Array.isArray(project.budgetHeads)?project.budgetHeads:[];
+}
+
+function renderStats(){
+  const list=projects();
+  const active=list.filter(p=>p.status==="Active").length;
+  const totalTowers=list.reduce((sum,p)=>sum+getTowers(p).length,0);
+  const landByUnit={};
+  list.forEach(p=>{
+    const unit=p.landUnit||"Katha";
+    landByUnit[unit]=(landByUnit[unit]||0)+Number(p.landSize||0);
+  });
+  const landSummary=Object.entries(landByUnit).map(([unit,total])=>`${total.toLocaleString("en-BD",{maximumFractionDigits:2})} ${unit}`).join(" · ")||"0";
+  $("totalProjects").textContent=list.length;
+  $("activeProjects").textContent=active;
+  $("totalLand").textContent=landSummary;
+  $("totalLand").style.fontSize=landSummary.length>16?"14px":"20px";
+  $("totalTowers").textContent=totalTowers;
+}
+function renderTable(){
+  const query=$("searchInput").value.toLowerCase().trim();
+  const type=$("typeFilter").value;
+  const status=$("statusFilter").value;
+  const list=projects().filter(p=>{
+    const text=[p.name,p.projectName,p.code,p.projectCode,p.location].join(" ").toLowerCase();
+    return (!query||text.includes(query))&&(!type||p.projectType===type)&&(!status||p.status===status);
+  });
+  $("recordCount").textContent=list.length+" Projects";
+  if(!list.length){
+    $("projectTable").innerHTML=`<tr><td colspan="9" class="empty">No projects found. Add a new project to get started.</td></tr>`;
+    return;
+  }
+  $("projectTable").innerHTML=list.map(p=>{
+    const id=getId(p);
+    const name=p.name||p.projectName||"Unnamed Project";
+    const code=p.code||p.projectCode||"—";
+    const towers=getTowers(p);
+    const phases=getPhases(p);
+    return `<tr>
+      <td><div class="project-name">${esc(name)}</div><div class="project-code">${esc(code)}</div></td>
+      <td>${esc(p.projectType||"—")}</td>
+      <td>${esc(p.location||"—")}</td>
+      <td>${Number(p.landSize||0).toLocaleString("en-BD")} ${esc(p.landUnit||"")}</td>
+      <td>${fmtDate(p.startDate)}<br><span class="muted">to ${fmtDate(p.endDate)}</span></td>
+      <td>${towers.length}</td>
+      <td>${phases.length}</td>
+      <td><span class="status ${statusClass(p.status)}">${esc(p.status||"Planning")}</span></td>
+      <td><div class="row-actions">
+        <button class="icon-btn" title="View" onclick="viewProject('${esc(id)}')"><i data-lucide="eye" size="15"></i></button>
+        <button class="icon-btn" title="Edit" onclick="openEdit('${esc(id)}')"><i data-lucide="pencil" size="15"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteProject('${esc(id)}')"><i data-lucide="trash-2" size="15"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+  lucide.createIcons();
+}
+function renderAll(){renderStats();renderTable();lucide.createIcons()}
+function resetFilters(){
+  $("searchInput").value="";
+  $("typeFilter").value="";
+  $("statusFilter").value="";
+  renderTable();
+}
+
+function addTowerRow(data={}){
+  const row=document.createElement("div");
+  row.className="dynamic-row";
+  row.innerHTML=`
+    <input class="tower-name" placeholder="Tower / Block name" value="${esc(data.name||"")}">
+    <input class="tower-code" placeholder="Code (optional)" value="${esc(data.code||"")}">
+    <button type="button" class="remove-row" title="Remove"><i data-lucide="x" size="15"></i></button>`;
+  row.querySelector(".remove-row").onclick=()=>row.remove();
+  $("towerList").appendChild(row);
+  lucide.createIcons();
+}
+function addPhaseRow(data={}){
+  const row=document.createElement("div");
+  row.className="dynamic-row";
+  row.innerHTML=`
+    <input class="phase-name" placeholder="Phase name" value="${esc(data.name||"")}">
+    <select class="phase-status">
+      ${["Not Started","In Progress","Completed","On Hold"].map(s=>`<option ${data.status===s?"selected":""}>${s}</option>`).join("")}
+    </select>
+    <button type="button" class="remove-row" title="Remove"><i data-lucide="x" size="15"></i></button>`;
+  row.querySelector(".remove-row").onclick=()=>row.remove();
+  $("phaseList").appendChild(row);
+  lucide.createIcons();
+}
+function addBudgetRow(data={}){
+  const row=document.createElement("div");
+  row.className="dynamic-row";
+  row.innerHTML=`
+    <input class="budget-name" placeholder="Budget head name" value="${esc(data.name||"")}">
+    <input class="budget-code" placeholder="Budget head code (optional)" value="${esc(data.code||"")}">
+    <button type="button" class="remove-row" title="Remove"><i data-lucide="x" size="15"></i></button>`;
+  row.querySelector(".remove-row").onclick=()=>row.remove();
+  $("budgetList").appendChild(row);
+  lucide.createIcons();
+}
+
+function resetForm(){
+  $("projectForm").reset();
+  $("towerList").innerHTML="";
+  $("phaseList").innerHTML="";
+  $("budgetList").innerHTML="";
+  $("landUnit").value="Katha";
+  $("landOwnership").value="Company Owned";
+  $("approvalStatus").value="Not Applied";
+  $("projectStatus").value="Planning";
+}
+function openCreate(){
+  editingId=null;
+  resetForm();
+  $("modalTitle").textContent="Add New Project";
+  addTowerRow();addPhaseRow();addBudgetRow();
+  $("projectModal").classList.add("show");
+  lucide.createIcons();
+}
+function openEdit(id){
+  const p=projects().find(x=>getId(x)===id);
+  if(!p)return alert("Project not found.");
+  editingId=id;
+  resetForm();
+  $("modalTitle").textContent="Edit Project";
+  $("projectName").value=p.name||p.projectName||"";
+  $("projectCode").value=p.code||p.projectCode||"";
+  $("projectType").value=p.projectType||"";
+  $("projectStatus").value=p.status||"Planning";
+  $("projectLocation").value=p.location||"";
+  $("landSize").value=p.landSize??"";
+  $("landUnit").value=p.landUnit||"Katha";
+  $("landOwnership").value=p.landOwnership||"Company Owned";
+  $("landReference").value=p.landReference||"";
+  $("startDate").value=p.startDate||"";
+  $("endDate").value=p.endDate||"";
+  $("actualStartDate").value=p.actualStartDate||"";
+  $("actualEndDate").value=p.actualEndDate||"";
+  $("approvalAuthority").value=p.approvalAuthority||"";
+  $("approvalStatus").value=p.approvalStatus||"Not Applied";
+  $("approvalNotes").value=p.approvalNotes||"";
+  $("projectDescription").value=p.description||"";
+  $("projectNotes").value=p.notes||"";
+  getTowers(p).forEach(addTowerRow);
+  getPhases(p).forEach(addPhaseRow);
+  getBudgets(p).forEach(addBudgetRow);
+  if(!getTowers(p).length)addTowerRow();
+  if(!getPhases(p).length)addPhaseRow();
+  if(!getBudgets(p).length)addBudgetRow();
+  $("projectModal").classList.add("show");
+  lucide.createIcons();
+}
+function closeModal(){$("projectModal").classList.remove("show")}
+
+function collectRows(selectorName,selectorCode,selectorStatus){
+  return [...document.querySelectorAll("#"+selectorName+" .dynamic-row")].map(row=>{
+    const name=row.querySelector(selectorCode==="tower-code"?".tower-name":selectorCode==="budget-code"?".budget-name":".phase-name")?.value.trim()||"";
+    const code=selectorCode?row.querySelector("."+selectorCode)?.value.trim()||"": "";
+    const status=selectorStatus?row.querySelector("."+selectorStatus)?.value||"Not Started":undefined;
+    if(!name)return null;
+    return {id:uid(),name,...(code?{code}:{}),...(status?{status}:{})};
+  }).filter(Boolean);
+}
+function saveProject(event){
+  event.preventDefault();
+  const list=projects();
+  const name=$("projectName").value.trim();
+  const code=$("projectCode").value.trim();
+  const duplicate=list.some(p=>(p.code||p.projectCode||"").toLowerCase()===code.toLowerCase()&&getId(p)!==editingId);
+  if(duplicate)return alert("This project code already exists. Please use a unique code.");
+  const old=editingId?list.find(p=>getId(p)===editingId):null;
+  const record={
+    ...(old||{}),
+    id:editingId||uid(),
+    name,
+    projectName:name,
+    code,
+    projectCode:code,
+    projectType:$("projectType").value,
+    status:$("projectStatus").value,
+    location:$("projectLocation").value.trim(),
+    landSize:Number($("landSize").value),
+    landUnit:$("landUnit").value,
+    landOwnership:$("landOwnership").value,
+    landReference:$("landReference").value.trim(),
+    startDate:$("startDate").value,
+    endDate:$("endDate").value,
+    actualStartDate:$("actualStartDate").value,
+    actualEndDate:$("actualEndDate").value,
+    approvalAuthority:$("approvalAuthority").value.trim(),
+    approvalStatus:$("approvalStatus").value,
+    approvalNotes:$("approvalNotes").value.trim(),
+    towers:collectRows("towerList","tower-code"),
+    phases:collectRows("phaseList",null,"phase-status"),
+    budgetHeads:collectRows("budgetList","budget-code"),
+    description:$("projectDescription").value.trim(),
+    notes:$("projectNotes").value.trim(),
+    createdAt:old?.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if(record.endDate&&record.startDate&&record.endDate<record.startDate){
+    return alert("Planned completion date cannot be earlier than planned start date.");
+  }
+  if(record.actualEndDate&&record.actualStartDate&&record.actualEndDate<record.actualStartDate){
+    return alert("Actual completion date cannot be earlier than actual start date.");
+  }
+  if(editingId){
+    const index=list.findIndex(p=>getId(p)===editingId);
+    if(index<0)return alert("Project not found.");
+    list[index]=record;
+    logAudit("Updated",record,"Project details updated.");
+  }else{
+    list.unshift(record);
+    logAudit("Created",record,"New project created.");
+  }
+  saveArray(PROJECT_KEY,list);
+  closeModal();
+  renderAll();
+}
+
+function deleteProject(id){
+  const list=projects();
+  const p=list.find(x=>getId(x)===id);
+  if(!p)return;
+  if(!confirm(`Delete project "${p.name||p.projectName}"? This may affect modules linked to this project. Only delete if it has not been used in other records.`))return;
+  saveArray(PROJECT_KEY,list.filter(x=>getId(x)!==id));
+  logAudit("Deleted",p,"Project record deleted from demo register.");
+  renderAll();
+}
+
+function viewProject(id){
+  const p=projects().find(x=>getId(x)===id);
+  if(!p)return;
+  activeDetailId=id;
+  const towers=getTowers(p);
+  const phases=getPhases(p);
+  const budgets=getBudgets(p);
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><small>Project Name</small><strong>${esc(p.name||p.projectName)}</strong></div>
+      <div class="detail-item"><small>Project Code</small><strong>${esc(p.code||p.projectCode)}</strong></div>
+      <div class="detail-item"><small>Project Type</small><strong>${esc(p.projectType||"—")}</strong></div>
+      <div class="detail-item"><small>Status</small><strong><span class="status ${statusClass(p.status)}">${esc(p.status||"Planning")}</span></strong></div>
+      <div class="detail-item"><small>Land Size</small><strong>${Number(p.landSize||0).toLocaleString("en-BD")} ${esc(p.landUnit||"")}</strong></div>
+      <div class="detail-item"><small>Land Ownership</small><strong>${esc(p.landOwnership||"—")}</strong></div>
+      <div class="detail-item"><small>Planned Start</small><strong>${fmtDate(p.startDate)}</strong></div>
+      <div class="detail-item"><small>Planned Completion</small><strong>${fmtDate(p.endDate)}</strong></div>
+      <div class="detail-item"><small>Actual Start</small><strong>${fmtDate(p.actualStartDate)}</strong></div>
+      <div class="detail-item"><small>Actual Completion</small><strong>${fmtDate(p.actualEndDate)}</strong></div>
+      <div class="detail-item"><small>Approval Authority</small><strong>${esc(p.approvalAuthority||"—")}</strong></div>
+      <div class="detail-item"><small>Approval Status</small><strong>${esc(p.approvalStatus||"Not Applied")}</strong></div>
+    </div>
+    <div class="detail-section"><h3>Location</h3><p>${esc(p.location||"—")}</p></div>
+    <div class="detail-section"><h3>Land Reference</h3><p>${esc(p.landReference||"—")}</p></div>
+    <div class="detail-section"><h3>Approval Notes</h3><p>${esc(p.approvalNotes||"—")}</p></div>
+    <div class="detail-section"><h3>Towers / Blocks (${towers.length})</h3><div class="chip-list">${towers.length?towers.map(t=>`<span class="chip">${esc(t.name)}${t.code?" · "+esc(t.code):""}</span>`).join(""):"<span class='muted'>No towers or blocks added.</span>"}</div></div>
+    <div class="detail-section"><h3>Project Phases (${phases.length})</h3><div class="chip-list">${phases.length?phases.map(x=>`<span class="chip">${esc(x.name)} · ${esc(x.status||"Not Started")}</span>`).join(""):"<span class='muted'>No phases added.</span>"}</div></div>
+    <div class="detail-section"><h3>Budget Heads (${budgets.length})</h3><div class="chip-list">${budgets.length?budgets.map(x=>`<span class="chip">${esc(x.name)}${x.code?" · "+esc(x.code):""}</span>`).join(""):"<span class='muted'>No budget heads added.</span>"}</div></div>
+    <div class="detail-section"><h3>Description</h3><p>${esc(p.description||"—")}</p></div>
+    <div class="detail-section"><h3>Internal Notes</h3><p>${esc(p.notes||"—")}</p></div>`;
+  $("detailEditButton").onclick=()=>{closeDetail();openEdit(id)};
+  $("detailModal").classList.add("show");
+  lucide.createIcons();
+}
+function closeDetail(){$("detailModal").classList.remove("show")}
+
+function exportProjects(){
+  const rows=[["Project Code","Project Name","Type","Location","Land Size","Land Unit","Ownership","Status","Planned Start","Planned Completion","Actual Start","Actual Completion","Approval Authority","Approval Status","Towers","Phases","Budget Heads"]];
+  projects().forEach(p=>{
+    rows.push([
+      p.code||p.projectCode,p.name||p.projectName,p.projectType,p.location,p.landSize,p.landUnit,p.landOwnership,p.status,
+      p.startDate,p.endDate,p.actualStartDate,p.actualEndDate,p.approvalAuthority,p.approvalStatus,
+      getTowers(p).map(x=>x.name).join("; "),getPhases(p).map(x=>x.name).join("; "),getBudgets(p).map(x=>x.name).join("; ")
+    ]);
+  });
+  const csv=rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="project-register.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("projectModal").addEventListener("click",e=>{if(e.target===$("projectModal"))closeModal()});
+$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetail()});
+
+renderAll();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

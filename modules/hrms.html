@@ -1,0 +1,871 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Employee Master | Estate ERP</title><script src="https://unpkg.com/lucide@latest"></script><style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #F3000E;
+            --dark-red: #600D07;
+            --white: #FFFFFF;
+            --background: #F6F6F7;
+            --border: #E5E5E5;
+            --text: #252A34;
+            --muted: #858B96;
+
+            --sidebar-width: 260px;
+            --navbar-height: 72px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        button, a {
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        .navbar {
+            height: var(--navbar-height);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            width: 220px;
+            border-right: 1px solid var(--border);
+        }
+
+        .brand h2 {
+            color: var(--primary);
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.7px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .page-info h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .page-info p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .icon-button {
+            position: relative;
+            background: transparent;
+            border: none;
+            color: #525966;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+        }
+
+        .icon-button svg {
+            width: 19px;
+            height: 19px;
+            stroke-width: 1.8;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            height: 7px;
+            width: 7px;
+            background: var(--primary);
+            border: 1px solid white;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 1px solid var(--border);
+            padding-left: 18px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            background: #FCEBEC;
+            color: var(--dark-red);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .profile-details h4 {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .profile-details p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .profile-chevron {
+            width: 15px;
+            color: var(--muted);
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            position: fixed;
+            top: var(--navbar-height);
+            bottom: 0;
+            left: 0;
+            z-index: 90;
+
+            background: var(--white);
+            border-right: 1px solid var(--border);
+
+            display: flex;
+            flex-direction: column;
+
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+        }
+
+        .sidebar-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb {
+            background: #DADCE0;
+        }
+
+        .dashboard-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+
+            text-decoration: none;
+            color: #525B69;
+            font-weight: 500;
+
+            margin-bottom: 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .dashboard-link:hover {
+            background: #F8F8F8;
+        }
+
+        .dashboard-link.active {
+            background: #FFF1F1;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar svg {
+            width: 17px;
+            height: 17px;
+            stroke-width: 1.8;
+            flex-shrink: 0;
+        }
+
+        .menu-label {
+            font-size: 10px;
+            color: #A0A4AD;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 10px 13px;
+        }
+
+        .menu-group {
+            margin-bottom: 3px;
+        }
+
+        .menu-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 11px 13px;
+            color: #424B59;
+
+            cursor: pointer;
+            list-style: none;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .menu-heading::-webkit-details-marker {
+            display: none;
+        }
+
+        .menu-heading:hover {
+            background: #F7F7F8;
+            color: var(--primary);
+        }
+
+        .menu-heading .arrow {
+            margin-left: auto;
+            width: 14px;
+            height: 14px;
+            color: #A0A4AD;
+            transition: transform 0.2s;
+        }
+
+        details[open] .arrow {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            margin: 3px 0 9px 21px;
+            padding-left: 12px;
+            border-left: 1px solid #E7E7E7;
+        }
+
+        .submenu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin: 2px 0;
+
+            color: #737B89;
+            text-decoration: none;
+            font-size: 12px;
+
+            border-left: 2px solid transparent;
+        }
+
+        .submenu a:hover {
+            color: var(--primary);
+            background: #FFF5F5;
+        }
+
+        .submenu a.active {
+            color: var(--primary);
+            background: #FFF1F1;
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ================= SIDEBAR USER ================= */
+
+        .sidebar-user {
+            border-top: 1px solid var(--border);
+            padding: 15px 14px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-info h4 {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-info p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .sidebar-user button {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        /* ================= MAIN CONTENT ================= */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 105px 30px 35px;
+            min-height: 100vh;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 18px;
+        }
+
+        .breadcrumb svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .content-heading h1 {
+            font-size: 23px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .content-heading p {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .welcome-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: white;
+            border: 1px solid var(--border);
+        }
+
+        .welcome-section h2 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #737B89;
+            line-height: 1.7;
+            max-width: 650px;
+            font-size: 13px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        .mobile-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            color: var(--text);
+        }
+
+        .mobile-toggle svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        @media(max-width: 900px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .brand {
+                width: auto;
+                border: none;
+            }
+
+            .page-info {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .navbar-left {
+                gap: 12px;
+            }
+        }
+
+        @media(max-width: 550px) {
+
+            .navbar {
+                padding: 0 14px;
+            }
+
+            .brand h2 {
+                font-size: 18px;
+            }
+
+            .brand p {
+                display: none;
+            }
+
+            .profile-details,
+            .profile-chevron {
+                display: none;
+            }
+
+            .navbar-right {
+                gap: 13px;
+            }
+
+            .main-content {
+                padding: 100px 16px 25px;
+            }
+
+            .welcome-section {
+                padding: 20px;
+            }
+        }
+
+    
+/* Employee Master page styles */
+.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:25px}
+.page-heading h1{font-size:23px;font-weight:600;letter-spacing:-.5px}
+.page-heading p{margin-top:7px;color:var(--muted);font-size:13px}
+.button-row{display:flex;gap:9px;flex-wrap:wrap}
+.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;font-size:12px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer}
+.primary-button{background:var(--primary);border-color:var(--primary);color:#fff}
+.primary-button:hover{background:var(--dark-red);border-color:var(--dark-red)}
+.secondary-button:hover{border-color:var(--primary);color:var(--primary)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:25px 0}
+.stat-card{background:#fff;border:1px solid var(--border);padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin-bottom:14px}
+.stat-icon{width:32px;height:32px;display:grid;place-items:center;background:#FFF1F1;color:var(--primary)}
+.stat-number{font-size:25px;font-weight:700;margin-bottom:5px}.stat-note{font-size:10px;color:var(--muted)}
+.table-section{background:#fff;border:1px solid var(--border)}
+.table-header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--border)}
+.table-header h2{font-size:14px}.table-header p{font-size:11px;color:var(--muted);margin-top:5px}
+.table-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.search-box{height:36px;width:220px;border:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--muted)}
+.search-box input{border:0;outline:0;width:100%;font:inherit;font-size:11px}
+.filter-select{height:36px;border:1px solid var(--border);background:#fff;padding:0 10px;font:inherit;font-size:11px;color:var(--text)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:780px}thead{background:#FAFAFA}
+th{font-size:10px;color:#777E89;text-align:left;padding:13px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid #eee;font-size:11px;white-space:nowrap}
+tbody tr:hover{background:#FCFCFC}.employee-cell{display:flex;align-items:center;gap:10px}
+.employee-avatar{width:34px;height:34px;display:grid;place-items:center;background:#F1F1F1;color:#555;font-weight:700;font-size:10px}
+.employee-name{font-weight:600;margin-bottom:4px;color:var(--text)}.employee-email{font-size:10px;color:var(--muted)}
+.status{display:inline-block;padding:5px 8px;font-size:10px;font-weight:600}.status.active{background:#EAF7EF;color:#27804A}.status.inactive{background:#F1F1F1;color:#777}
+.action-button{border:0;background:transparent;color:#666;padding:5px;cursor:pointer}.action-button:hover{color:var(--primary)}
+.table-footer{padding:13px 18px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:120;align-items:center;justify-content:center;padding:20px}.modal-overlay.show{display:flex}
+.modal{width:100%;max-width:760px;max-height:90vh;overflow:auto;background:#fff;border:1px solid var(--border)}
+.modal-header,.modal-footer{padding:17px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}.modal-header h2{font-size:16px}.modal-footer{justify-content:flex-end;border-top:1px solid var(--border);border-bottom:0;gap:9px}
+.modal-body{padding:22px}.close-button{border:0;background:transparent;cursor:pointer}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-group{display:flex;flex-direction:column;gap:7px}.form-group.full{grid-column:1/-1}.form-group label{font-size:11px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%;min-height:38px;border:1px solid var(--border);padding:9px 10px;font:inherit;font-size:11px;background:#fff;outline:0}.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.required{color:var(--primary)}.helper{font-size:10px;color:var(--muted);line-height:1.5}.import-summary{padding:12px;background:#F8F8F8;border:1px solid var(--border);font-size:11px;line-height:1.7;margin-top:12px;display:none}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.table-header{align-items:flex-start;flex-direction:column}.table-tools{width:100%}}
+@media(max-width:650px){.page-heading{flex-direction:column}.stats-grid{gap:9px}.stat-card{padding:13px}.stat-number{font-size:21px}.table-tools>*{width:100%}.search-box{width:100%}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.main-content{padding-left:16px;padding-right:16px}}
+</style><link rel="stylesheet" href="sidebar.css">        <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head><body><header class="navbar">
+
+        <div class="navbar-left">
+
+            <button class="mobile-toggle" onclick="toggleSidebar()">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="brand">
+                <h2>ESTATE ERP</h2>
+                <p>Company Workspace</p>
+            </div>
+
+            <div class="page-info">
+                <h3 id="pageTitle">Employee Master</h3>
+                <p>Company Workspace</p>
+            </div>
+
+        </div>
+
+        <div class="navbar-right">
+
+            <button class="icon-button" title="Search">
+                <i data-lucide="search"></i>
+            </button>
+
+            <button class="icon-button" title="Notifications">
+                <i data-lucide="bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+
+            <div class="profile">
+
+                <div class="avatar">M</div>
+
+                <div class="profile-details">
+                    <h4>Mehedi Hasan</h4>
+                    <p>Super Admin</p>
+                </div>
+
+                <i data-lucide="chevron-down" class="profile-chevron"></i>
+
+            </div>
+
+        </div>
+
+    </header><aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-content">
+
+            <a href="../index.html" class="dashboard-link">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+
+            <div class="menu-label">WORKSPACE</div>
+
+
+            <!-- HRMS -->
+
+            <details class="menu-group" open>
+                <summary class="menu-heading">
+                    <i data-lucide="users"></i>
+                    HRMS
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="hrms.html">Overview</a>
+                    <a href="hrms.html?page=employees" class="active">Employees</a>
+                    <a href="attendance.html">Attendance</a>
+                    <a href="leave.html">Leave Management</a>
+                    <a href="payroll.html">Payroll</a>
+                    <a href="recruitment.html">Recruitment</a>
+                    <a href="onboarding.html">Onboarding</a>
+                    <a href="performance.html">Performance & KPI</a>
+                    <a href="employee-self-service.html">Employee Self Service</a>
+                    <a href="petty-cash-voucher.html">Petty Cash Voucher</a>
+                    <a href="hrms.html?page=meetings">Meeting Rooms</a>
+                    <a href="chat-notice.html">Chat & Notices</a>
+                </div>
+            </details>
+
+
+            <!-- CRM -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="contact-round"></i>
+                    CRM
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="crm.html">Overview</a>
+                    <a href="crm.html?page=leads">Lead Management</a>
+                    <a href="crm.html?page=customers">Customers</a>
+                    <a href="followups.html">Follow-ups</a>
+                    <a href="communication-log.html">Communication Log</a>
+                    <a href="quotation-offer.html">Quotations & Offers</a>
+                    <a href="booking.html">Reservations</a>
+                </div>
+            </details>
+
+
+            <!-- LEGAL -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="scale"></i>
+                    Legal
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="legal-verification.html">Legal Verification</a>
+                    <a href="document-checklist.html">Document Checklist</a>
+                    <a href="approvals.html">Approvals</a>
+                    <a href="risk-management.html">Risk Management</a>
+                </div>
+            </details>
+
+
+            <!-- PROCUREMENT -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="shopping-cart"></i>
+                    Procurement
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="procurement.html">Overview</a>
+                    <a href="procurement.html?page=vendors">Vendor Management</a>
+                    <a href="procurement.html?page=catalog">Item / BOQ Catalog</a>
+                    <a href="procurement.html?page=requisitions">Purchase Requisitions</a>
+                    <a href="procurement.html?page=rfq">RFQ & Comparison</a>
+                    <a href="procurement.html?page=orders">Purchase Orders</a>
+                    <a href="procurement.html?page=grn">Goods Receipt</a>
+                    <a href="procurement.html?page=invoices">Vendor Invoices</a>
+                    <a href="procurement.html?page=payments">Payment Requests</a>
+                </div>
+            </details>
+
+
+            <!-- ACCOUNTING -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="wallet"></i>
+                    Accounting
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="accounting.html">Overview</a>
+                    <a href="accounting.html?page=journals">Journal Entries</a>
+                    <a href="accounting.html?page=payables">Accounts Payable</a>
+                    <a href="accounting.html?page=receivables">Accounts Receivable</a>
+                    <a href="accounting.html?page=ledger">Financial Log</a>
+                    <a href="accounting.html?page=costing">Project Costing</a>
+                    <a href="accounting.html?page=budget">Budget vs Actual</a>
+                    <a href="accounting.html?page=statements">Financial Statements</a>
+                </div>
+            </details>
+
+
+            <!-- PROJECTS -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="building-2"></i>
+                    Projects
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="projects.html">Overview</a>
+                    <a href="projects.html?page=project-list">Project Setup</a>
+                    <a href="projects.html?page=milestones">Milestone Planning</a>
+                    <a href="projects.html?page=tasks">Tasks & Work Orders</a>
+                    <a href="projects.html?page=contractors">Contractors</a>
+                    <a href="projects.html?page=site-updates">Daily Site Updates</a>
+                    <a href="projects.html?page=risks">Issues & Risks</a>
+                    <a href="projects.html?page=boq">BOQ Tracking</a>
+                </div>
+            </details>
+
+
+            <!-- INVENTORY -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="boxes"></i>
+                    Inventory
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="inventory.html">Overview</a>
+                    <a href="inventory.html?page=warehouses">Warehouses & Stores</a>
+                    <a href="inventory.html?page=stock">Item Stock</a>
+                    <a href="inventory.html?page=issues">Material Issue Notes</a>
+                    <a href="inventory.html?page=valuation">Stock Valuation</a>
+                    <a href="inventory.html?page=assets">Asset Management</a>
+                </div>
+            </details>
+
+
+            <!-- SALES -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="handshake"></i>
+                    Sales
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="sales.html">Overview</a>
+                    <a href="sales.html?page=units">Unit Inventory</a>
+                    <a href="sales.html?page=pricing">Price Book</a>
+                    <a href="booking.html">Bookings</a>
+                    <a href="sales.html?page=installments">Installment Plans</a>
+                    <a href="sales.html?page=receipts">Money Collection</a>
+                    <a href="sales.html?page=handover">Handover</a>
+                </div>
+            </details>
+
+
+            <!-- ANALYTICS -->
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    Analytics
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="analytics.html">Overview</a>
+                    <a href="analytics.html?page=finance">Finance Analytics</a>
+                    <a href="analytics.html?page=sales">Sales Analytics</a>
+                    <a href="analytics.html?page=projects">Project Analytics</a>
+                    <a href="analytics.html?page=reports">Custom Reports</a>
+                </div>
+            </details>
+
+
+            <!-- SYSTEM SETTINGS -->
+
+            <div class="menu-label">SYSTEM</div>
+
+            <details class="menu-group">
+                <summary class="menu-heading">
+                    <i data-lucide="settings"></i>
+                    Settings
+                    <i data-lucide="chevron-down" class="arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="settings.html?page=users">User Management</a>
+                    <a href="settings.html?page=roles">Roles & Permissions</a>
+                    <a href="settings.html?page=branches">Company & Branches</a>
+                    <a href="settings.html?page=workflow">Approval Workflows</a>
+                    <a href="settings.html?page=audit">Audit Trail</a>
+                </div>
+            </details>
+
+        </div>
+
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="sidebar-user">
+
+            <div class="avatar">M</div>
+
+            <div class="user-info">
+                <h4>Mehedi Hasan</h4>
+                <p>Super Admin</p>
+            </div>
+
+            <button title="Account options">
+                <i data-lucide="more-horizontal"></i>
+            </button>
+
+        </div>
+
+    </aside>
+<main class="main-content">
+  <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><span>HRMS</span><i data-lucide="chevron-right"></i><span>Employee Master</span></div>
+  <section class="page-heading"><div><h1>Employee Master</h1><p>Manage employee profiles, departments, designations and employment records.</p></div><div class="button-row"><button class="secondary-button" id="importButton"><i data-lucide="upload" size="15"></i>Import</button><button class="primary-button" id="openModal"><i data-lucide="plus" size="15"></i>Add Employee</button></div></section>
+  <section class="stats-grid">
+    <div class="stat-card"><div class="stat-top">Total Employees <span class="stat-icon"><i data-lucide="users" size="17"></i></span></div><div class="stat-number" id="totalEmployees">0</div><div class="stat-note">All registered employees</div></div>
+    <div class="stat-card"><div class="stat-top">Active Employees <span class="stat-icon"><i data-lucide="user-check" size="17"></i></span></div><div class="stat-number" id="activeEmployees">0</div><div class="stat-note">Currently working</div></div>
+    <div class="stat-card"><div class="stat-top">Inactive Employees <span class="stat-icon"><i data-lucide="user-x" size="17"></i></span></div><div class="stat-number" id="inactiveEmployees">0</div><div class="stat-note">Inactive employee records</div></div>
+    <div class="stat-card"><div class="stat-top">Departments <span class="stat-icon"><i data-lucide="building-2" size="17"></i></span></div><div class="stat-number" id="departmentCount">0</div><div class="stat-note">Departments represented</div></div>
+  </section>
+  <section class="table-section"><div class="table-header"><div><h2>Employee Directory</h2><p>Select an employee to view their complete profile.</p></div><div class="table-tools"><div class="search-box"><i data-lucide="search" size="15"></i><input id="searchInput" placeholder="Search name, ID or email..."></div><select class="filter-select" id="departmentFilter"><option value="">All Departments</option></select><select class="filter-select" id="statusFilter"><option value="">All Status</option><option>Active</option><option>Inactive</option></select></div></div>
+    <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th><th>DESIGNATION</th><th>JOINING DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="employeeTable"></tbody></table></div><div class="table-footer"><span id="employeeCount">Showing 0 employees</span><span>Estate ERP · HRMS</span></div>
+  </section>
+</main>
+<input type="file" id="importFile" accept=".csv,.xlsx,.xls" hidden>
+<div class="modal-overlay" id="employeeModal"><div class="modal"><div class="modal-header"><h2>Add New Employee</h2><button class="close-button" id="closeModal"><i data-lucide="x"></i></button></div><form id="employeeForm"><div class="modal-body"><div class="form-grid">
+<div class="form-group"><label>Full Name <span class="required">*</span></label><input id="employeeName" required></div><div class="form-group"><label>Email Address <span class="required">*</span></label><input id="employeeEmail" type="email" required></div>
+<div class="form-group"><label>Phone Number</label><input id="employeePhone" type="tel"></div><div class="form-group"><label>Department <span class="required">*</span></label><input id="employeeDepartment" required></div>
+<div class="form-group"><label>Designation <span class="required">*</span></label><input id="employeeDesignation" required></div><div class="form-group"><label>Joining Date <span class="required">*</span></label><input id="employeeJoiningDate" type="date" required></div>
+<div class="form-group"><label>Employment Status</label><select id="employeeStatus"><option>Active</option><option>Inactive</option></select></div><div class="form-group"><label>Monthly Salary (BDT)</label><input id="employeeSalary" type="number" min="0"></div>
+<div class="form-group"><label>Contract Type</label><select id="employeeContractType"><option value="Permanent">Permanent</option><option value="Contract">Contract</option><option value="Probation">Probation</option><option value="Part-time">Part-time</option><option value="Internship">Internship</option></select></div><div class="form-group"><label>Address</label><input id="employeeAddress"></div>
+<div class="form-group"><label>Emergency Contact</label><input id="employeeEmergencyContact"></div><div class="form-group"><label>National ID</label><input id="employeeNid"></div>
+</div></div><div class="modal-footer"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save Employee</button></div></form></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const STORAGE_KEY='estateERP_employees';
+const CANDIDATE_KEY='estateERP_candidates';
+const defaultEmployees=[
+{id:'EMP-001',name:'Rahim Ahmed',email:'rahim@estateerp.com',phone:'01712345678',department:'Management',designation:'General Manager',joiningDate:'2023-01-15',status:'Active',salary:85000,contractType:'Permanent',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]},
+{id:'EMP-002',name:'Nusrat Jahan',email:'nusrat@estateerp.com',phone:'01812345678',department:'HR',designation:'HR Executive',joiningDate:'2023-04-10',status:'Active',salary:42000,contractType:'Permanent',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]},
+{id:'EMP-003',name:'Sakib Hasan',email:'sakib@estateerp.com',phone:'01912345678',department:'Sales',designation:'Sales Executive',joiningDate:'2024-02-20',status:'Active',salary:35000,contractType:'Permanent',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]},
+{id:'EMP-004',name:'Farzana Islam',email:'farzana@estateerp.com',phone:'01612345678',department:'Accounts',designation:'Accountant',joiningDate:'2023-08-05',status:'Active',salary:48000,contractType:'Permanent',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]},
+{id:'EMP-005',name:'Tanvir Hossain',email:'tanvir@estateerp.com',phone:'01512345678',department:'Projects',designation:'Project Coordinator',joiningDate:'2022-11-12',status:'Inactive',salary:50000,contractType:'Contract',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]},
+{id:'EMP-006',name:'Maliha Chowdhury',email:'maliha@estateerp.com',phone:'01798765432',department:'Architecture',designation:'Junior Architect',joiningDate:'2024-06-01',status:'Active',salary:45000,contractType:'Probation',address:'Dhaka, Bangladesh',documents:[],employmentHistory:[]}
+];
+let employees=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')||defaultEmployees;
+const $=id=>document.getElementById(id);const modal=$('employeeModal');const form=$('employeeForm');
+function saveEmployees(){localStorage.setItem(STORAGE_KEY,JSON.stringify(employees));}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function initials(n){return String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+function formatDate(v){if(!v)return '-';const d=new Date(v+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function nextEmployeeId(){const n=employees.reduce((m,e)=>Math.max(m,Number(String(e.id||'').split('-')[1])||0),0)+1;return 'EMP-'+String(n).padStart(3,'0');}
+function normalizeEmployee(row){const o={};Object.entries(row).forEach(([k,v])=>{const key=String(k).toLowerCase().replace(/[^a-z0-9]/g,'');o[key]=v;});const pick=(...keys)=>{for(const k of keys){if(o[k]!==undefined&&o[k]!==null&&String(o[k]).trim()!=='')return String(o[k]).trim();}return '';};return {id:pick('employeeid','id')||nextEmployeeId(),name:pick('fullname','name','employeename'),email:pick('email','emailaddress').toLowerCase(),phone:pick('phone','phonenumber','mobile'),department:pick('department','departmentname'),designation:pick('designation','jobtitle'),joiningDate:pick('joiningdate','dateofjoining'),status:pick('status','employmentstatus')||'Active',salary:Number(pick('salary','month salary','monthly salary','monthlysalary','basicsalary'))||0,contractType:pick('contracttype','employmenttype')||'Permanent',address:pick('address','presentaddress'),nid:pick('nid','nationalid','nationalidnumber'),emergencyContact:pick('emergencycontact'),documents:[],employmentHistory:[],sourceCandidateId:pick('sourcecandidateid')||null};}
+function syncHiredCandidates(){let candidates=[];try{candidates=JSON.parse(localStorage.getItem(CANDIDATE_KEY)||'[]')||[];}catch(e){}let changed=false;candidates.forEach(c=>{const hired=['hired','recruited','joined'].includes(String(c.status||c.stage||'').toLowerCase());if(!hired||c.convertedToEmployee) return;const email=String(c.email||'').trim().toLowerCase();if(!email||employees.some(e=>e.email.toLowerCase()===email)){c.convertedToEmployee=true;changed=true;return;}const emp=normalizeEmployee({...c,joiningDate:c.joiningDate||c.joinDate||new Date().toISOString().slice(0,10),status:'Active'});emp.sourceCandidateId=c.id||c.candidateId||null;employees.push(emp);c.convertedToEmployee=true;c.employeeId=emp.id;changed=true;});if(changed){localStorage.setItem(CANDIDATE_KEY,JSON.stringify(candidates));saveEmployees();}}
+function updateDepartments(){const sel=$('departmentFilter'),current=sel.value;const depts=[...new Set(employees.map(e=>e.department).filter(Boolean))].sort();sel.innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');sel.value=current;}
+function render(){const q=$('searchInput').value.toLowerCase(),dep=$('departmentFilter').value,status=$('statusFilter').value;const filtered=employees.filter(e=>([e.name,e.id,e.email].join(' ').toLowerCase().includes(q))&&(!dep||e.department===dep)&&(!status||e.status===status));$('employeeTable').innerHTML=filtered.length?filtered.map(e=>`<tr><td><a href="employee-details.html?id=${encodeURIComponent(e.id)}" class="employee-cell"><span class="employee-avatar">${escapeHTML(initials(e.name))}</span><span><span class="employee-name">${escapeHTML(e.name)}</span><br><span class="employee-email">${escapeHTML(e.email)}</span></span></a></td><td>${escapeHTML(e.id)}</td><td>${escapeHTML(e.department)}</td><td>${escapeHTML(e.designation)}</td><td>${formatDate(e.joiningDate)}</td><td><span class="status ${String(e.status).toLowerCase()==='active'?'active':'inactive'}">${escapeHTML(e.status)}</span></td><td><a class="action-button" title="View employee" href="employee-details.html?id=${encodeURIComponent(e.id)}"><i data-lucide="eye" size="16"></i></a></td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">No employees found.</td></tr>';
+const active=employees.filter(e=>e.status==='Active').length;$('totalEmployees').textContent=employees.length;$('activeEmployees').textContent=active;$('inactiveEmployees').textContent=employees.length-active;$('departmentCount').textContent=new Set(employees.map(e=>e.department).filter(Boolean)).size;$('employeeCount').textContent=`Showing ${filtered.length} of ${employees.length} employees`;updateDepartments();lucide.createIcons();}
+function openModal(){modal.classList.add('show')}function closeModal(){modal.classList.remove('show');form.reset();}
+$('openModal').addEventListener('click',openModal);$('closeModal').addEventListener('click',closeModal);$('cancelModal').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+form.addEventListener('submit',e=>{e.preventDefault();const email=$('employeeEmail').value.trim().toLowerCase();if(employees.some(x=>x.email.toLowerCase()===email)){alert('An employee with this email already exists.');return;}employees.unshift({id:nextEmployeeId(),name:$('employeeName').value.trim(),email,phone:$('employeePhone').value.trim(),department:$('employeeDepartment').value.trim(),designation:$('employeeDesignation').value.trim(),joiningDate:$('employeeJoiningDate').value,status:$('employeeStatus').value,salary:Number($('employeeSalary').value)||0,contractType:$('employeeContractType').value,address:$('employeeAddress').value.trim(),emergencyContact:$('employeeEmergencyContact').value.trim(),nid:$('employeeNid').value.trim(),documents:[],employmentHistory:[]});saveEmployees();render();closeModal();});
+$('searchInput').addEventListener('input',render);$('departmentFilter').addEventListener('change',render);$('statusFilter').addEventListener('change',render);
+$('importButton').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{let rows;if(/\.csv$/i.test(file.name)){const text=await file.text();rows=parseCSV(text);}else{if(!window.XLSX)throw new Error('Excel reader could not load. Check your internet connection and try again.');const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}let added=0,skipped=0;const seen=new Set(employees.map(x=>x.email.toLowerCase()));rows.forEach(row=>{const emp=normalizeEmployee(row);if(!emp.name||!emp.email||!emp.department||!emp.designation||!emp.joiningDate||seen.has(emp.email)){skipped++;return;}if(!/^\S+@\S+\.\S+$/.test(emp.email)){skipped++;return;}seen.add(emp.email);employees.push(emp);added++;});saveEmployees();render();alert(`Import completed.\nAdded: ${added}\nSkipped: ${skipped}\n\nRequired columns: name, email, department, designation, joiningDate.`);}catch(err){alert('Import failed: '+err.message);}finally{e.target.value='';}});
+function parseCSV(text){const lines=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))lines.push(row);row=[];cell='';}else cell+=c;}row.push(cell);if(row.some(v=>v.trim()))lines.push(row);if(!lines.length)return[];const headers=lines.shift().map(h=>h.trim());return lines.map(line=>Object.fromEntries(headers.map((h,i)=>[h,line[i]??''])));}
+// CSV template users can populate before bulk import.
+function downloadTemplate(){const headers=['name','email','phone','department','designation','joiningDate','status','salary','contractType','address','nid','emergencyContact'];const csv=headers.join(',')+'\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='employee-import-template.csv';a.click();URL.revokeObjectURL(a.href);}
+// Make the helper available for the future Recruitment page. Call after marking a candidate Hired.
+window.estateERPConvertHiredCandidate=function(candidate){const c={...candidate,status:'Hired'};const email=String(c.email||'').trim().toLowerCase();if(!email)throw new Error('Candidate email is required');if(employees.some(e=>e.email.toLowerCase()===email))return employees.find(e=>e.email.toLowerCase()===email);const emp=normalizeEmployee({...c,joiningDate:c.joiningDate||new Date().toISOString().slice(0,10)});emp.sourceCandidateId=c.id||c.candidateId||null;employees.unshift(emp);saveEmployees();render();return emp;};
+syncHiredCandidates();saveEmployees();render();lucide.createIcons();
+</script>
+<script>
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("show");}
+document.addEventListener("click",function(event){const sidebar=document.getElementById("sidebar");const toggle=document.querySelector(".mobile-toggle");if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){sidebar.classList.remove("show");}});
+const universalMenuGroups=document.querySelectorAll(".menu-group");
+universalMenuGroups.forEach(group=>group.addEventListener("toggle",function(){if(group.open)universalMenuGroups.forEach(other=>{if(other!==group)other.open=false;});}));
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team & Work Orders | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--text:#252525;--muted:#777;--border:#e9e9e9;--bg:#f7f7f8;--green:#16834a;--orange:#b87912}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;border-radius:7px;padding:10px 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.danger{color:var(--red);border-color:#ffd0d2}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab{padding:12px 16px;border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-bottom-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#fff0f0;color:var(--red)}
+.stat strong{display:block;font-size:25px;margin:12px 0 4px}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{padding:19px;margin-bottom:17px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;outline:none;font-size:13px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{min-height:75px;resize:vertical}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{text-align:left;padding:12px;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+tbody tr:hover{background:#fffafa}
+.name-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.name-cell small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666}
+.badge.open{background:#eee}.badge.assigned{background:#eaf1ff;color:#345b9d}
+.badge.progress{background:#fff0df;color:#a56600}.badge.submitted{background:#fff4d9;color:#916300}
+.badge.completed{background:#e5f5ec;color:var(--green)}.badge.hold,.badge.cancelled{background:#ffe9e9;color:var(--red)}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.progress-line{width:95px;height:6px;background:#eee;border-radius:10px;overflow:hidden;margin-bottom:5px}
+.progress-line span{height:100%;display:block;background:var(--red)}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(780px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:23px;color:#777}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;font-size:12px;color:#765315;line-height:1.5}
+.team-card{border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.team-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.team-card strong{font-size:13px;display:block;margin-bottom:5px}
+.team-card small{font-size:11px;color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:#fff0f0;color:var(--dark);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+.team-left{display:flex;align-items:center;gap:10px;min-width:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.detail-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.detail-item div{font-size:13px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.page{padding:15px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.filters,.form-grid,.team-list,.detail-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:13px}h1{font-size:21px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Team & Work Orders</h1>
+      <div class="subtitle">Manage project teams, assign work and track task execution.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn primary" onclick="openWorkOrder()"><i data-lucide="plus"></i> Create Work Order</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="orders" onclick="switchTab('orders')">Work Orders</button>
+    <button class="tab" data-tab="team" onclick="switchTab('team')">Project Team</button>
+  </div>
+
+  <div id="ordersSection">
+    <div class="stats">
+      <div class="stat"><div class="stat-top">Total Work Orders <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><strong id="totalOrders">0</strong><small>All recorded work orders</small></div>
+      <div class="stat"><div class="stat-top">In Progress <span class="stat-icon"><i data-lucide="activity"></i></span></div><strong id="progressOrders">0</strong><small>Currently executing</small></div>
+      <div class="stat"><div class="stat-top">Overdue <span class="stat-icon"><i data-lucide="calendar-clock"></i></span></div><strong id="overdueOrders">0</strong><small>Past due and not completed</small></div>
+      <div class="stat"><div class="stat-top">Completed <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="completedOrders">0</strong><small>Completed work orders</small></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Work Order Register</h2><span class="subtitle" id="orderCount">0 records</span></div>
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="searchOrder" placeholder="Search title, project, assignee..." oninput="renderOrders()"></div>
+        <div class="field"><label>Project</label><select id="filterProject" onchange="renderOrders()"><option value="">All Projects</option></select></div>
+        <div class="field"><label>Status</label><select id="filterStatus" onchange="renderOrders()"><option value="">All Statuses</option><option>Open</option><option>Assigned</option><option>In Progress</option><option>Submitted</option><option>Completed</option><option>On Hold</option><option>Cancelled</option></select></div>
+        <div class="field"><label>Priority</label><select id="filterPriority" onchange="renderOrders()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Work Order</th><th>Project / Milestone</th><th>Assigned To</th><th>Due Date</th><th>Progress</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="orderTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="teamSection" style="display:none">
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Project Team Directory</h2><div class="subtitle" style="margin-top:5px">Manage engineers, contractors and other project team members.</div></div>
+        <button class="btn primary" onclick="openTeamMember()"><i data-lucide="user-plus"></i> Add Team Member</button>
+      </div>
+      <div class="filters" style="grid-template-columns:2fr 1fr">
+        <div class="field"><label>Search team</label><input id="searchTeam" placeholder="Search name, phone, company..." oninput="renderTeam()"></div>
+        <div class="field"><label>Member Type</label><select id="filterTeamRole" onchange="renderTeam()"><option value="">All Types</option><option>Engineer</option><option>Contractor</option><option>Project Manager</option><option>Supervisor</option><option>Other</option></select></div>
+      </div>
+      <div class="team-list" id="teamList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Work Order Modal -->
+<div class="modal-backdrop" id="workModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="workModalTitle">Create Work Order</h2><button class="close" onclick="closeModal('workModal')">&times;</button></div>
+    <form id="workForm">
+      <input type="hidden" id="workEditId">
+      <div class="form-grid">
+        <div class="field"><label>Work Order Title *</label><input id="workTitle" required placeholder="e.g. Complete 5th floor slab"></div>
+        <div class="field"><label>Work Type *</label><select id="workType" required><option value="">Select Type</option><option>Construction</option><option>Electrical</option><option>Plumbing</option><option>Mechanical</option><option>Finishing</option><option>Inspection</option><option>Other</option></select></div>
+        <div class="field full"><label>Project *</label><select id="workProject" required onchange="updateWorkOptions()"><option value="">Select Project</option></select></div>
+        <div class="field"><label>Milestone</label><select id="workMilestone"><option value="">Select Milestone</option></select></div>
+        <div class="field"><label>Tower / Block</label><select id="workTower"><option value="">Project-wide / Not applicable</option></select></div>
+        <div class="field"><label>Floor / Unit</label><input id="workFloor" placeholder="e.g. 5th Floor, Unit A-501"></div>
+        <div class="field"><label>Priority</label><select id="workPriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+        <div class="field"><label>Assigned Engineer</label><select id="assignedEngineer"><option value="">Unassigned</option></select></div>
+        <div class="field"><label>Assigned Contractor</label><select id="assignedContractor"><option value="">Unassigned</option></select></div>
+        <div class="field"><label>Start Date</label><input type="date" id="workStart"></div>
+        <div class="field"><label>Due Date *</label><input type="date" id="workDue" required></div>
+        <div class="field full"><label>Task Dependency</label><select id="workDependency"><option value="">No dependency</option></select><div class="help">A dependent work order should start after the selected work order is completed.</div></div>
+        <div class="field full"><label>Work Description / Scope *</label><textarea id="workDescription" required placeholder="Describe the work, deliverables and instructions..."></textarea></div>
+        <div class="field full"><label>Materials / Resource Notes</label><textarea id="workResources" placeholder="Required materials, equipment or resources..."></textarea></div>
+        <div class="field full"><label>Remarks</label><textarea id="workRemarks" placeholder="Additional instructions..."></textarea></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal('workModal')">Cancel</button><button type="submit" class="btn primary">Save Work Order</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Team Member Modal -->
+<div class="modal-backdrop" id="teamModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="teamModalTitle">Add Team Member</h2><button class="close" onclick="closeModal('teamModal')">&times;</button></div>
+    <form id="teamForm">
+      <input type="hidden" id="teamEditId">
+      <div class="form-grid">
+        <div class="field"><label>Full Name *</label><input id="teamName" required></div>
+        <div class="field"><label>Member Type *</label><select id="teamRole" required><option>Engineer</option><option>Contractor</option><option>Project Manager</option><option>Supervisor</option><option>Other</option></select></div>
+        <div class="field"><label>Company / Organization</label><input id="teamCompany"></div>
+        <div class="field"><label>Phone</label><input id="teamPhone" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label>Email</label><input id="teamEmail" type="email"></div>
+        <div class="field"><label>Specialization</label><input id="teamSpecialization" placeholder="Civil, Electrical, Plumbing..."></div>
+        <div class="field"><label>Project</label><select id="teamProject"><option value="">All / Not assigned</option></select></div>
+        <div class="field"><label>Status</label><select id="teamStatus"><option>Active</option><option>Inactive</option></select></div>
+        <div class="field full"><label>Notes</label><textarea id="teamNotes"></textarea></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal('teamModal')">Cancel</button><button type="submit" class="btn primary">Save Member</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Work Order Details</h2><button class="close" onclick="closeModal('detailModal')">&times;</button></div>
+    <div id="detailContent"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+  </div>
+</div>
+
+<script>
+const KEYS={
+  projects:"estateERP_projects",
+  milestones:"estateERP_milestones",
+  workOrders:"estateERP_workOrders",
+  team:"estateERP_projectTeam",
+  audit:"estateERP_auditTrail"
+};
+
+function read(key,fallback=[]){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return value??fallback;
+  }catch{return fallback;}
+}
+function write(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function uid(prefix="WO"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function projects(){const x=read(KEYS.projects,[]);return Array.isArray(x)?x:[];}
+function orders(){const x=read(KEYS.workOrders,[]);return Array.isArray(x)?x:[];}
+function team(){const x=read(KEYS.team,[]);return Array.isArray(x)?x:[];}
+function milestones(){const x=read(KEYS.milestones,[]);return Array.isArray(x)?x:[];}
+function projectId(p){return String(p.id??p._id??p.projectId??"");}
+function projectName(p){return p.name||p.projectName||p.title||"Unnamed Project";}
+function projectCode(p){return p.code||p.projectCode||"";}
+function towerList(p){return Array.isArray(p?.towers)?p.towers:[];}
+function towerName(t){return typeof t==="string"?t:(t.name||t.title||t.code||"");}
+function getProject(id){return projects().find(p=>projectId(p)===String(id));}
+function getOrder(id){return orders().find(o=>o.id===id);}
+function getTeam(id){return team().find(m=>m.id===id);}
+function getMilestone(id){return milestones().find(m=>m.id===id);}
+function audit(action,record,description){
+  const logs=read(KEYS.audit,[]);
+  logs.unshift({id:uid("AUD"),module:"Team & Work Orders",action,recordId:record.id,reference:record.title||record.name,description,createdAt:new Date().toISOString(),createdBy:"Demo User"});
+  write(KEYS.audit,logs);
+}
+function dateText(v){
+  if(!v)return "—";
+  const d=new Date(v+"T00:00:00");
+  return isNaN(d)?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function statusClass(s){
+  return {"Open":"open","Assigned":"assigned","In Progress":"progress","Submitted":"submitted","Completed":"completed","On Hold":"hold","Cancelled":"cancelled"}[s]||"open";
+}
+function initials(name=""){
+  return name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"TM";
+}
+function init(){
+  populateProjectSelects();
+  renderOrders();
+  renderTeam();
+  lucide.createIcons();
+}
+function populateProjectSelects(){
+  const list=projects();
+  const selectors=["filterProject","workProject","teamProject"];
+  selectors.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const old=el.value;
+    const first=id==="filterProject"?"All Projects":id==="teamProject"?"All / Not assigned":"Select Project";
+    el.innerHTML=`<option value="">${first}</option>`;
+    list.forEach(p=>{
+      const idValue=projectId(p);
+      const label=projectName(p)+(projectCode(p)?" ("+projectCode(p)+")":"");
+      el.insertAdjacentHTML("beforeend",`<option value="${esc(idValue)}">${esc(label)}</option>`);
+    });
+    el.value=old;
+  });
+}
+function switchTab(tab){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+  document.getElementById("ordersSection").style.display=tab==="orders"?"block":"none";
+  document.getElementById("teamSection").style.display=tab==="team"?"block":"none";
+}
+function renderOrders(){
+  const all=orders();
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById("totalOrders").textContent=all.length;
+  document.getElementById("progressOrders").textContent=all.filter(o=>o.status==="In Progress").length;
+  document.getElementById("overdueOrders").textContent=all.filter(o=>o.dueDate<today&&!["Completed","Cancelled"].includes(o.status)).length;
+  document.getElementById("completedOrders").textContent=all.filter(o=>o.status==="Completed").length;
+
+  const search=document.getElementById("searchOrder").value.toLowerCase().trim();
+  const project=document.getElementById("filterProject").value;
+  const status=document.getElementById("filterStatus").value;
+  const priority=document.getElementById("filterPriority").value;
+  const filtered=all.filter(o=>{
+    const hay=[o.title,o.projectName,o.milestoneName,o.engineerName,o.contractorName,o.workType].join(" ").toLowerCase();
+    return (!search||hay.includes(search))&&(!project||String(o.projectId)===project)&&(!status||o.status===status)&&(!priority||o.priority===priority);
+  }).sort((a,b)=>(a.dueDate||"").localeCompare(b.dueDate||""));
+
+  document.getElementById("orderCount").textContent=filtered.length+" records";
+  const tbody=document.getElementById("orderTable");
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="8"><div class="empty">No work orders found. Create a work order to get started.</div></td></tr>';
+  }else{
+    tbody.innerHTML=filtered.map(o=>`
+      <tr>
+        <td class="name-cell"><strong>${esc(o.title)}</strong><small>${esc(o.reference||o.id)} · ${esc(o.workType)}</small></td>
+        <td>${esc(o.projectName)}<br><small style="color:#888">${esc(o.milestoneName||"No milestone linked")}</small></td>
+        <td>${esc(o.engineerName||"Unassigned")}<br><small style="color:#888">${esc(o.contractorName||"No contractor")}</small></td>
+        <td>${dateText(o.dueDate)}${o.dueDate<today&&!["Completed","Cancelled"].includes(o.status)?'<br><span style="color:#d00;font-size:10px">Overdue</span>':""}</td>
+        <td><div class="progress-line"><span style="width:${safeProgress(o.progress)}%"></span></div><small>${safeProgress(o.progress)}%</small></td>
+        <td>${esc(o.priority)}</td>
+        <td><span class="badge ${statusClass(o.status)}">${esc(o.status)}</span></td>
+        <td><div class="actions">
+          <button class="icon-btn" title="View" onclick="viewOrder('${o.id}')"><i data-lucide="eye"></i></button>
+          <button class="icon-btn" title="Edit" onclick="editOrder('${o.id}')"><i data-lucide="pencil"></i></button>
+          <button class="icon-btn" title="Update Progress" onclick="updateProgress('${o.id}')"><i data-lucide="chart-no-axes-column-increasing"></i></button>
+          <button class="icon-btn" title="Delete" onclick="deleteOrder('${o.id}')"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`).join("");
+  }
+  lucide.createIcons();
+}
+function safeProgress(v){return Math.min(100,Math.max(0,Number(v)||0));}
+
+function openWorkOrder(){
+  if(!projects().length)return alert("Please create a project in Project Setup first.");
+  document.getElementById("workForm").reset();
+  document.getElementById("workEditId").value="";
+  document.getElementById("workModalTitle").textContent="Create Work Order";
+  populateProjectSelects();
+  updateWorkOptions();
+  document.getElementById("workModal").classList.add("show");
+}
+function updateWorkOptions(){
+  const pid=document.getElementById("workProject").value;
+  const project=getProject(pid);
+  const milestoneSelect=document.getElementById("workMilestone");
+  const towerSelect=document.getElementById("workTower");
+  const dependencySelect=document.getElementById("workDependency");
+  const currentMilestone=milestoneSelect.value;
+  const currentTower=towerSelect.value;
+  const currentDependency=dependencySelect.value;
+  const editing=document.getElementById("workEditId").value;
+
+  const ms=milestones().filter(m=>String(m.projectId)===pid);
+  milestoneSelect.innerHTML='<option value="">Select Milestone</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.tower?" — "+esc(m.tower):""}</option>`).join("");
+  if([...milestoneSelect.options].some(o=>o.value===currentMilestone))milestoneSelect.value=currentMilestone;
+
+  towerSelect.innerHTML='<option value="">Project-wide / Not applicable</option>';
+  towerList(project).forEach(t=>{
+    const n=towerName(t);
+    if(n)towerSelect.insertAdjacentHTML("beforeend",`<option value="${esc(n)}">${esc(n)}</option>`);
+  });
+  if([...towerSelect.options].some(o=>o.value===currentTower))towerSelect.value=currentTower;
+
+  const deps=orders().filter(o=>String(o.projectId)===pid&&o.id!==editing);
+  dependencySelect.innerHTML='<option value="">No dependency</option>'+deps.map(o=>`<option value="${esc(o.id)}">${esc(o.reference||o.title)} — ${esc(o.status)}</option>`).join("");
+  if([...dependencySelect.options].some(o=>o.value===currentDependency))dependencySelect.value=currentDependency;
+
+  populateAssignees(pid);
+}
+function populateAssignees(pid){
+  const members=team().filter(m=>m.status!=="Inactive"&&(!m.projectId||String(m.projectId)===pid));
+  const eng=document.getElementById("assignedEngineer");
+  const con=document.getElementById("assignedContractor");
+  const oldEng=eng.value,oldCon=con.value;
+  eng.innerHTML='<option value="">Unassigned</option>';
+  con.innerHTML='<option value="">Unassigned</option>';
+  members.filter(m=>m.role==="Engineer"||m.role==="Project Manager"||m.role==="Supervisor").forEach(m=>eng.insertAdjacentHTML("beforeend",`<option value="${esc(m.id)}">${esc(m.name)} — ${esc(m.role)}</option>`));
+  members.filter(m=>m.role==="Contractor").forEach(m=>con.insertAdjacentHTML("beforeend",`<option value="${esc(m.id)}">${esc(m.name)}${m.company?" — "+esc(m.company):""}</option>`));
+  eng.value=oldEng;con.value=oldCon;
+}
+function editOrder(id){
+  const o=getOrder(id);if(!o)return;
+  document.getElementById("workForm").reset();
+  document.getElementById("workEditId").value=id;
+  document.getElementById("workModalTitle").textContent="Edit Work Order";
+  populateProjectSelects();
+  document.getElementById("workProject").value=o.projectId;
+  updateWorkOptions();
+  const fields={
+    workTitle:o.title,workType:o.workType,workMilestone:o.milestoneId,
+    workTower:o.tower,workFloor:o.floor,workPriority:o.priority,
+    assignedEngineer:o.engineerId,assignedContractor:o.contractorId,
+    workStart:o.startDate,workDue:o.dueDate,workDependency:o.dependencyId,
+    workDescription:o.description,workResources:o.resources,workRemarks:o.remarks
+  };
+  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value??"";});
+  document.getElementById("workModal").classList.add("show");
+}
+document.getElementById("workForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const list=orders();
+  const id=document.getElementById("workEditId").value;
+  const old=list.find(o=>o.id===id);
+  const project=getProject(document.getElementById("workProject").value);
+  if(!project)return alert("Please select a valid project.");
+  const start=document.getElementById("workStart").value;
+  const due=document.getElementById("workDue").value;
+  if(start&&due<start)return alert("Due date cannot be before the start date.");
+
+  const dependencyId=document.getElementById("workDependency").value;
+  if(dependencyId){
+    const dep=getOrder(dependencyId);
+    if(dep&&dep.status!=="Completed"&&!confirm("The selected dependency is not completed. Save this work order anyway?"))return;
+  }
+  const milestone=getMilestone(document.getElementById("workMilestone").value);
+  const engineer=getTeam(document.getElementById("assignedEngineer").value);
+  const contractor=getTeam(document.getElementById("assignedContractor").value);
+
+  const record={
+    ...(old||{}),
+    id:old?.id||uid(),
+    reference:old?.reference||"WO-"+new Date().getFullYear()+"-"+String(list.length+1).padStart(4,"0"),
+    title:document.getElementById("workTitle").value.trim(),
+    workType:document.getElementById("workType").value,
+    projectId:projectId(project),
+    projectName:projectName(project),
+    projectCode:projectCode(project),
+    milestoneId:milestone?.id||"",
+    milestoneName:milestone?.name||"",
+    tower:document.getElementById("workTower").value,
+    floor:document.getElementById("workFloor").value.trim(),
+    priority:document.getElementById("workPriority").value,
+    engineerId:engineer?.id||"",
+    engineerName:engineer?.name||"",
+    contractorId:contractor?.id||"",
+    contractorName:contractor?.name||"",
+    startDate:start,
+    dueDate:due,
+    dependencyId,
+    description:document.getElementById("workDescription").value.trim(),
+    resources:document.getElementById("workResources").value.trim(),
+    remarks:document.getElementById("workRemarks").value.trim(),
+    progress:old?.progress||0,
+    status:old?.status||(engineer||contractor?"Assigned":"Open"),
+    createdAt:old?.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if(!record.title||!record.description)return alert("Title and description are required.");
+  if(old){
+    const index=list.findIndex(x=>x.id===id);list[index]=record;
+  }else list.push(record);
+  write(KEYS.workOrders,list);
+  audit(old?"Updated":"Created",record,`${record.reference} ${old?"updated":"created"}`);
+  closeModal("workModal");
+  renderOrders();
+});
+function updateProgress(id){
+  const o=getOrder(id);if(!o)return;
+  if(o.status==="Cancelled"||o.status==="Completed")return alert("This work order is already closed.");
+  const value=prompt("Enter work progress (0–100):",String(o.progress||0));
+  if(value===null)return;
+  const progress=Number(value);
+  if(!Number.isFinite(progress)||progress<0||progress>100)return alert("Enter a valid progress percentage between 0 and 100.");
+  const dependency=o.dependencyId?getOrder(o.dependencyId):null;
+  if(dependency&&dependency.status!=="Completed"&&progress>0){
+    if(!confirm("The dependency is not completed. Do you still want to update progress?"))return;
+  }
+  const list=orders();
+  const index=list.findIndex(x=>x.id===id);
+  list[index].progress=progress;
+  if(progress===100)list[index].status="Submitted";
+  else if(progress>0)list[index].status="In Progress";
+  else if(list[index].engineerId||list[index].contractorId)list[index].status="Assigned";
+  else list[index].status="Open";
+  list[index].updatedAt=new Date().toISOString();
+  write(KEYS.workOrders,list);
+  audit("Progress Updated",list[index],`Progress updated to ${progress}%`);
+  renderOrders();
+}
+function deleteOrder(id){
+  const item=getOrder(id);if(!item)return;
+  if(!confirm(`Delete work order ${item.reference}?`))return;
+  write(KEYS.workOrders,orders().filter(o=>o.id!==id));
+  audit("Deleted",item,`${item.reference} deleted`);
+  renderOrders();
+}
+function viewOrder(id){
+  const o=getOrder(id);if(!o)return;
+  const dependency=o.dependencyId?getOrder(o.dependencyId):null;
+  document.getElementById("detailContent").innerHTML=`
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><h3 style="margin:0 0 5px">${esc(o.title)}</h3><div class="subtitle">${esc(o.reference)}</div></div>
+      <span class="badge ${statusClass(o.status)}">${esc(o.status)}</span>
+    </div>
+    <div class="detail-grid">
+      ${detail("Project",o.projectName)}
+      ${detail("Work Type",o.workType)}
+      ${detail("Milestone",o.milestoneName||"Not linked")}
+      ${detail("Tower / Block",o.tower||"Project-wide")}
+      ${detail("Floor / Unit",o.floor||"—")}
+      ${detail("Priority",o.priority)}
+      ${detail("Engineer",o.engineerName||"Unassigned")}
+      ${detail("Contractor",o.contractorName||"Unassigned")}
+      ${detail("Start Date",dateText(o.startDate))}
+      ${detail("Due Date",dateText(o.dueDate))}
+      ${detail("Dependency",dependency?dependency.reference+" — "+dependency.status:"None")}
+      ${detail("Progress",safeProgress(o.progress)+"%")}
+      <div class="detail-item" style="grid-column:1/-1"><label>Description / Scope</label><div>${esc(o.description)}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><label>Materials / Resources</label><div>${esc(o.resources||"—")}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><label>Remarks</label><div>${esc(o.remarks||"—")}</div></div>
+    </div>
+    <div style="margin-top:18px">
+      <label class="help">Progress</label>
+      <div class="progress-line" style="width:100%;height:9px"><span style="width:${safeProgress(o.progress)}%"></span></div>
+    </div>
+    <div class="notice" style="margin-top:16px">A work order reaching 100% progress is marked <b>Submitted</b>. Final completion should follow the relevant project review/approval workflow.</div>
+  `;
+  document.getElementById("detailModal").classList.add("show");
+}
+function detail(label,value){return `<div class="detail-item"><label>${esc(label)}</label><div>${esc(value??"—")}</div></div>`;}
+
+function openTeamMember(){
+  document.getElementById("teamForm").reset();
+  document.getElementById("teamEditId").value="";
+  document.getElementById("teamModalTitle").textContent="Add Team Member";
+  populateProjectSelects();
+  document.getElementById("teamModal").classList.add("show");
+}
+function editTeamMember(id){
+  const m=getTeam(id);if(!m)return;
+  document.getElementById("teamForm").reset();
+  document.getElementById("teamEditId").value=id;
+  document.getElementById("teamModalTitle").textContent="Edit Team Member";
+  populateProjectSelects();
+  const fields={teamName:m.name,teamRole:m.role,teamCompany:m.company,teamPhone:m.phone,teamEmail:m.email,teamSpecialization:m.specialization,teamProject:m.projectId,teamStatus:m.status,teamNotes:m.notes};
+  Object.entries(fields).forEach(([key,value])=>{const el=document.getElementById(key);if(el)el.value=value??"";});
+  document.getElementById("teamModal").classList.add("show");
+}
+document.getElementById("teamForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const list=team();
+  const id=document.getElementById("teamEditId").value;
+  const old=list.find(m=>m.id===id);
+  const project=getProject(document.getElementById("teamProject").value);
+  const record={
+    ...(old||{}),
+    id:old?.id||uid("TEAM"),
+    name:document.getElementById("teamName").value.trim(),
+    role:document.getElementById("teamRole").value,
+    company:document.getElementById("teamCompany").value.trim(),
+    phone:document.getElementById("teamPhone").value.trim(),
+    email:document.getElementById("teamEmail").value.trim(),
+    specialization:document.getElementById("teamSpecialization").value.trim(),
+    projectId:project?projectId(project):"",
+    projectName:project?projectName(project):"",
+    status:document.getElementById("teamStatus").value,
+    notes:document.getElementById("teamNotes").value.trim(),
+    createdAt:old?.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if(!record.name)return alert("Member name is required.");
+  if(old){const index=list.findIndex(m=>m.id===id);list[index]=record;}
+  else list.push(record);
+  write(KEYS.team,list);
+  audit(old?"Updated":"Created",record,`${record.name} ${old?"updated":"added"} to project team`);
+  closeModal("teamModal");
+  renderTeam();
+  renderOrders();
+});
+function renderTeam(){
+  const q=(document.getElementById("searchTeam")?.value||"").toLowerCase().trim();
+  const role=document.getElementById("filterTeamRole")?.value||"";
+  const list=team().filter(m=>{
+    const hay=[m.name,m.role,m.company,m.phone,m.specialization].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(!role||m.role===role);
+  });
+  const container=document.getElementById("teamList");
+  if(!list.length){
+    container.innerHTML='<div class="empty" style="grid-column:1/-1">No team members found. Add an engineer or contractor to start assigning work.</div>';
+  }else{
+    container.innerHTML=list.map(m=>`
+      <div class="team-card">
+        <div class="team-left">
+          <div class="avatar">${esc(initials(m.name))}</div>
+          <div style="min-width:0">
+            <strong>${esc(m.name)}</strong>
+            <small>${esc(m.role)}${m.company?" · "+esc(m.company):""}</small><br>
+            <small>${esc(m.phone||m.email||m.specialization||"No contact details")}</small>
+            <div style="margin-top:6px"><span class="badge ${m.status==="Active"?"completed":"hold"}">${esc(m.status)}</span></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" title="Edit" onclick="editTeamMember('${m.id}')"><i data-lucide="pencil"></i></button>
+          <button class="icon-btn" title="Delete" onclick="deleteTeamMember('${m.id}')"><i data-lucide="trash-2"></i></button>
+        </div>
+      </div>`).join("");
+  }
+  lucide.createIcons();
+}
+function deleteTeamMember(id){
+  const member=getTeam(id);if(!member)return;
+  const assigned=orders().filter(o=>o.engineerId===id||o.contractorId===id);
+  if(assigned.length){
+    alert("This team member is assigned to "+assigned.length+" work order(s). Set the member to Inactive instead of deleting.");
+    return;
+  }
+  if(!confirm(`Delete ${member.name} from the team directory?`))return;
+  write(KEYS.team,team().filter(m=>m.id!==id));
+  audit("Deleted",member,`${member.name} removed from team directory`);
+  renderTeam();
+}
+function exportCSV(){
+  const list=orders();
+  if(!list.length)return alert("No work orders to export.");
+  const headers=["Reference","Title","Work Type","Project","Milestone","Tower","Floor","Engineer","Contractor","Start Date","Due Date","Priority","Progress","Status","Dependency","Description"];
+  const rows=list.map(o=>[o.reference,o.title,o.workType,o.projectName,o.milestoneName,o.tower,o.floor,o.engineerName,o.contractorName,o.startDate,o.dueDate,o.priority,o.progress,o.status,o.dependencyId,o.description]);
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="team-work-orders.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+document.querySelectorAll(".modal-backdrop").forEach(el=>el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show");}));
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

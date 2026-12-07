@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow-up Scheduler | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;--dark-red:#600D07;--bg:#F6F6F7;
+  --white:#fff;--border:#E5E5E5;--text:#252A34;
+  --muted:#858B96;--green:#168653;--orange:#D97706;
+  --blue:#2563EB;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{width:220px;height:100%;display:flex;align-items:center}
+.brand h2{font-size:21px;color:var(--primary)}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.top-left,.top-right{display:flex;align-items:center;gap:15px}
+.top-title{font-weight:600}
+.avatar{width:34px;height:34px;background:#FCE7E8;color:var(--dark-red);display:grid;place-items:center;border-radius:50%!important;font-weight:bold}
+.user small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.menu-btn{display:none;background:none;font-size:22px}
+.sidebar{position:fixed;top:68px;bottom:0;left:0;width:250px;background:#fff;border-right:1px solid var(--border);padding:22px 14px;overflow-y:auto;z-index:15}
+.side-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:1px;padding:0 12px;margin:12px 0}
+.side-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#59616D;font-size:13px;margin:3px 0;text-decoration:none}
+.side-link:hover,.side-link.active{background:#FFF0F0;color:var(--primary);font-weight:600}
+.side-link i{width:17px;height:17px}
+.main{margin-left:250px;padding:94px 28px 40px;min-height:100vh}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-head h1{font-size:23px}
+.page-head p{color:var(--muted);font-size:12px;margin-top:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;font-size:12px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.danger{color:var(--primary)}
+.btn.small{padding:7px 10px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat,.panel{background:#fff;border:1px solid var(--border)}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:33px;height:33px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:13px}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-head h3{font-size:14px}
+.panel-head p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.field{height:38px;border:1px solid var(--border);background:#fff;padding:0 11px;outline:none;color:var(--text);font-size:12px;min-width:130px}
+.field:focus,.form-group textarea:focus{border-color:var(--primary)}
+.search{position:relative;flex:1;min-width:180px}
+.search input{width:100%;padding-left:34px}
+.search i{position:absolute;left:11px;top:11px;color:var(--muted);width:15px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 13px;background:none;color:var(--muted);font-size:12px;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--primary);border-color:var(--primary);font-weight:700}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+th{text-align:left;background:#FAFAFA;color:#777F8B;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:12px 11px;border-bottom:1px solid var(--border)}
+td{padding:13px 11px;border-bottom:1px solid #EEE;font-size:12px}
+tbody tr:hover{background:#FFF9F9}
+.name{font-weight:600}
+.sub{font-size:10px;color:var(--muted);margin-top:4px}
+.badge{display:inline-flex;padding:5px 8px;font-size:10px;font-weight:600;background:#F1F2F4;color:#626A75}
+.badge.red{background:#FDE8E9;color:#C4000B}
+.badge.green{background:#E5F5EC;color:#147A48}
+.badge.orange{background:#FFF3DB;color:#A65D00}
+.badge.blue{background:#E8F0FF;color:#2459B3}
+.badge.dark{background:#F1E8E7;color:var(--dark-red)}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#15151580;z-index:50;align-items:center;justify-content:center;padding:15px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:680px;max-height:92vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:16px}
+.close{background:none;color:#777;font-size:23px}
+.modal-body{padding:20px 22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);padding:10px;font-size:12px;outline:none;background:#fff}
+.form-group textarea{min-height:75px;resize:vertical}
+.form-group.full{grid-column:1/-1}
+.required{color:var(--primary)}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+.toast{position:fixed;right:22px;bottom:22px;background:#242424;color:#fff;padding:13px 18px;font-size:12px;z-index:90;display:none}
+.toast.show{display:block}
+.sla{height:6px;background:#EEE;width:90px;margin-top:5px}
+.sla span{display:block;height:100%;background:var(--green)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-day{background:#FAFAFA;border:1px solid var(--border);min-height:90px;padding:8px;cursor:pointer}
+.calendar-day:hover{border-color:var(--primary)}
+.calendar-day.today{border:1px solid var(--primary);background:#FFF7F7}
+.calendar-day.muted{opacity:.4}
+.calendar-day .day-number{font-size:11px;font-weight:700}
+.calendar-event{margin-top:6px;padding:4px;background:#FDE8E9;color:#9C1017;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-event.done{background:#E5F5EC;color:#147A48}
+.calendar-event.late{background:#FFF3DB;color:#A65D00}
+.calendar-head{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px}
+.calendar-head div{text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:8px}
+.calendar-toolbar{display:flex;align-items:center;gap:10px}
+.calendar-toolbar strong{min-width:130px;text-align:center;font-size:13px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .menu-btn{display:block}.brand{width:auto}.brand h2{font-size:18px}.top-title{display:none}
+ .sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;padding:88px 14px 30px}
+ .page-head{flex-direction:column}.actions{width:100%}.actions .btn{flex:1}
+ .topbar{padding:0 14px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}
+ .calendar-day{min-height:65px;padding:4px}.calendar-event{font-size:8px}
+ .user>div:last-child{display:none}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="top-left">
+  <button class="menu-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><div><h2>Estate ERP</h2><small>REAL ESTATE MANAGEMENT</small></div></div>
+  <div class="top-title">Follow-up Scheduler</div>
+ </div>
+ <div class="top-right">
+  <div class="user" style="display:flex;align-items:center;gap:9px">
+   <div class="avatar">MH</div>
+   <div><strong style="font-size:12px">Mehedi Hasan</strong><small>Sales Manager</small></div>
+  </div>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="side-label">MAIN MENU</div>
+ <a class="side-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+ <a class="side-link" href="hrms.html"><i data-lucide="users"></i> HRMS</a>
+ <div class="side-label">CRM MANAGEMENT</div>
+ <a class="side-link" href="crm.html"><i data-lucide="chart-no-axes-combined"></i> Overview</a>
+ <a class="side-link" href="crm.html?page=leads"><i data-lucide="user-round-search"></i> Lead Management</a>
+ <a class="side-link active" href="followups.html"><i data-lucide="calendar-clock"></i> Follow-ups</a>
+ <a class="side-link" href="communication-log.html"><i data-lucide="messages-square"></i> Communication Log</a>
+ <a class="side-link" href="quotation-offer.html"><i data-lucide="file-text"></i> Quotations & Offers</a>
+ <a class="side-link" href="booking.html"><i data-lucide="bookmark-check"></i> Reservations</a>
+ <div class="side-label">OTHER MODULES</div>
+ <a class="side-link" href="attendance.html"><i data-lucide="calendar-check"></i> Attendance</a>
+</aside>
+
+<main class="main">
+ <div class="page-head">
+  <div><h1>Follow-up Scheduler</h1><p>Plan calls, meetings, site visits and next actions for your leads.</p></div>
+  <div class="actions">
+   <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+   <button class="btn primary" onclick="openForm()"><i data-lucide="plus"></i> Schedule Follow-up</button>
+  </div>
+ </div>
+
+ <section class="stats">
+  <div class="stat"><div class="stat-top">Total Follow-ups <span class="stat-icon"><i data-lucide="calendar-days"></i></span></div><strong id="totalCount">0</strong><small>All scheduled activities</small></div>
+  <div class="stat"><div class="stat-top">Due Today <span class="stat-icon"><i data-lucide="clock"></i></span></div><strong id="todayCount">0</strong><small>Actions due today</small></div>
+  <div class="stat"><div class="stat-top">Overdue <span class="stat-icon"><i data-lucide="alert-circle"></i></span></div><strong id="overdueCount">0</strong><small>Past due and incomplete</small></div>
+  <div class="stat"><div class="stat-top">Completed <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="completedCount">0</strong><small>Successfully completed</small></div>
+ </section>
+
+ <section class="panel">
+  <div class="tabs">
+   <button class="tab active" data-tab="list" onclick="switchTab('list')">Task List</button>
+   <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">Calendar</button>
+  </div>
+
+  <div id="listView">
+   <div class="filters">
+    <div class="search"><i data-lucide="search"></i><input class="field" id="search" placeholder="Search lead, phone or subject..." oninput="renderTasks()"></div>
+    <select class="field" id="filterStatus" onchange="renderTasks()">
+     <option value="">All Status</option><option>Pending</option><option>Completed</option><option>Cancelled</option>
+    </select>
+    <select class="field" id="filterType" onchange="renderTasks()">
+     <option value="">All Activities</option><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option><option>Site Visit</option><option>Other</option>
+    </select>
+    <select class="field" id="filterDue" onchange="renderTasks()">
+     <option value="">All Dates</option><option value="today">Due Today</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option>
+    </select>
+    <button class="btn small" onclick="resetFilters()">Reset</button>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>Lead / Contact</th><th>Activity</th><th>Subject</th><th>Scheduled Date</th><th>Assigned To</th><th>Status</th><th>SLA</th><th>Actions</th></tr></thead>
+     <tbody id="taskTable"></tbody>
+    </table>
+   </div>
+   <div class="sub" id="resultCount" style="padding-top:12px"></div>
+  </div>
+
+  <div id="calendarView" style="display:none">
+   <div class="panel-head">
+    <div><h3>Follow-up Calendar</h3><p>Select a date to see its scheduled activities.</p></div>
+    <div class="calendar-toolbar">
+     <button class="btn small" onclick="changeMonth(-1)"><i data-lucide="chevron-left"></i></button>
+     <strong id="monthLabel"></strong>
+     <button class="btn small" onclick="changeMonth(1)"><i data-lucide="chevron-right"></i></button>
+    </div>
+   </div>
+   <div class="calendar-head">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+   </div>
+   <div class="calendar-grid" id="calendarGrid"></div>
+   <div id="selectedDateTasks" style="margin-top:18px"></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><div><h3>Follow-up Performance</h3><p>Completion and SLA overview</p></div></div>
+  <div id="performanceSummary" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"></div>
+ </section>
+</main>
+
+<!-- FOLLOW-UP FORM -->
+<div class="modal-backdrop" id="taskModal">
+ <div class="modal">
+  <div class="modal-head"><h3 id="formTitle">Schedule Follow-up</h3><button class="close" onclick="closeModal()">&times;</button></div>
+  <form id="taskForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="form-group"><label>Related Lead <span class="required">*</span></label><select id="leadId" required></select></div>
+     <div class="form-group"><label>Activity Type <span class="required">*</span></label><select id="activityType" required><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option><option>Site Visit</option><option>Other</option></select></div>
+     <div class="form-group full"><label>Subject / Purpose <span class="required">*</span></label><input id="subject" required placeholder="e.g. Discuss apartment requirements"></div>
+     <div class="form-group"><label>Date <span class="required">*</span></label><input type="date" id="taskDate" required></div>
+     <div class="form-group"><label>Time <span class="required">*</span></label><input type="time" id="taskTime" required></div>
+     <div class="form-group"><label>Assigned To</label><select id="assignedTo"></select></div>
+     <div class="form-group"><label>Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+     <div class="form-group"><label>Reminder Before</label><select id="reminder"><option value="0">No reminder</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option></select></div>
+     <div class="form-group"><label>SLA Target (Hours)</label><input type="number" id="slaHours" min="1" value="24"></div>
+     <div class="form-group full"><label>Notes / Agenda</label><textarea id="notes" placeholder="Add discussion points or preparation notes..."></textarea></div>
+    </div>
+   </div>
+   <div class="modal-foot">
+    <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+    <button type="submit" class="btn primary">Save Follow-up</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- COMPLETE FOLLOW-UP -->
+<div class="modal-backdrop" id="completeModal">
+ <div class="modal">
+  <div class="modal-head"><h3>Complete Follow-up</h3><button class="close" onclick="closeCompleteModal()">&times;</button></div>
+  <form id="completeForm">
+   <div class="modal-body">
+    <div class="form-group"><label>Outcome / Discussion Summary <span class="required">*</span></label><textarea id="outcome" required placeholder="What happened during the call, meeting or visit?"></textarea></div>
+    <div class="form-group" style="margin-top:14px"><label>Next Action</label><input id="nextAction" placeholder="e.g. Send quotation"></div>
+    <div class="form-group" style="margin-top:14px"><label>Next Follow-up Date</label><input type="date" id="nextDate"></div>
+   </div>
+   <div class="modal-foot">
+    <button type="button" class="btn" onclick="closeCompleteModal()">Cancel</button>
+    <button type="submit" class="btn primary">Mark Completed</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   FOLLOW-UP SCHEDULER
+   Reads: estateERP_crmLeads
+   Writes: estateERP_crmFollowups
+   Also updates lead.followup with the next action date.
+========================================================= */
+
+const LEAD_KEY="estateERP_crmLeads";
+const TASK_KEY="estateERP_crmFollowups";
+const AGENTS=["Mehedi Hasan","Rahim Ahmed","Nusrat Jahan","Sabbir Hossain","Tanvir Islam"];
+
+let leads=[];
+let tasks=[];
+let editingId=null;
+let completingId=null;
+let calendarDate=new Date();
+let selectedCalendarDate="";
+
+function uid(){return "FU-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function today(){return new Date().toISOString().slice(0,10)}
+function escapeHTML(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDate(d){
+ if(!d)return "—";
+ return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function loadData(){
+ try{const a=JSON.parse(localStorage.getItem(LEAD_KEY));leads=Array.isArray(a)?a:[]}catch(e){leads=[]}
+ try{const b=JSON.parse(localStorage.getItem(TASK_KEY));tasks=Array.isArray(b)?b:[]}catch(e){tasks=[]}
+}
+function saveTasks(){localStorage.setItem(TASK_KEY,JSON.stringify(tasks))}
+function saveLeads(){localStorage.setItem(LEAD_KEY,JSON.stringify(leads))}
+function getLead(id){return leads.find(l=>l.id===id)}
+function isOverdue(t){return t.status==="Pending" && (t.date<today() || (t.date===today() && t.time && t.time<new Date().toTimeString().slice(0,5)))}
+function isToday(t){return t.date===today()&&t.status==="Pending"}
+function showToast(msg){
+ const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2600);
+}
+function init(){
+ loadData();
+ populateLeadSelect();
+ populateAgents();
+ document.getElementById("taskForm").addEventListener("submit",saveTask);
+ document.getElementById("completeForm").addEventListener("submit",completeTask);
+ renderAll();
+ if(window.lucide)lucide.createIcons();
+}
+function populateLeadSelect(){
+ const select=document.getElementById("leadId");
+ select.innerHTML='<option value="">Select lead</option>'+leads.map(l=>
+ `<option value="${escapeHTML(l.id)}">${escapeHTML(l.name)} — ${escapeHTML(l.phone)} (${escapeHTML(l.type)})</option>`
+ ).join("");
+}
+function populateAgents(){
+ document.getElementById("assignedTo").innerHTML=AGENTS.map(a=>`<option>${escapeHTML(a)}</option>`).join("");
+}
+function renderAll(){
+ renderStats();renderTasks();renderCalendar();renderPerformance();
+ if(window.lucide)lucide.createIcons();
+}
+function renderStats(){
+ document.getElementById("totalCount").textContent=tasks.length;
+ document.getElementById("todayCount").textContent=tasks.filter(isToday).length;
+ document.getElementById("overdueCount").textContent=tasks.filter(isOverdue).length;
+ document.getElementById("completedCount").textContent=tasks.filter(t=>t.status==="Completed").length;
+}
+function getFilteredTasks(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const status=document.getElementById("filterStatus").value;
+ const type=document.getElementById("filterType").value;
+ const due=document.getElementById("filterDue").value;
+ return tasks.filter(t=>{
+  const lead=getLead(t.leadId);
+  const searchText=[t.subject,t.notes,t.assignedTo,lead?.name,lead?.phone].join(" ").toLowerCase();
+  let dateMatch=true;
+  if(due==="today")dateMatch=isToday(t);
+  if(due==="overdue")dateMatch=isOverdue(t);
+  if(due==="upcoming")dateMatch=t.status==="Pending"&&t.date>today();
+  return searchText.includes(q)&&(!status||t.status===status)&&(!type||t.type===type)&&dateMatch;
+ }).sort((a,b)=>(a.date+" "+a.time).localeCompare(b.date+" "+b.time));
+}
+function statusBadge(t){
+ if(t.status==="Completed")return "green";
+ if(t.status==="Cancelled")return "";
+ if(isOverdue(t))return "red";
+ if(isToday(t))return "orange";
+ return "blue";
+}
+function renderTasks(){
+ const rows=getFilteredTasks();
+ document.getElementById("taskTable").innerHTML=rows.length?rows.map(t=>{
+  const l=getLead(t.leadId);
+  const overdue=isOverdue(t);
+  const elapsed=Math.max(0,Math.floor((Date.now()-new Date(t.createdAt||Date.now()).getTime())/3600000));
+  const sla=Math.max(0,Math.min(100,100-(elapsed/(Number(t.slaHours)||24))*100));
+  return `<tr>
+   <td><div class="name">${escapeHTML(l?.name||"Deleted / unavailable lead")}</div><div class="sub">${escapeHTML(l?.phone||"")} · ${escapeHTML(t.leadId)}</div></td>
+   <td><span class="badge blue">${escapeHTML(t.type)}</span></td>
+   <td><div class="name">${escapeHTML(t.subject)}</div><div class="sub">${escapeHTML(t.priority)} priority</div></td>
+   <td>${formatDate(t.date)}<div class="sub">${escapeHTML(t.time)}</div></td>
+   <td>${escapeHTML(t.assignedTo||"Unassigned")}</td>
+   <td><span class="badge ${statusBadge(t)}">${overdue?"Overdue":escapeHTML(t.status)}</span></td>
+   <td><div class="sub">${overdue?"SLA breached":sla.toFixed(0)+"% remaining"}</div><div class="sla"><span style="width:${sla}%"></span></div></td>
+   <td>
+    <button class="btn small" onclick="editTask('${t.id}')">Edit</button>
+    ${t.status==="Pending"?`<button class="btn small primary" onclick="openComplete('${t.id}')">Complete</button>`:""}
+    <button class="btn small danger" onclick="cancelTask('${t.id}')">Cancel</button>
+   </td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="8" class="empty">${leads.length?"No follow-ups found.":"No leads found. Create leads in CRM first."}</td></tr>`;
+ document.getElementById("resultCount").textContent=`Showing ${rows.length} of ${tasks.length} follow-ups`;
+}
+function openForm(){
+ editingId=null;
+ document.getElementById("taskForm").reset();
+ document.getElementById("formTitle").textContent="Schedule Follow-up";
+ document.getElementById("taskDate").value=today();
+ document.getElementById("taskTime").value="10:00";
+ document.getElementById("taskModal").classList.add("show");
+}
+function closeModal(){document.getElementById("taskModal").classList.remove("show")}
+function editTask(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ editingId=id;
+ document.getElementById("formTitle").textContent="Edit Follow-up";
+ const map={leadId:"leadId",activityType:"type",subject:"subject",taskDate:"date",taskTime:"time",assignedTo:"assignedTo",priority:"priority",reminder:"reminder",slaHours:"slaHours",notes:"notes"};
+ Object.entries(map).forEach(([input,key])=>document.getElementById(input).value=t[key]??"");
+ document.getElementById("taskModal").classList.add("show");
+}
+function syncLeadNextDate(leadId){
+ const lead=getLead(leadId);if(!lead)return;
+ const pending=tasks.filter(t=>t.leadId===leadId&&t.status==="Pending").sort((a,b)=>(a.date+" "+a.time).localeCompare(b.date+" "+b.time));
+ lead.followup=pending[0]?.date||"";
+ saveLeads();
+}
+function saveTask(e){
+ e.preventDefault();
+ const leadId=document.getElementById("leadId").value;
+ if(!getLead(leadId)){alert("Select a valid lead first.");return}
+ const data={
+  leadId,type:document.getElementById("activityType").value,
+  subject:document.getElementById("subject").value.trim(),
+  date:document.getElementById("taskDate").value,
+  time:document.getElementById("taskTime").value,
+  assignedTo:document.getElementById("assignedTo").value,
+  priority:document.getElementById("priority").value,
+  reminder:Number(document.getElementById("reminder").value),
+  slaHours:Number(document.getElementById("slaHours").value)||24,
+  notes:document.getElementById("notes").value.trim()
+ };
+ if(!data.subject||!data.date||!data.time){alert("Please complete all required fields.");return}
+ if(editingId){
+  const t=tasks.find(x=>x.id===editingId);
+  const oldLead=t.leadId;
+  Object.assign(t,data,{updatedAt:new Date().toISOString()});
+  syncLeadNextDate(oldLead);
+  syncLeadNextDate(leadId);
+  showToast("Follow-up updated");
+ }else{
+  tasks.push({id:uid(),...data,status:"Pending",createdAt:new Date().toISOString(),history:[]});
+  syncLeadNextDate(leadId);
+  showToast("Follow-up scheduled");
+ }
+ saveTasks();closeModal();renderAll();
+}
+function openComplete(id){
+ completingId=id;
+ document.getElementById("completeForm").reset();
+ document.getElementById("completeModal").classList.add("show");
+}
+function closeCompleteModal(){document.getElementById("completeModal").classList.remove("show")}
+function completeTask(e){
+ e.preventDefault();
+ const t=tasks.find(x=>x.id===completingId);if(!t)return;
+ const outcome=document.getElementById("outcome").value.trim();
+ if(!outcome){alert("Please add the follow-up outcome.");return}
+ t.status="Completed";
+ t.completedAt=new Date().toISOString();
+ t.outcome=outcome;
+ t.nextAction=document.getElementById("nextAction").value.trim();
+ t.nextDate=document.getElementById("nextDate").value;
+ t.history=t.history||[];
+ t.history.push({date:new Date().toISOString(),outcome});
+ saveTasks();
+ syncLeadNextDate(t.leadId);
+ if(t.nextAction&&t.nextDate){
+  tasks.push({
+   id:uid(),leadId:t.leadId,type:"Other",subject:t.nextAction,
+   date:t.nextDate,time:"10:00",assignedTo:t.assignedTo,
+   priority:t.priority,reminder:0,slaHours:24,notes:"Created from completed follow-up.",
+   status:"Pending",createdAt:new Date().toISOString(),history:[]
+  });
+  saveTasks();syncLeadNextDate(t.leadId);
+ }
+ closeCompleteModal();renderAll();showToast("Follow-up marked completed");
+}
+function cancelTask(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ if(!confirm("Cancel this follow-up?"))return;
+ t.status="Cancelled";t.cancelledAt=new Date().toISOString();
+ saveTasks();syncLeadNextDate(t.leadId);renderAll();showToast("Follow-up cancelled");
+}
+function resetFilters(){
+ ["search","filterStatus","filterType","filterDue"].forEach(id=>document.getElementById(id).value="");
+ renderTasks();
+}
+function switchTab(tab){
+ document.getElementById("listView").style.display=tab==="list"?"block":"none";
+ document.getElementById("calendarView").style.display=tab==="calendar"?"block":"none";
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ if(tab==="calendar")renderCalendar();
+}
+function changeMonth(offset){
+ calendarDate.setMonth(calendarDate.getMonth()+offset);
+ renderCalendar();
+}
+function renderCalendar(){
+ const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
+ document.getElementById("monthLabel").textContent=calendarDate.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ const first=new Date(year,month,1);
+ const start=first.getDay();
+ const days=new Date(year,month+1,0).getDate();
+ const prevDays=new Date(year,month,0).getDate();
+ let html="";
+ for(let i=0;i<42;i++){
+  let day,date,muted=false;
+  if(i<start){day=prevDays-start+i+1;date=new Date(year,month-1,day);muted=true}
+  else if(i>=start+days){day=i-start-days+1;date=new Date(year,month+1,day);muted=true}
+  else{day=i-start+1;date=new Date(year,month,day)}
+  const key=date.toISOString().slice(0,10);
+  const dayTasks=tasks.filter(t=>t.date===key&&t.status!=="Cancelled");
+  html+=`<div class="calendar-day ${muted?"muted":""} ${key===today()?"today":""}" onclick="selectCalendarDate('${key}')">
+   <div class="day-number">${day}</div>
+   ${dayTasks.slice(0,3).map(t=>`<div class="calendar-event ${t.status==="Completed"?"done":isOverdue(t)?"late":""}">${escapeHTML(t.time)} ${escapeHTML(t.subject)}</div>`).join("")}
+   ${dayTasks.length>3?`<div class="sub">+${dayTasks.length-3} more</div>`:""}
+  </div>`;
+ }
+ document.getElementById("calendarGrid").innerHTML=html;
+ if(!selectedCalendarDate)selectedCalendarDate=today();
+ renderSelectedDate();
+}
+function selectCalendarDate(date){selectedCalendarDate=date;renderSelectedDate()}
+function renderSelectedDate(){
+ const dayTasks=tasks.filter(t=>t.date===selectedCalendarDate&&t.status!=="Cancelled").sort((a,b)=>a.time.localeCompare(b.time));
+ document.getElementById("selectedDateTasks").innerHTML=`
+  <div class="panel-head"><div><h3>Activities — ${formatDate(selectedCalendarDate)}</h3><p>${dayTasks.length} scheduled activities</p></div>
+  <button class="btn small primary" onclick="openFormForDate('${selectedCalendarDate}')">Add Follow-up</button></div>
+  ${dayTasks.length?dayTasks.map(t=>{
+   const l=getLead(t.leadId);
+   return `<div style="padding:12px 0;border-bottom:1px solid #EEE;display:flex;justify-content:space-between;gap:12px;align-items:center">
+    <div><strong style="font-size:12px">${escapeHTML(t.time)} · ${escapeHTML(t.subject)}</strong><div class="sub">${escapeHTML(l?.name||"Unknown lead")} · ${escapeHTML(t.type)} · ${escapeHTML(t.assignedTo)}</div></div>
+    <span class="badge ${statusBadge(t)}">${isOverdue(t)?"Overdue":escapeHTML(t.status)}</span>
+   </div>`;
+  }).join(""):'<div class="empty">No activities scheduled for this date.</div>'}`;
+}
+function openFormForDate(date){openForm();document.getElementById("taskDate").value=date}
+function renderPerformance(){
+ const total=tasks.length,completed=tasks.filter(t=>t.status==="Completed").length;
+ const overdue=tasks.filter(isOverdue).length;
+ const completion=total?Math.round(completed/total*100):0;
+ const onTime=tasks.filter(t=>t.status==="Completed"&&t.completedAt&&new Date(t.completedAt)<=new Date(t.date+"T"+t.time)).length;
+ const onTimeRate=completed?Math.round(onTime/completed*100):0;
+ const metrics=[
+  ["Completion Rate",completion+"%","Completed follow-ups"],
+  ["Overdue Tasks",overdue,"Pending past deadline"],
+  ["On-time Completion",onTimeRate+"%","Completed by scheduled time"]
+ ];
+ document.getElementById("performanceSummary").innerHTML=metrics.map(m=>
+  `<div><div class="sub">${m[0]}</div><div style="font-size:23px;font-weight:700;margin-top:8px">${m[1]}</div><div class="sub">${m[2]}</div></div>`
+ ).join("");
+}
+function exportCSV(){
+ if(!tasks.length){showToast("No follow-ups to export");return}
+ const rows=[["ID","Lead ID","Lead Name","Activity","Subject","Date","Time","Assigned To","Priority","Status","Notes","Outcome"]];
+ tasks.forEach(t=>rows.push([t.id,t.leadId,getLead(t.leadId)?.name||"",t.type,t.subject,t.date,t.time,t.assignedTo,t.priority,t.status,t.notes,t.outcome||""]));
+ const csv=rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="estate-erp-followups.csv";a.click();URL.revokeObjectURL(url);
+ showToast("Follow-up CSV exported");
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+document.querySelectorAll(".modal-backdrop").forEach(el=>el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.show").forEach(m=>m.classList.remove("show"))});
+
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

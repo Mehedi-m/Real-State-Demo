@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Requisition | EstateERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--primary:#fff;--secondary:#F3000E;--third:#600D07;--bg:#f6f6f7;--border:#e9e9eb;--muted:#777;--text:#242424;--soft-red:#fff0f0;--shadow:0 4px 18px rgba(0,0,0,.05)}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--third);color:#fff;padding:24px 16px;flex-shrink:0}
+.brand{font-size:19px;font-weight:800;padding:4px 10px 28px;display:flex;align-items:center;gap:10px}
+.brand-icon{background:var(--secondary);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#d6b9b7;padding:12px 10px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#f4dddd;text-decoration:none;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:rgba(255,255,255,.14);color:#fff}
+.nav a.active{border-left:3px solid var(--secondary)}
+.main{flex:1;min-width:0}
+.topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.topbar small{color:var(--muted)}
+.user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.avatar{height:34px;width:34px;border-radius:50%;background:var(--soft-red);color:var(--third);display:grid;place-items:center;font-weight:800}
+.content{padding:28px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:24px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#333}
+.btn:hover{border-color:var(--secondary);color:var(--secondary)}
+.btn-primary{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+.btn-primary:hover{background:var(--third);color:#fff;border-color:var(--third)}
+.btn-danger{color:var(--secondary)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;border-radius:9px;background:var(--soft-red);color:var(--secondary);display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.stat small{color:var(--muted);font-size:11px}
+.panel{overflow:hidden}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel-head h2{font-size:15px;margin:0}
+.toolbar{padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11px;font-weight:700;color:#555}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #dedee1;border-radius:7px;padding:10px 11px;background:#fff;outline:none;font-size:12px;color:#333;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary)!important;box-shadow:0 0 0 2px rgba(243,0,14,.08)}
+.search{position:relative;flex:1;min-width:200px}
+.search input{padding-left:35px}
+.search i{position:absolute;left:11px;top:10px;color:#888;width:15px}
+.toolbar select{width:auto;min-width:135px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#777;background:#fafafa;text-align:left;padding:13px 16px}
+td{padding:14px 16px;border-top:1px solid #f0f0f0;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.primary-text{font-weight:700;color:#292929}
+.sub-text{font-size:10px;color:#888;margin-top:4px}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.tag-draft{background:#eee;color:#555}
+.tag-pending{background:#fff4df;color:#966000}
+.tag-approved{background:#e9f8ef;color:#16733b}
+.tag-rejected{background:#fff0f0;color:var(--secondary)}
+.tag-cancelled{background:#eee;color:#666}
+.actions{display:flex;gap:5px}
+.icon-btn{border:0;background:#f6f6f6;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:#555}
+.icon-btn:hover{background:var(--soft-red);color:var(--secondary)}
+.empty{text-align:center;padding:45px 15px;color:#888;font-size:13px}
+.empty i{display:block;margin:0 auto 12px;width:30px;height:30px}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;color:#777;font-size:11px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,10,10,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(920px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:15px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+.close{border:0;background:transparent;color:#777}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.full{grid-column:1/-1}
+.section-label{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--third);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:4px}
+textarea{resize:vertical;min-height:80px}
+.items-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.line-table{width:100%;min-width:680px}
+.line-table input,.line-table select{width:100%;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:11px}
+.line-table td{padding:8px}
+.line-table th{padding:10px 8px}
+.remove-line{border:0;background:#fff0f0;color:var(--secondary);border-radius:6px;padding:7px}
+.total-row{display:flex;justify-content:flex-end;margin-top:15px}
+.total-box{width:270px;background:#fafafa;padding:14px;border-radius:8px}
+.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:12px}
+.total-line.grand{border-top:1px solid #ddd;margin-top:7px;padding-top:12px;font-size:15px;font-weight:800}
+.info-note{background:#fff8e9;border:1px solid #f4e4c1;padding:11px 13px;border-radius:7px;font-size:11px;color:#75541b;margin-bottom:16px;line-height:1.6}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-cell{background:#fafafa;padding:12px;border-radius:8px;min-width:0}
+.detail-cell small{display:block;color:#888;font-size:10px;margin-bottom:5px}
+.detail-cell strong{font-size:12px;overflow-wrap:anywhere}
+.detail-section{font-size:12px;font-weight:800;color:var(--third);margin:22px 0 10px}
+.timeline{border-left:2px solid #eee;margin:12px 0 0 5px;padding-left:16px}
+.timeline-item{position:relative;padding:0 0 16px;font-size:11px}
+.timeline-item:before{content:"";position:absolute;left:-22px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--secondary)}
+.timeline-item small{display:block;color:#888;margin-top:4px}
+.toast{position:fixed;bottom:22px;right:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:8px;font-size:12px;z-index:50;display:none;box-shadow:var(--shadow)}
+.toast.show{display:block}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{display:none}.content{padding:20px 14px}.topbar{padding:0 15px}.stats{gap:10px}.stat{padding:13px}.stat strong{font-size:21px}.form-grid,.detail-grid{grid-template-columns:1fr}.full,.section-label{grid-column:auto}.page-head{margin-bottom:18px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateERP</div>
+  <div class="nav-label">MAIN MENU</div>
+  <nav class="nav"><a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a></nav>
+  <div class="nav-label">PROCUREMENT</div>
+  <nav class="nav">
+    <a href="vendor-management.html"><i data-lucide="users"></i> Vendor Management</a>
+    <a href="item-catalog.html"><i data-lucide="package"></i> Item / BOQ Catalog</a>
+    <a class="active" href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Purchase Requisition</a>
+    <a href="rfq-comparison.html"><i data-lucide="scale"></i> RFQ & Comparison</a>
+    <a href="purchase-orders.html"><i data-lucide="file-check"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <a href="vendor-invoices.html"><i data-lucide="receipt"></i> Vendor Invoices</a>
+    <a href="payment-requests.html"><i data-lucide="wallet"></i> Payment Requests</a>
+    <a href="vendor-ledger.html"><i data-lucide="book-open"></i> Vendor Ledger</a>
+  </nav>
+  <div class="nav-label">INVENTORY</div>
+  <nav class="nav">
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouses & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><strong>Procurement</strong><br><small>Purchase Requisition Management</small></div>
+  <div class="user"><span class="avatar">MH</span><span>Mehedi Hasan<br><small>Procurement</small></span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div><h1>Purchase Requisition</h1><div class="subtitle">Create and track site purchase requests before procurement.</div></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button>
+      <button class="btn btn-primary" id="createBtn"><i data-lucide="plus"></i> Create Requisition</button>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-top">Total Requisitions <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div><strong id="totalCount">0</strong><small>All recorded requests</small></div>
+    <div class="stat"><div class="stat-top">Pending Approval <span class="stat-icon"><i data-lucide="clock"></i></span></div><strong id="pendingCount">0</strong><small>Awaiting review</small></div>
+    <div class="stat"><div class="stat-top">Approved <span class="stat-icon"><i data-lucide="check-circle"></i></span></div><strong id="approvedCount">0</strong><small>Ready for RFQ process</small></div>
+    <div class="stat"><div class="stat-top">Requested Value <span class="stat-icon"><i data-lucide="wallet"></i></span></div><strong id="requestedValue">৳0</strong><small>Total PR estimated amount</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Requisition Register</h2><span class="subtitle" id="resultCount">0 records</span></div>
+    <div class="toolbar">
+      <div class="search"><i data-lucide="search"></i><input id="searchInput" placeholder="Search PR number, project, requester..."></div>
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option>Draft</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Cancelled</option>
+      </select>
+      <select id="projectFilter"><option value="">All Projects</option></select>
+      <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i> Reset</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PR Number</th><th>Project / Site</th><th>Requested By</th><th>Required By</th><th>Items</th><th>Estimated Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="prBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState" style="display:none"><i data-lucide="clipboard-x"></i>No purchase requisitions found.</div>
+    </div>
+    <div class="pagination"><span id="pageInfo">Showing 0 records</span><span>PR records are stored in this browser.</span></div>
+  </section>
+</div>
+</main>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-backdrop" id="prModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="modalTitle">Create Purchase Requisition</h3><button class="close" onclick="closePRModal()"><i data-lucide="x"></i></button></div>
+  <form id="prForm">
+    <div class="modal-body">
+      <div class="info-note">Select catalog items and enter the required quantity. Estimated value is calculated from the catalog standard rates. This is a request estimate, not a vendor quotation or purchase commitment.</div>
+      <div class="form-grid">
+        <div class="section-label">Request Information</div>
+        <div class="field"><label>Project / Site *</label><select id="project" required><option value="">Select project</option></select></div>
+        <div class="field"><label>Budget Head *</label><input id="budgetHead" list="budgetOptions" required placeholder="e.g. Structural Work"><datalist id="budgetOptions"></datalist></div>
+        <div class="field"><label>Required Deadline *</label><input id="deadline" type="date" required></div>
+        <div class="field"><label>Requested By *</label><input id="requestedBy" required value="Mehedi Hasan" maxlength="100"></div>
+        <div class="field full"><label>Justification / Reason for Purchase *</label><textarea id="justification" required maxlength="1500" placeholder="Explain why these materials or services are required..."></textarea></div>
+
+        <div class="section-label">Requested Items</div>
+        <div class="full">
+          <div class="items-head">
+            <span style="font-size:12px;font-weight:700">PR Line Items</span>
+            <button type="button" class="btn btn-primary" id="addLineBtn"><i data-lucide="plus"></i> Add Item</button>
+          </div>
+          <div class="table-wrap">
+            <table class="line-table">
+              <thead><tr><th style="width:35%">Catalog Item</th><th>Unit</th><th style="width:15%">Quantity</th><th style="width:18%">Rate (৳)</th><th style="width:18%">Amount (৳)</th><th></th></tr></thead>
+              <tbody id="lineBody"></tbody>
+            </table>
+          </div>
+          <div class="total-row"><div class="total-box">
+            <div class="total-line"><span>Total Quantity</span><strong id="totalQty">0</strong></div>
+            <div class="total-line grand"><span>Estimated Total</span><strong id="totalAmount">৳ 0.00</strong></div>
+          </div></div>
+        </div>
+        <div class="field full"><label>Additional Notes</label><textarea id="notes" maxlength="1000" placeholder="Optional notes for reviewer..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closePRModal()">Cancel</button>
+      <button type="button" class="btn" id="saveDraftBtn">Save as Draft</button>
+      <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Submit for Approval</button>
+    </div>
+  </form>
+</div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal">
+  <div class="modal-head"><h3>Purchase Requisition Details</h3><button class="close" onclick="closeDetail()"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailBody"></div>
+  <div class="modal-foot" id="detailActions"><button class="btn" onclick="closeDetail()">Close</button></div>
+</div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-backdrop" id="reviewModal">
+<div class="modal" style="max-width:520px">
+  <div class="modal-head"><h3 id="reviewTitle">Review Requisition</h3><button class="close" onclick="closeReview()"><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="info-note">Demo approval action only. Actual routing by amount, project and budget head must be connected to the shared Phase 0 Approval Engine.</div>
+    <div class="field"><label>Reviewer Name *</label><input id="reviewerName" value="Demo Reviewer" required></div>
+    <div class="field" style="margin-top:14px"><label>Review Comments</label><textarea id="reviewComments" placeholder="Add approval or rejection comments..."></textarea></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeReview()">Cancel</button>
+    <button class="btn btn-danger" id="rejectBtn">Reject</button>
+    <button class="btn btn-primary" id="approveBtn">Approve</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PR_KEY = "estateERP_purchaseRequisitions";
+const CATALOG_KEY = "estateERP_inventoryItems";
+const PROJECT_KEY = "estateERP_projects";
+
+const $ = id => document.getElementById(id);
+let requisitions = [];
+let catalog = [];
+let projects = [];
+let editingId = null;
+let activeDetailId = null;
+let reviewId = null;
+
+function readArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
+function savePRs() {
+  localStorage.setItem(PR_KEY, JSON.stringify(requisitions));
+}
+function uid(prefix="PR") {
+  return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,5).toUpperCase();
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
+}
+function money(value) {
+  return "৳ "+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function getProjectId(p) {
+  return String(p.id ?? p._id ?? p.projectId ?? "");
+}
+function getProjectName(p) {
+  return p.name || p.projectName || p.title || p.code || "Unnamed Project";
+}
+function getCatalogId(item) {
+  return String(item.id ?? item._id ?? item.itemId ?? "");
+}
+function getItemName(item) {
+  return item.name || item.itemName || item.title || "Unnamed Item";
+}
+function getItemCode(item) {
+  return item.itemCode || item.code || "";
+}
+function getItemUnit(item) {
+  return item.unit || item.measurementUnit || "Nos";
+}
+function getItemRate(item) {
+  return Number(item.standardRate ?? item.rate ?? item.unitRate ?? 0);
+}
+function projectName(id) {
+  const p = projects.find(x=>getProjectId(x)===String(id));
+  return p ? getProjectName(p) : "Project not found";
+}
+function generatePRNumber() {
+  const year = new Date().getFullYear();
+  const number = String(requisitions.length+1).padStart(4,"0");
+  return `PR-${year}-${number}`;
+}
+function dateFormat(value) {
+  if (!value) return "—";
+  const d = new Date(value+"T00:00:00");
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-GB");
+}
+function nowISO() { return new Date().toISOString(); }
+
+function normalizePR(pr) {
+  const lines = Array.isArray(pr.items) ? pr.items : (Array.isArray(pr.lines) ? pr.lines : []);
+  const normalizedLines = lines.map(line=>({
+    ...line,
+    itemId:String(line.itemId ?? line.catalogItemId ?? line.id ?? ""),
+    itemName:line.itemName || line.name || "Catalog item",
+    itemCode:line.itemCode || "",
+    unit:line.unit || "Nos",
+    quantity:Number(line.quantity || 0),
+    rate:Number(line.rate ?? line.unitRate ?? 0),
+    amount:Number(line.amount ?? (Number(line.quantity||0)*Number(line.rate??line.unitRate??0)))
+  }));
+  return {
+    ...pr,
+    id:String(pr.id ?? pr._id ?? uid()),
+    prNumber:pr.prNumber || pr.reference || pr.number || "PR-LEGACY",
+    projectId:String(pr.projectId ?? pr.project ?? ""),
+    projectName:pr.projectName || "",
+    budgetHead:pr.budgetHead || "",
+    deadline:pr.deadline || pr.requiredBy || "",
+    requestedBy:pr.requestedBy || pr.requester || "",
+    justification:pr.justification || pr.reason || "",
+    items:normalizedLines,
+    estimatedTotal:Number(pr.estimatedTotal ?? pr.totalAmount ?? normalizedLines.reduce((s,x)=>s+x.amount,0)),
+    status:pr.status || "Draft",
+    history:Array.isArray(pr.history) ? pr.history : []
+  };
+}
+
+function loadData() {
+  catalog = readArray(CATALOG_KEY).map(item=>({
+    ...item,
+    id:getCatalogId(item),
+    name:getItemName(item),
+    itemCode:getItemCode(item),
+    unit:getItemUnit(item),
+    standardRate:getItemRate(item),
+    status:item.status || "Active"
+  })).filter(x=>x.id && x.status==="Active");
+
+  projects = readArray(PROJECT_KEY);
+  requisitions = readArray(PR_KEY).map(normalizePR);
+
+  populateProjects();
+  populateProjectFilter();
+  populateBudgetOptions();
+  render();
+}
+
+function populateProjects() {
+  const options = projects.map(p=>{
+    const id=getProjectId(p);
+    return `<option value="${esc(id)}">${esc(getProjectName(p))}</option>`;
+  }).join("");
+  $("project").innerHTML = '<option value="">Select project</option>'+options+
+    '<option value="__temporary__">+ Add temporary project</option>';
+}
+
+function populateProjectFilter() {
+  const old = $("projectFilter").value;
+  $("projectFilter").innerHTML = '<option value="">All Projects</option>'+
+    projects.map(p=>`<option value="${esc(getProjectId(p))}">${esc(getProjectName(p))}</option>`).join("");
+  $("projectFilter").value = old;
+}
+
+function populateBudgetOptions() {
+  const heads = new Set();
+  projects.forEach(p=>{
+    const values = p.budgetHeads || p.budgetHead || p.budgets || [];
+    if (Array.isArray(values)) values.forEach(x=>heads.add(typeof x==="string" ? x : (x.name || x.title || "")));
+    else if (typeof values==="string" && values) heads.add(values);
+  });
+  requisitions.forEach(pr=>{if(pr.budgetHead) heads.add(pr.budgetHead)});
+  $("budgetOptions").innerHTML = [...heads].filter(Boolean).map(x=>`<option value="${esc(x)}"></option>`).join("");
+}
+
+function renderStats() {
+  $("totalCount").textContent = requisitions.length;
+  $("pendingCount").textContent = requisitions.filter(x=>x.status==="Pending Approval").length;
+  $("approvedCount").textContent = requisitions.filter(x=>x.status==="Approved").length;
+  const total = requisitions.filter(x=>x.status!=="Cancelled" && x.status!=="Rejected")
+    .reduce((sum,x)=>sum+Number(x.estimatedTotal||0),0);
+  $("requestedValue").textContent = money(total);
+}
+
+function filteredPRs() {
+  const q=$("searchInput").value.trim().toLowerCase();
+  const status=$("statusFilter").value;
+  const project=$("projectFilter").value;
+  return requisitions.filter(pr=>{
+    const search=[pr.prNumber,pr.projectName,projectName(pr.projectId),pr.requestedBy,pr.budgetHead].join(" ").toLowerCase();
+    return (!q||search.includes(q))&&(!status||pr.status===status)&&(!project||pr.projectId===project);
+  }).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+}
+
+function statusClass(status) {
+  return ({
+    "Draft":"tag-draft",
+    "Pending Approval":"tag-pending",
+    "Approved":"tag-approved",
+    "Rejected":"tag-rejected",
+    "Cancelled":"tag-cancelled"
+  })[status] || "tag-draft";
+}
+
+function render() {
+  renderStats();
+  const data=filteredPRs();
+  $("resultCount").textContent=data.length+" records";
+  $("pageInfo").textContent=`Showing ${data.length} of ${requisitions.length} requisitions`;
+
+  $("prBody").innerHTML=data.map(pr=>`
+    <tr>
+      <td><div class="primary-text">${esc(pr.prNumber)}</div><div class="sub-text">${dateFormat((pr.createdAt||"").slice(0,10))}</div></td>
+      <td><div class="primary-text">${esc(pr.projectName || projectName(pr.projectId))}</div><div class="sub-text">${esc(pr.budgetHead)}</div></td>
+      <td>${esc(pr.requestedBy)}</td>
+      <td>${dateFormat(pr.deadline)}</td>
+      <td>${pr.items.length} item(s)</td>
+      <td><strong>${money(pr.estimatedTotal)}</strong></td>
+      <td><span class="tag ${statusClass(pr.status)}">${esc(pr.status)}</span></td>
+      <td><div class="actions">
+        <button class="icon-btn" title="View" onclick="viewPR('${esc(pr.id)}')"><i data-lucide="eye"></i></button>
+        ${pr.status==="Draft" ? `<button class="icon-btn" title="Edit" onclick="editPR('${esc(pr.id)}')"><i data-lucide="edit-3"></i></button>` : ""}
+        ${pr.status==="Pending Approval" ? `<button class="icon-btn" title="Review" onclick="openReview('${esc(pr.id)}')"><i data-lucide="shield-check"></i></button>` : ""}
+        ${["Draft","Pending Approval"].includes(pr.status) ? `<button class="icon-btn" title="Cancel" onclick="cancelPR('${esc(pr.id)}')"><i data-lucide="ban"></i></button>` : ""}
+      </div></td>
+    </tr>
+  `).join("");
+
+  $("emptyState").style.display=data.length?"none":"block";
+  lucide.createIcons();
+}
+
+function openCreate() {
+  editingId=null;
+  $("prForm").reset();
+  $("modalTitle").textContent="Create Purchase Requisition";
+  $("requestedBy").value="Mehedi Hasan";
+  $("project").value="";
+  $("deadline").min=new Date().toISOString().slice(0,10);
+  $("lineBody").innerHTML="";
+  addLine();
+  $("prModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function closePRModal() {
+  $("prModal").classList.remove("show");
+  editingId=null;
+}
+
+function editPR(id) {
+  const pr=requisitions.find(x=>x.id===String(id));
+  if(!pr || pr.status!=="Draft") return;
+
+  editingId=pr.id;
+  $("modalTitle").textContent="Edit Purchase Requisition";
+  $("project").value=pr.projectId;
+  $("budgetHead").value=pr.budgetHead;
+  $("deadline").value=pr.deadline;
+  $("requestedBy").value=pr.requestedBy;
+  $("justification").value=pr.justification;
+  $("notes").value=pr.notes||"";
+  $("lineBody").innerHTML="";
+  pr.items.forEach(line=>addLine(line));
+  if(!pr.items.length) addLine();
+  $("prModal").classList.add("show");
+  calculateTotal();
+  lucide.createIcons();
+}
+
+function addLine(existing=null) {
+  const tr=document.createElement("tr");
+  const options=catalog.map(item=>`
+    <option value="${esc(item.id)}" ${existing && existing.itemId===item.id?"selected":""}>
+      ${esc(item.name)}${item.itemCode ? " ("+esc(item.itemCode)+")" : ""}
+    </option>`).join("");
+
+  tr.innerHTML=`
+    <td><select class="line-item" required><option value="">Select catalog item</option>${options}</select></td>
+    <td class="line-unit">—</td>
+    <td><input class="line-qty" type="number" min="0.001" step="0.001" required value="${existing?esc(existing.quantity):1}" placeholder="Qty"></td>
+    <td><input class="line-rate" type="number" min="0" step="0.01" required value="${existing?esc(existing.rate):""}" placeholder="Rate"></td>
+    <td class="line-amount">৳ 0.00</td>
+    <td><button type="button" class="remove-line" title="Remove item"><i data-lucide="trash-2"></i></button></td>
+  `;
+  $("lineBody").appendChild(tr);
+
+  const itemSelect=tr.querySelector(".line-item");
+  const qty=tr.querySelector(".line-qty");
+  const rate=tr.querySelector(".line-rate");
+
+  itemSelect.addEventListener("change",()=>{
+    const item=catalog.find(x=>x.id===itemSelect.value);
+    tr.querySelector(".line-unit").textContent=item?item.unit:"—";
+    if(item) rate.value=item.standardRate;
+    calculateTotal();
+  });
+  qty.addEventListener("input",calculateTotal);
+  rate.addEventListener("input",calculateTotal);
+  tr.querySelector(".remove-line").addEventListener("click",()=>{
+    tr.remove();
+    calculateTotal();
+  });
+
+  if(existing) {
+    const item=catalog.find(x=>x.id===existing.itemId);
+    tr.querySelector(".line-unit").textContent=item?item.unit:existing.unit;
+  }
+  if(!existing) tr.querySelector(".line-item").dispatchEvent(new Event("change"));
+  calculateTotal();
+  lucide.createIcons();
+}
+
+function collectLines() {
+  const rows=[...$("lineBody").querySelectorAll("tr")];
+  const lines=[];
+
+  for(const tr of rows) {
+    const id=tr.querySelector(".line-item").value;
+    const qty=Number(tr.querySelector(".line-qty").value);
+    const rate=Number(tr.querySelector(".line-rate").value);
+    const item=catalog.find(x=>x.id===id);
+
+    if(!id || !item || !(qty>0) || rate<0 || !Number.isFinite(rate)) {
+      throw new Error("Please select a valid catalog item and enter a quantity and rate for every line.");
+    }
+
+    lines.push({
+      itemId:item.id,
+      itemCode:item.itemCode,
+      itemName:item.name,
+      itemType:item.itemType || item.type || "Material",
+      unit:item.unit,
+      quantity:qty,
+      rate,
+      amount:qty*rate
+    });
+  }
+
+  if(!lines.length) throw new Error("Add at least one item to the requisition.");
+  return lines;
+}
+
+function calculateTotal() {
+  let total=0,qtyTotal=0;
+  [...$("lineBody").querySelectorAll("tr")].forEach(tr=>{
+    const qty=Number(tr.querySelector(".line-qty").value)||0;
+    const rate=Number(tr.querySelector(".line-rate").value)||0;
+    const amount=qty*rate;
+    qtyTotal+=qty;
+    total+=amount;
+    tr.querySelector(".line-amount").textContent=money(amount);
+  });
+  $("totalQty").textContent=qtyTotal.toLocaleString("en-BD");
+  $("totalAmount").textContent=money(total);
+}
+
+function getFormData() {
+  const projectValue=$("project").value;
+  let projectId=projectValue;
+  let projectLabel="";
+
+  if(projectValue==="__temporary__") {
+    const typed=prompt("Enter temporary project / site name:");
+    if(!typed || !typed.trim()) throw new Error("Temporary project name is required.");
+    projectId="TEMP-"+uid("PROJECT");
+    projectLabel=typed.trim();
+  } else {
+    const p=projects.find(x=>getProjectId(x)===projectValue);
+    if(!p) throw new Error("Select a valid project or add a temporary project.");
+    projectLabel=getProjectName(p);
+  }
+
+  if(!projectValue) throw new Error("Select a project or site.");
+  if(!$("deadline").value) throw new Error("Required deadline is mandatory.");
+  if($("deadline").value<new Date().toISOString().slice(0,10)) throw new Error("Deadline cannot be in the past.");
+
+  const lines=collectLines();
+  return {
+    projectId,
+    projectName:projectLabel,
+    budgetHead:$("budgetHead").value.trim(),
+    deadline:$("deadline").value,
+    requestedBy:$("requestedBy").value.trim(),
+    justification:$("justification").value.trim(),
+    items:lines,
+    estimatedTotal:lines.reduce((sum,x)=>sum+x.amount,0),
+    notes:$("notes").value.trim()
+  };
+}
+
+function persistPR(status) {
+  try {
+    const data=getFormData();
+    if(!data.budgetHead) throw new Error("Budget head is required.");
+    if(!data.requestedBy) throw new Error("Requested by is required.");
+    if(!data.justification) throw new Error("Purchase justification is required.");
+
+    const now=nowISO();
+    const existing=editingId?requisitions.find(x=>x.id===editingId):null;
+
+    if(existing) {
+      const oldStatus=existing.status;
+      Object.assign(existing,data,{
+        status,
+        updatedAt:now,
+        history:[...(existing.history||[]),{
+          action:status==="Draft"?"Draft Updated":"Submitted for Approval",
+          actor:data.requestedBy,
+          comments:"",
+          at:now
+        }]
+      });
+    } else {
+      requisitions.unshift({
+        id:uid(),
+        prNumber:generatePRNumber(),
+        ...data,
+        status,
+        createdAt:now,
+        updatedAt:now,
+        history:[{
+          action:status==="Draft"?"Draft Created":"Submitted for Approval",
+          actor:data.requestedBy,
+          comments:"",
+          at:now
+        }]
+      });
+    }
+
+    savePRs();
+    populateBudgetOptions();
+    render();
+    closePRModal();
+    notify(status==="Draft"?"Requisition saved as draft.":"Requisition submitted for approval.");
+  } catch(error) {
+    notify(error.message);
+  }
+}
+
+function viewPR(id) {
+  const pr=requisitions.find(x=>x.id===String(id));
+  if(!pr) return;
+  activeDetailId=pr.id;
+
+  const itemRows=pr.items.map(line=>`
+    <tr><td>${esc(line.itemName)}<div class="sub-text">${esc(line.itemCode)}</div></td>
+    <td>${esc(line.unit)}</td><td>${Number(line.quantity).toLocaleString("en-BD")}</td>
+    <td>${money(line.rate)}</td><td><strong>${money(line.amount)}</strong></td></tr>
+  `).join("");
+
+  const history=(pr.history||[]).map(h=>`
+    <div class="timeline-item"><strong>${esc(h.action)}</strong> — ${esc(h.actor||"System")}
+    <small>${new Date(h.at).toLocaleString("en-GB")} ${h.comments?" · "+esc(h.comments):""}</small></div>
+  `).join("");
+
+  $("detailBody").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-cell"><small>PR Number</small><strong>${esc(pr.prNumber)}</strong></div>
+      <div class="detail-cell"><small>Status</small><strong><span class="tag ${statusClass(pr.status)}">${esc(pr.status)}</span></strong></div>
+      <div class="detail-cell"><small>Project / Site</small><strong>${esc(pr.projectName||projectName(pr.projectId))}</strong></div>
+      <div class="detail-cell"><small>Budget Head</small><strong>${esc(pr.budgetHead)}</strong></div>
+      <div class="detail-cell"><small>Requested By</small><strong>${esc(pr.requestedBy)}</strong></div>
+      <div class="detail-cell"><small>Required Deadline</small><strong>${dateFormat(pr.deadline)}</strong></div>
+      <div class="detail-cell"><small>Created</small><strong>${new Date(pr.createdAt).toLocaleString("en-GB")}</strong></div>
+      <div class="detail-cell"><small>Estimated Total</small><strong>${money(pr.estimatedTotal)}</strong></div>
+    </div>
+    <div class="detail-section">Purchase Justification</div>
+    <p style="font-size:12px;line-height:1.7;margin:0">${esc(pr.justification)}</p>
+    <div class="detail-section">Requested Items</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>${itemRows}</tbody>
+    </table></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:800;font-size:15px">Total: ${money(pr.estimatedTotal)}</div>
+    ${pr.notes?`<div class="detail-section">Additional Notes</div><p style="font-size:12px">${esc(pr.notes)}</p>`:""}
+    <div class="detail-section">Activity History</div>
+    <div class="timeline">${history||'<div class="timeline-item">No activity recorded.</div>'}</div>
+  `;
+
+  const actions=$("detailActions");
+  actions.innerHTML='<button class="btn" onclick="closeDetail()">Close</button>';
+  if(pr.status==="Draft") {
+    actions.innerHTML+=`<button class="btn" onclick="closeDetail();editPR('${esc(pr.id)}')"><i data-lucide="edit"></i> Edit Draft</button>`;
+  }
+  if(pr.status==="Pending Approval") {
+    actions.innerHTML+=`<button class="btn btn-primary" onclick="closeDetail();openReview('${esc(pr.id)}')"><i data-lucide="shield-check"></i> Review</button>`;
+  }
+  $("detailModal").classList.add("show");
+  lucide.createIcons();
+}
+
+function closeDetail() {
+  $("detailModal").classList.remove("show");
+  activeDetailId=null;
+}
+
+function openReview(id) {
+  const pr=requisitions.find(x=>x.id===String(id));
+  if(!pr || pr.status!=="Pending Approval") return;
+  reviewId=pr.id;
+  $("reviewTitle").textContent="Review "+pr.prNumber;
+  $("reviewerName").value="Demo Reviewer";
+  $("reviewComments").value="";
+  $("reviewModal").classList.add("show");
+}
+
+function closeReview() {
+  $("reviewModal").classList.remove("show");
+  reviewId=null;
+}
+
+function reviewPR(decision) {
+  const pr=requisitions.find(x=>x.id===reviewId);
+  if(!pr || pr.status!=="Pending Approval") return;
+  const reviewer=$("reviewerName").value.trim();
+  const comments=$("reviewComments").value.trim();
+
+  if(!reviewer) return notify("Reviewer name is required.");
+  if(decision==="Rejected" && !comments) return notify("Please provide a rejection reason.");
+
+  const now=nowISO();
+  pr.status=decision;
+  pr.updatedAt=now;
+  pr.reviewedBy=reviewer;
+  pr.reviewedAt=now;
+  pr.reviewComments=comments;
+  pr.history.push({
+    action:decision,
+    actor:reviewer,
+    comments,
+    at:now
+  });
+
+  savePRs();
+  closeReview();
+  render();
+  notify(decision==="Approved"?"PR approved. It is ready for the next procurement step.":"PR rejected.");
+}
+
+function cancelPR(id) {
+  const pr=requisitions.find(x=>x.id===String(id));
+  if(!pr || !["Draft","Pending Approval"].includes(pr.status)) return;
+  if(!confirm(`Cancel ${pr.prNumber}?`)) return;
+
+  const now=nowISO();
+  pr.status="Cancelled";
+  pr.updatedAt=now;
+  pr.history.push({action:"Cancelled",actor:"Mehedi Hasan",comments:"Cancelled by requester.",at:now});
+  savePRs();
+  render();
+  notify("Requisition cancelled.");
+}
+
+function exportCSV() {
+  const data=filteredPRs();
+  if(!data.length) return notify("No requisitions to export.");
+  const headers=["PR Number","Project","Project ID","Budget Head","Requested By","Deadline","Item Count","Estimated Total","Status","Justification","Created At"];
+  const rows=data.map(pr=>[
+    pr.prNumber,pr.projectName||projectName(pr.projectId),pr.projectId,pr.budgetHead,
+    pr.requestedBy,pr.deadline,pr.items.length,pr.estimatedTotal,pr.status,pr.justification,pr.createdAt
+  ]);
+  const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="purchase-requisitions.csv";a.click();
+  URL.revokeObjectURL(url);
+  notify("PR register exported.");
+}
+
+$("createBtn").addEventListener("click",openCreate);
+$("addLineBtn").addEventListener("click",()=>addLine());
+$("saveDraftBtn").addEventListener("click",()=>persistPR("Draft"));
+$("prForm").addEventListener("submit",e=>{e.preventDefault();persistPR("Pending Approval")});
+$("approveBtn").addEventListener("click",()=>reviewPR("Approved"));
+$("rejectBtn").addEventListener("click",()=>reviewPR("Rejected"));
+$("exportBtn").addEventListener("click",exportCSV);
+
+["searchInput","statusFilter","projectFilter"].forEach(id=>{
+  $(id).addEventListener(id==="searchInput"?"input":"change",render);
+});
+$("resetBtn").addEventListener("click",()=>{
+  $("searchInput").value="";
+  $("statusFilter").value="";
+  $("projectFilter").value="";
+  render();
+});
+$("project").addEventListener("change",()=>{
+  const p=projects.find(x=>getProjectId(x)===$("project").value);
+  if(!p) return;
+  const heads=p.budgetHeads || p.budgetHead || [];
+  if(Array.isArray(heads)) {
+    $("budgetOptions").innerHTML=heads.map(x=>{
+      const value=typeof x==="string"?x:(x.name||x.title||"");
+      return value?`<option value="${esc(value)}"></option>`:"";
+    }).join("");
+  }
+});
+
+$("prModal").addEventListener("click",e=>{if(e.target===$("prModal"))closePRModal()});
+$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetail()});
+$("reviewModal").addEventListener("click",e=>{if(e.target===$("reviewModal"))closeReview()});
+
+function notify(message) {
+  const toast=$("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer=setTimeout(()=>toast.classList.remove("show"),2800);
+}
+
+window.closePRModal=closePRModal;
+window.closeDetail=closeDetail;
+window.closeReview=closeReview;
+window.viewPR=viewPR;
+window.editPR=editPR;
+window.openReview=openReview;
+window.cancelPR=cancelPR;
+
+loadData();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

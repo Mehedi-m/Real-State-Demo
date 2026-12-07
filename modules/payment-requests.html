@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Requests | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--primary:#fff;--secondary:#F3000E;--third:#600D07;--text:#252525;--muted:#777;--border:#e9e9e9;--bg:#f7f7f8;--green:#16834a;--orange:#b76a00;--red:#c52222}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 6px}
+.subtitle{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:7px;font-weight:600;color:#333}
+.btn:hover{border-color:var(--secondary);color:var(--secondary)}
+.btn.primary{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.btn.dark{background:var(--third);border-color:var(--third);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.small{padding:6px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--secondary);display:grid;place-items:center}
+.stat strong{display:block;font-size:23px;margin-top:12px}
+.stat small{color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+input,select,textarea{border:1px solid #ddd;border-radius:7px;padding:10px 11px;background:#fff;color:#333;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
+.filters input{width:230px}
+.filters select{width:auto;min-width:145px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{text-align:left;color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.4px;background:#fafafa}
+th,td{padding:13px 11px;border-bottom:1px solid #eee;vertical-align:middle}
+td{font-size:13px}
+tbody tr:hover{background:#fffafa}
+.muted{color:var(--muted)}
+.amount{font-weight:700;white-space:nowrap}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#f1f1f1;color:#555;white-space:nowrap}
+.badge.pending{background:#fff3df;color:#9a5b00}
+.badge.approved{background:#e9f7ee;color:#16733d}
+.badge.rejected{background:#ffeded;color:#b42323}
+.badge.paid{background:#e8f2ff;color:#1556a0}
+.badge.partial{background:#f2eaff;color:#7140a5}
+.badge.draft{background:#eee;color:#555}
+.actions{display:flex;gap:5px;white-space:nowrap}
+.empty{text-align:center;padding:35px;color:#888}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:min(760px,100%);max-height:92vh;overflow:auto}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h2{font-size:17px;margin:0}
+.modal-body{padding:20px}
+.modal-foot{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff}
+.close{border:0;background:none;font-size:22px;color:#777}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;color:#555}
+.field textarea{min-height:75px;resize:vertical}
+.info-box{background:#fff8f8;border:1px solid #ffdada;padding:13px;border-radius:8px;margin:12px 0}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info-grid span{display:block;color:#777;font-size:11px;margin-bottom:4px}
+.info-grid strong{font-size:14px}
+.line-table{min-width:550px}
+.line-table th,.line-table td{padding:9px}
+.summary{margin-left:auto;max-width:300px;margin-top:15px}
+.summary div{display:flex;justify-content:space-between;padding:7px 0}
+.summary .total{border-top:1px solid #ddd;font-size:16px;font-weight:800}
+.notice{font-size:12px;color:#777;line-height:1.6;margin-top:10px}
+.timeline{border-left:2px solid #eee;margin:10px 0 10px 7px;padding-left:18px}
+.timeline-item{position:relative;margin-bottom:15px}
+.timeline-item:before{content:"";position:absolute;left:-24px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--secondary)}
+.timeline-item strong{font-size:13px}
+.timeline-item p{margin:4px 0;color:#777;font-size:12px}
+.toast{position:fixed;right:20px;bottom:20px;background:#222;color:#fff;padding:12px 17px;border-radius:8px;display:none;z-index:50}
+.toast.show{display:block}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page{padding:15px}.stats{grid-template-columns:1fr 1fr}.form-grid,.info-grid{grid-template-columns:1fr}.filters input,.filters select{width:100%}.header .btn{width:100%;justify-content:center}}
+@media print{body{background:#fff}.page{padding:0}.header button,.filters,.actions,.no-print{display:none!important}.panel,.stat{border:0}.modal-backdrop{display:none!important}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Payment Requests</h1>
+      <div class="subtitle">Vendor payment request, approval and Accounts payment execution</div>
+    </div>
+    <button class="btn primary" onclick="openCreate()"><i data-lucide="plus"></i> Create Payment Request</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Total Requested <span class="stat-icon"><i data-lucide="wallet"></i></span></div><strong id="totalRequested">৳0</strong><small>All payment requests</small></div>
+    <div class="stat"><div class="stat-top">Pending Approval <span class="stat-icon"><i data-lucide="clock"></i></span></div><strong id="pendingAmount">৳0</strong><small id="pendingCount">0 requests</small></div>
+    <div class="stat"><div class="stat-top">Approved / Unpaid <span class="stat-icon"><i data-lucide="badge-check"></i></span></div><strong id="approvedAmount">৳0</strong><small>Awaiting Accounts payment</small></div>
+    <div class="stat"><div class="stat-top">Paid <span class="stat-icon"><i data-lucide="banknote"></i></span></div><strong id="paidAmount">৳0</strong><small>Payment executed</small></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Payment Request Register</h2>
+      <div class="filters">
+        <input id="searchInput" placeholder="Search request, invoice, vendor..." oninput="renderTable()">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option>Draft</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Paid</option><option>Cancelled</option>
+        </select>
+        <select id="vendorFilter" onchange="renderTable()"><option value="">All Vendors</option></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Request No.</th><th>Vendor / Invoice</th><th>Project</th><th>Request Date</th><th>Requested Amount</th><th>Paid Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="requestTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Payment Execution History</h2><button class="btn small" onclick="exportPayments()"><i data-lucide="download"></i> Export CSV</button></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Payment Date</th><th>Request No.</th><th>Vendor</th><th>Invoice</th><th>Payment Method</th><th>Transaction Reference</th><th>Amount Paid</th></tr></thead>
+        <tbody id="paymentHistoryTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create Request Modal -->
+<div class="modal-backdrop" id="createModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Create Payment Request</h2><button class="close" onclick="closeModal('createModal')">&times;</button></div>
+  <div class="modal-body">
+   <form id="requestForm" onsubmit="saveRequest(event)">
+    <div class="form-grid">
+     <div class="field full"><label>Verified Vendor Invoice *</label><select id="invoiceSelect" required onchange="loadInvoiceInfo()"><option value="">Select an invoice</option></select></div>
+     <div class="field"><label>Vendor</label><input id="vendorName" readonly></div>
+     <div class="field"><label>Project</label><input id="projectName" readonly></div>
+     <div class="field"><label>Invoice Number</label><input id="invoiceNumber" readonly></div>
+     <div class="field"><label>Invoice Due Date</label><input id="dueDate" readonly></div>
+     <div class="field"><label>Invoice Net Payable (৳)</label><input id="invoiceNet" readonly></div>
+     <div class="field"><label>Previously Paid (৳)</label><input id="previousPaid" readonly></div>
+     <div class="field"><label>Outstanding Amount (৳)</label><input id="outstanding" readonly></div>
+     <div class="field"><label>Request Amount (৳) *</label><input id="requestAmount" type="number" min="0.01" step="0.01" required placeholder="Enter amount"></div>
+     <div class="field"><label>Required Payment Date *</label><input id="requiredDate" type="date" required></div>
+     <div class="field"><label>Payment Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+     <div class="field"><label>Budget Head / Cost Head</label><input id="budgetHead" placeholder="e.g. Construction Materials"></div>
+     <div class="field full"><label>Payment Justification / Remarks *</label><textarea id="requestRemarks" required placeholder="Explain why this payment is required..."></textarea></div>
+    </div>
+    <div class="notice">Only Verified invoices with an outstanding balance can be selected. A request amount cannot exceed the invoice outstanding amount. This demo does not execute a real bank transfer.</div>
+   </form>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('createModal')">Cancel</button><button class="btn" onclick="saveRequest(null,'Draft')">Save Draft</button><button class="btn primary" onclick="saveRequest(null,'Pending Approval')">Submit for Approval</button></div>
+ </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-backdrop" id="detailModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Payment Request Details</h2><button class="close" onclick="closeModal('detailModal')">&times;</button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-foot" id="detailActions"></div>
+ </div>
+</div>
+
+<!-- Approval Modal -->
+<div class="modal-backdrop" id="actionModal">
+ <div class="modal">
+  <div class="modal-head"><h2 id="actionTitle">Approval Action</h2><button class="close" onclick="closeModal('actionModal')">&times;</button></div>
+  <div class="modal-body">
+   <input type="hidden" id="actionRequestId">
+   <div class="field"><label>Remarks *</label><textarea id="actionRemarks" required placeholder="Enter approval / rejection remarks"></textarea></div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('actionModal')">Cancel</button><button class="btn primary" id="confirmAction">Confirm</button></div>
+ </div>
+</div>
+
+<!-- Execute Payment Modal -->
+<div class="modal-backdrop" id="executeModal">
+ <div class="modal">
+  <div class="modal-head"><h2>Execute Vendor Payment</h2><button class="close" onclick="closeModal('executeModal')">&times;</button></div>
+  <div class="modal-body">
+   <input type="hidden" id="executeRequestId">
+   <div class="info-box" id="executeSummary"></div>
+   <div class="form-grid">
+    <div class="field"><label>Payment Date *</label><input id="paymentDate" type="date" required></div>
+    <div class="field"><label>Payment Method *</label><select id="paymentMethod"><option>Bank Transfer</option><option>Cheque</option><option>Cash</option><option>Mobile Financial Service</option><option>Other</option></select></div>
+    <div class="field"><label>Amount to Pay (৳) *</label><input id="executeAmount" type="number" min="0.01" step="0.01" required></div>
+    <div class="field"><label>Transaction / Cheque Reference</label><input id="transactionRef" placeholder="Bank transaction or cheque no."></div>
+    <div class="field"><label>Bank / Account Details</label><input id="bankDetails" placeholder="Bank and account (optional)"></div>
+    <div class="field"><label>Payment Voucher No.</label><input id="voucherNo" placeholder="Voucher reference"></div>
+    <div class="field full"><label>Accounts Remarks</label><textarea id="paymentRemarks" placeholder="Payment execution notes"></textarea></div>
+   </div>
+   <div class="notice">Record the actual payment only after Accounts has completed it. This action updates the invoice's paid amount and payment status in localStorage.</div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('executeModal')">Cancel</button><button class="btn primary" onclick="executePayment()">Confirm Payment Execution</button></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEYS={
+ invoices:"estateERP_vendorInvoices",
+ vendors:"estateERP_vendors",
+ requests:"estateERP_paymentRequests",
+ bills:"estateERP_apBills",
+ vouchers:"estateERP_paymentVouchers",
+ ledger:"estateERP_vendorLedgerEntries",
+ financial:"estateERP_financialLog",
+ audit:"estateERP_auditTrail"
+};
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let invoices=read(KEYS.invoices),vendors=read(KEYS.vendors),requests=read(KEYS.requests);
+let activeRequestId=null;
+
+function uid(){return "PAY-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function money(value){return "৳"+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dateText(value){if(!value)return "—";const d=new Date(value+"T00:00:00");return isNaN(d)?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function getId(obj){return String(obj?.id??obj?._id??"")}
+function invoiceId(r){return String(r.invoiceId??r.vendorInvoiceId??"")}
+function getInvoice(id){return invoices.find(i=>getId(i)===String(id))}
+function paidForInvoice(inv){
+ const direct=Number(inv?.paidAmount||0);
+ const fromPayments=requests.filter(r=>invoiceId(r)===getId(inv)).reduce((sum,r)=>sum+(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0),0);
+ const externalApPayments=read(KEYS.vouchers).filter(v=>{
+  if(String(v.invoiceId||"")!==getId(inv)||v.status!=="Paid")return false;
+  return !requests.some(r=>r.id===v.paymentRequestId&&(r.payments||[]).some(p=>p.id===v.paymentId));
+ }).reduce((sum,v)=>sum+Number(v.amount||0),0);
+ return Math.max(direct,fromPayments+externalApPayments);
+}
+function invoiceTotal(inv){return Number(inv?.netPayable??inv?.total??0)}
+function outstanding(inv){return Math.max(0,invoiceTotal(inv)-paidForInvoice(inv))}
+function vendorName(inv){return inv?.vendorName||vendors.find(v=>getId(v)===String(inv?.vendorId))?.name||"Unknown Vendor"}
+function statusClass(status){return ({Draft:"draft","Pending Approval":"pending",Approved:"approved",Rejected:"rejected",Paid:"paid",Cancelled:"rejected"})[status]||"draft"}
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800)}
+function refreshData(){invoices=read(KEYS.invoices);vendors=read(KEYS.vendors);requests=read(KEYS.requests)}
+function persistRequests(){write(KEYS.requests,requests)}
+function persistInvoices(){write(KEYS.invoices,invoices)}
+function closeModal(id){$(id).classList.remove("show")}
+function showModal(id){$(id).classList.add("show")}
+function refreshIcons(){if(window.lucide)lucide.createIcons()}
+
+function render(){
+ refreshData();renderStats();renderVendorFilter();renderTable();renderPaymentHistory();refreshIcons();
+}
+function renderStats(){
+ const total=requests.reduce((s,r)=>s+Number(r.amount||0),0);
+ const pending=requests.filter(r=>r.status==="Pending Approval");
+ const approved=requests.filter(r=>r.status==="Approved");
+ const paid=requests.reduce((s,r)=>s+(r.payments||[]).reduce((a,p)=>a+Number(p.amount||0),0),0);
+ $("totalRequested").textContent=money(total);
+ $("pendingAmount").textContent=money(pending.reduce((s,r)=>s+Number(r.amount||0),0));
+ $("pendingCount").textContent=pending.length+" requests";
+ $("approvedAmount").textContent=money(approved.reduce((s,r)=>s+Math.max(0,Number(r.amount||0)-(r.payments||[]).reduce((a,p)=>a+Number(p.amount||0),0)),0));
+ $("paidAmount").textContent=money(paid);
+}
+function renderVendorFilter(){
+ const select=$("vendorFilter"),current=select.value;
+ const names=[...new Set(requests.map(r=>r.vendorName).filter(Boolean))].sort();
+ select.innerHTML='<option value="">All Vendors</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+ select.value=current;
+}
+function renderTable(){
+ const search=$("searchInput").value.toLowerCase(),status=$("statusFilter").value,vendor=$("vendorFilter").value;
+ const filtered=requests.filter(r=>{
+  const hay=[r.requestNumber,r.invoiceNumber,r.vendorName,r.projectName,r.id].join(" ").toLowerCase();
+  return (!search||hay.includes(search))&&(!status||r.status===status)&&(!vendor||r.vendorName===vendor);
+ }).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+ $("requestTable").innerHTML=filtered.length?filtered.map(r=>{
+  const paid=(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+  return `<tr>
+   <td><strong>${esc(r.requestNumber||r.id)}</strong><div class="muted">${esc(r.priority||"Normal")} priority</div></td>
+   <td><strong>${esc(r.vendorName)}</strong><div class="muted">Invoice: ${esc(r.invoiceNumber)}</div></td>
+   <td>${esc(r.projectName||"—")}</td>
+   <td>${dateText(r.requestDate)}</td>
+   <td class="amount">${money(r.amount)}</td>
+   <td class="amount">${money(paid)}</td>
+   <td><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+   <td><div class="actions"><button class="btn small" onclick="viewRequest('${esc(r.id)}')">View</button></div></td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="8" class="empty">No payment requests found.</td></tr>`;
+}
+function renderPaymentHistory(){
+ const rows=[];
+ requests.forEach(r=>(r.payments||[]).forEach(p=>rows.push({r,p})));
+ rows.sort((a,b)=>(b.p.paymentDate||"").localeCompare(a.p.paymentDate||""));
+ $("paymentHistoryTable").innerHTML=rows.length?rows.map(({r,p})=>`<tr>
+  <td>${dateText(p.paymentDate)}</td><td>${esc(r.requestNumber)}</td><td>${esc(r.vendorName)}</td>
+  <td>${esc(r.invoiceNumber)}</td><td>${esc(p.method)}</td><td>${esc(p.transactionRef||"—")}</td>
+  <td class="amount">${money(p.amount)}</td></tr>`).join(""):`<tr><td colspan="7" class="empty">No payments executed yet.</td></tr>`;
+}
+
+function openCreate(){
+ refreshData();
+ $("requestForm").reset();
+ $("requiredDate").value=today();
+ const eligible=invoices.filter(inv=>inv.status==="Verified"&&outstanding(inv)>0);
+ $("invoiceSelect").innerHTML='<option value="">Select an invoice</option>'+eligible.map(inv=>`<option value="${esc(getId(inv))}">${esc(inv.invoiceNumber||inv.internalReference||getId(inv))} — ${esc(vendorName(inv))} — ${money(outstanding(inv))} outstanding</option>`).join("");
+ ["vendorName","projectName","invoiceNumber","dueDate","invoiceNet","previousPaid","outstanding"].forEach(id=>$(id).value="");
+ showModal("createModal");
+}
+function loadInvoiceInfo(){
+ refreshData();
+ const inv=getInvoice($("invoiceSelect").value);
+ if(!inv)return;
+ const paid=paidForInvoice(inv),due=outstanding(inv);
+ $("vendorName").value=vendorName(inv);
+ $("projectName").value=inv.projectName||"";
+ $("invoiceNumber").value=inv.invoiceNumber||inv.internalReference||"";
+ $("dueDate").value=inv.dueDate||"";
+ $("invoiceNet").value=invoiceTotal(inv).toFixed(2);
+ $("previousPaid").value=paid.toFixed(2);
+ $("outstanding").value=due.toFixed(2);
+ $("requestAmount").max=due.toFixed(2);
+ $("requestAmount").value=due.toFixed(2);
+}
+
+function saveRequest(event,requestedStatus){
+ if(event)event.preventDefault();
+ refreshData();
+ const inv=getInvoice($("invoiceSelect").value);
+ if(!inv){toast("Please select a verified invoice.");return}
+ if(inv.status!=="Verified"){toast("Only verified invoices are eligible.");return}
+ const amount=Number($("requestAmount").value);
+ const remaining=outstanding(inv);
+ if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.001){toast("Request amount must be within the outstanding balance.");return}
+ const duplicate=requests.some(r=>invoiceId(r)===getId(inv)&&["Draft","Pending Approval","Approved"].includes(r.status)&&Number(r.amount||0)-(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0)>0);
+ if(duplicate){toast("This invoice already has an open payment request. Complete or cancel it first.");return}
+ const status=requestedStatus||"Pending Approval";
+ const request={
+  id:uid(),requestNumber:"PRQ-"+new Date().getFullYear()+"-"+String(requests.length+1).padStart(4,"0"),
+  invoiceId:getId(inv),invoiceNumber:inv.invoiceNumber||inv.internalReference||"",
+  vendorId:inv.vendorId||"",vendorName:vendorName(inv),projectName:inv.projectName||"",
+  prId:inv.prId||"",poId:inv.poId||"",poNumber:inv.poNumber||"",grnId:inv.grnId||"",
+  requestDate:today(),requiredDate:$("requiredDate").value,amount,
+  priority:$("priority").value,budgetHead:$("budgetHead").value.trim(),
+  remarks:$("requestRemarks").value.trim(),status,
+  createdBy:"Accounts / Procurement User",createdAt:new Date().toISOString(),
+  updatedAt:new Date().toISOString(),
+  history:[{action:status==="Draft"?"Draft Created":"Submitted for Approval",by:"Procurement User",date:new Date().toISOString(),remarks:$("requestRemarks").value.trim()}],
+  payments:[]
+ };
+ requests.push(request);persistRequests();closeModal("createModal");render();
+ toast(status==="Draft"?"Draft saved.":"Payment request submitted for approval.");
+}
+
+function viewRequest(id){
+ refreshData();
+ const r=requests.find(x=>x.id===id);if(!r)return;
+ activeRequestId=id;
+ const paid=(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+ const remaining=Math.max(0,Number(r.amount||0)-paid);
+ $("detailContent").innerHTML=`
+  <div class="info-grid">
+   <div><span>Request Number</span><strong>${esc(r.requestNumber)}</strong></div>
+   <div><span>Status</span><strong><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></strong></div>
+   <div><span>Priority</span><strong>${esc(r.priority||"Normal")}</strong></div>
+   <div><span>Vendor</span><strong>${esc(r.vendorName)}</strong></div>
+   <div><span>Invoice Number</span><strong>${esc(r.invoiceNumber)}</strong></div>
+   <div><span>Project</span><strong>${esc(r.projectName||"—")}</strong></div>
+   <div><span>Request Date</span><strong>${dateText(r.requestDate)}</strong></div>
+   <div><span>Required Date</span><strong>${dateText(r.requiredDate)}</strong></div>
+   <div><span>Budget Head</span><strong>${esc(r.budgetHead||"—")}</strong></div>
+  </div>
+  <div class="info-box" style="margin-top:18px">
+   <div class="info-grid">
+    <div><span>Requested</span><strong>${money(r.amount)}</strong></div>
+    <div><span>Paid</span><strong>${money(paid)}</strong></div>
+    <div><span>Request Balance</span><strong>${money(remaining)}</strong></div>
+   </div>
+  </div>
+  <p><strong>Justification / Remarks</strong><br>${esc(r.remarks||"—")}</p>
+  <h3 style="font-size:14px;margin-top:22px">Payment History</h3>
+  ${(r.payments||[]).length?`<div class="table-wrap"><table class="line-table"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead><tbody>${r.payments.map(p=>`<tr><td>${dateText(p.paymentDate)}</td><td>${esc(p.method)}</td><td>${esc(p.transactionRef||"—")}</td><td>${money(p.amount)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">No payments recorded.</p>'}
+  <h3 style="font-size:14px;margin-top:22px">Request Timeline</h3>
+  <div class="timeline">${(r.history||[]).slice().reverse().map(h=>`<div class="timeline-item"><strong>${esc(h.action)}</strong><p>${esc(h.by||"User")} · ${new Date(h.date).toLocaleString()}</p>${h.remarks?`<p>${esc(h.remarks)}</p>`:""}</div>`).join("")}</div>`;
+ let actions=`<button class="btn" onclick="closeModal('detailModal')">Close</button>`;
+ if(r.status==="Pending Approval"){
+  actions+=`<button class="btn danger" onclick="openAction('${id}','Rejected')">Reject</button><button class="btn primary" onclick="openAction('${id}','Approved')">Approve</button>`;
+ }
+ if(r.status==="Approved"&&remaining>0){
+  actions+=`<button class="btn primary" onclick="openExecute('${id}')">Execute Payment</button>`;
+ }
+ if(["Draft","Pending Approval","Approved"].includes(r.status)){
+  actions+=`<button class="btn danger" onclick="cancelRequest('${id}')">Cancel Request</button>`;
+ }
+ actions+=`<button class="btn" onclick="printRequest('${id}')">Print</button>`;
+ $("detailActions").innerHTML=actions;
+ showModal("detailModal");
+}
+
+function addHistory(r,action,remarks,by){
+ r.history=r.history||[];
+ r.history.push({action,remarks:remarks||"",by,date:new Date().toISOString()});
+ r.updatedAt=new Date().toISOString();
+}
+function openAction(id,status){
+ closeModal("detailModal");
+ $("actionRequestId").value=id;$("actionRemarks").value="";
+ $("actionTitle").textContent=status+" Payment Request";
+ $("confirmAction").textContent=status+" Request";
+ $("confirmAction").onclick=()=>approveRequest(status);
+ showModal("actionModal");
+}
+function approveRequest(status){
+ refreshData();
+ const r=requests.find(x=>x.id===$("actionRequestId").value);
+ if(!r||r.status!=="Pending Approval"){toast("Request is no longer pending approval.");return}
+ const remarks=$("actionRemarks").value.trim();
+ if(!remarks){toast("Approval remarks are required.");return}
+ r.status=status;addHistory(r,status,remarks,"Demo Approver");
+ persistRequests();closeModal("actionModal");render();toast("Request "+status.toLowerCase()+".");
+}
+function cancelRequest(id){
+ if(!confirm("Cancel this payment request?"))return;
+ const r=requests.find(x=>x.id===id);if(!r)return;
+ if(!["Draft","Pending Approval","Approved"].includes(r.status)){toast("This request cannot be cancelled.");return}
+ r.status="Cancelled";addHistory(r,"Cancelled","Cancelled by user","Demo User");
+ persistRequests();closeModal("detailModal");render();toast("Request cancelled.");
+}
+
+function openExecute(id){
+ refreshData();
+ const r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Approved"){toast("Only approved requests can be paid.");return}
+ const inv=getInvoice(invoiceId(r));
+ if(!inv||inv.status!=="Verified"){toast("The linked invoice is not verified.");return}
+ const paid=(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+ const remaining=Number(r.amount||0)-paid;
+ if(remaining<=0){toast("This request has already been fully paid.");return}
+ $("executeRequestId").value=id;
+ $("paymentDate").value=today();
+ $("executeAmount").value=remaining.toFixed(2);
+ $("executeAmount").max=remaining.toFixed(2);
+ $("transactionRef").value="";$("bankDetails").value="";$("voucherNo").value="";$("paymentRemarks").value="";
+ $("executeSummary").innerHTML=`<strong>${esc(r.requestNumber)}</strong> · ${esc(r.vendorName)}<br>Invoice: ${esc(r.invoiceNumber)}<br>Remaining request amount: <strong>${money(remaining)}</strong>`;
+ closeModal("detailModal");showModal("executeModal");
+}
+function executePayment(){
+ refreshData();
+ const r=requests.find(x=>x.id===$("executeRequestId").value);
+ if(!r||r.status!=="Approved"){toast("Payment request must be approved.");return}
+ const inv=getInvoice(invoiceId(r));
+ if(!inv||inv.status!=="Verified"){toast("Linked invoice must remain verified.");return}
+ const requestPaid=(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+ const requestRemaining=Number(r.amount||0)-requestPaid;
+ const amount=Number($("executeAmount").value);
+ if(!Number.isFinite(amount)||amount<=0||amount>requestRemaining+0.001){toast("Payment amount exceeds the approved request balance.");return}
+ const invoiceRemaining=outstanding(inv);
+ if(amount>invoiceRemaining+0.001){toast("Payment amount exceeds invoice outstanding balance.");return}
+ const paidBefore=paidForInvoice(inv);
+ const bills=read(KEYS.bills);
+ let bill=bills.find(x=>String(x.invoiceId||"")===getId(inv)||(x.invoiceNumber&&x.invoiceNumber===(inv.invoiceNumber||inv.invoiceNo)));
+ if(!bill){
+  bill={
+   id:uid(),reference:`AP-${inv.invoiceNumber||inv.invoiceNo||getId(inv)}`,
+   invoiceId:getId(inv),invoiceNumber:inv.invoiceNumber||inv.invoiceNo||"",
+   vendorId:inv.vendorId||"",vendorName:vendorName(inv),
+   projectName:inv.projectName||"",amount:invoiceTotal(inv),status:"Approved",
+   history:[{action:"Created from approved payment request",by:"Accounts User",at:new Date().toISOString()}]
+  };
+  bills.push(bill);
+ }
+ if(bill.status!=="Approved"){toast("The linked accounts payable bill must be approved before payment.");return}
+ const vouchers=read(KEYS.vouchers);
+ const billPaid=vouchers.filter(v=>String(v.billId||"")===String(bill.id)&&v.status==="Paid").reduce((sum,v)=>sum+Number(v.amount||0),0);
+ const billRemaining=Math.max(0,Number(bill.amount||invoiceTotal(inv))-billPaid);
+ if(amount>billRemaining+0.001){toast("Payment amount exceeds the accounts payable bill balance.");return}
+ let voucherNo=$("voucherNo").value.trim();
+ if(voucherNo&&vouchers.some(v=>String(v.voucherNo||"").toLowerCase()===voucherNo.toLowerCase())){toast("That payment voucher number is already in use.");return}
+ if(!voucherNo){
+  let sequence=vouchers.length+1;
+  voucherNo=`PV-${new Date().getFullYear()}-${String(sequence).padStart(4,"0")}`;
+  while(vouchers.some(v=>v.voucherNo===voucherNo)){sequence++;voucherNo=`PV-${new Date().getFullYear()}-${String(sequence).padStart(4,"0")}`}
+ }
+ const payment={
+  id:uid(),paymentDate:$("paymentDate").value,method:$("paymentMethod").value,
+  amount,transactionRef:$("transactionRef").value.trim(),
+  bankDetails:$("bankDetails").value.trim(),voucherNo,
+  remarks:$("paymentRemarks").value.trim(),executedBy:"Accounts User",
+  executedAt:new Date().toISOString()
+ };
+ r.payments=r.payments||[];r.payments.push(payment);
+ const newRequestPaid=requestPaid+amount;
+ r.status=newRequestPaid>=Number(r.amount)-0.001?"Paid":"Approved";
+ addHistory(r,"Payment Executed",`${money(amount)} via ${payment.method}. ${payment.transactionRef||""} ${payment.remarks||""}`,"Accounts User");
+ // Update the source invoice without replacing its existing fields.
+ inv.paidAmount=Math.max(Number(inv.paidAmount||0),paidBefore+amount);
+ inv.paymentStatus=inv.paidAmount>=invoiceTotal(inv)-0.001?"Paid":"Partially Paid";
+ inv.paymentHistory=inv.paymentHistory||[];
+ inv.paymentHistory.push({
+  paymentRequestId:r.id,requestNumber:r.requestNumber,paymentId:payment.id,
+  paymentDate:payment.paymentDate,method:payment.method,amount,
+  transactionRef:payment.transactionRef,voucherNo:payment.voucherNo
+ });
+ const now=new Date().toISOString();
+ const voucher={
+  id:uid(),voucherNo,billId:bill.id,billReference:bill.reference,
+  invoiceId:getId(inv),vendorId:bill.vendorId,vendorName:bill.vendorName,
+  paymentRequestId:r.id,paymentId:payment.id,paymentDate:payment.paymentDate,
+  amount,method:payment.method,account:payment.bankDetails||"Bank",
+  transactionReference:payment.transactionRef,remarks:payment.remarks,
+  status:"Paid",createdBy:"Accounts User",createdAt:now,updatedAt:now,
+  history:[{action:"Payment Executed",by:"Accounts User",at:now,remarks:payment.remarks}]
+ };
+ vouchers.push(voucher);
+ bill.updatedAt=now;
+ bill.history=bill.history||[];
+ bill.history.push({action:"Payment Recorded",by:"Accounts User",at:now,remarks:`${voucherNo} · ${money(amount)}`});
+ if(amount>=billRemaining-0.001)bill.status="Paid";
+ const ledger=read(KEYS.ledger);
+ ledger.push({
+  id:uid(),vendorId:bill.vendorId,vendorName:bill.vendorName,
+  sourceModule:"Accounts Payable",sourceId:voucher.id,
+  paymentRequestId:r.id,reference:voucherNo,billReference:bill.reference,
+  date:payment.paymentDate,description:"Vendor payment",
+  debit:amount,credit:0,balanceEffect:-amount,transactionType:"Payment",createdAt:now
+ });
+ const paymentAccount=payment.method==="Cash"?"Cash in Hand":"Bank Account";
+ try{
+  window.ERPAccounting.post({
+  sourceModule:"Accounts Payable",sourceId:voucher.id,
+  paymentRequestId:r.id,reference:voucherNo,date:payment.paymentDate,
+  type:"Vendor Payment",narration:`Payment to ${bill.vendorName} for ${bill.reference}`,
+  project:bill.projectName||"",vendorId:bill.vendorId,vendorName:bill.vendorName,
+  lines:[
+   window.ERPAccounting.makeLine("2001","Accounts Payable",amount,0),
+   window.ERPAccounting.makeLine(payment.method==="Cash"?"1001":"1002",paymentAccount,0,amount)
+  ],
+  billId:bill.id,invoiceId:getId(inv),createdAt:now
+ });
+ }catch(error){toast(error.message);return}
+ const auditTrail=read(KEYS.audit);
+ auditTrail.push({
+  id:uid(),module:"Accounts Payable",recordId:voucher.id,reference:voucherNo,
+  action:"Payment Executed",remarks:`${money(amount)} recorded from ${r.requestNumber}`,
+  user:"Accounts User",createdAt:now
+ });
+ write(KEYS.bills,bills);write(KEYS.vouchers,vouchers);
+ write(KEYS.ledger,ledger);write(KEYS.audit,auditTrail);
+ persistRequests();persistInvoices();
+ closeModal("executeModal");render();toast("Payment execution recorded successfully.");
+}
+function printRequest(id){
+ const r=requests.find(x=>x.id===id);if(!r)return;
+ const paid=(r.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+ const w=window.open("","_blank","width=850,height=700");
+ if(!w){toast("Please allow pop-ups to print.");return}
+ w.document.write(`<html><head><title>${esc(r.requestNumber)}</title><style>body{font-family:Arial;padding:35px;color:#222}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ddd;padding:10px;text-align:left}.total{font-weight:bold}.muted{color:#777}</style>  </head><body><h1>Payment Request</h1><p>Real Estate ERP · ${esc(r.requestNumber)}</p><hr><table><tr><th>Vendor</th><td>${esc(r.vendorName)}</td></tr><tr><th>Invoice</th><td>${esc(r.invoiceNumber)}</td></tr><tr><th>Project</th><td>${esc(r.projectName)}</td></tr><tr><th>Request Date</th><td>${dateText(r.requestDate)}</td></tr><tr><th>Required Date</th><td>${dateText(r.requiredDate)}</td></tr><tr><th>Status</th><td>${esc(r.status)}</td></tr><tr><th>Priority</th><td>${esc(r.priority)}</td></tr><tr><th>Justification</th><td>${esc(r.remarks)}</td></tr></table><table><tr><th>Requested Amount</th><td>${money(r.amount)}</td></tr><tr><th>Paid Amount</th><td>${money(paid)}</td></tr><tr class="total"><th>Outstanding</th><td>${money(Number(r.amount)-paid)}</td></tr></table><p class="muted">This is a system-generated demo record, not a bank payment confirmation.</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+function exportPayments(){
+ const rows=[["Payment Date","Request Number","Vendor","Invoice","Method","Transaction Reference","Voucher","Amount"]];
+ requests.forEach(r=>(r.payments||[]).forEach(p=>rows.push([p.paymentDate,r.requestNumber,r.vendorName,r.invoiceNumber,p.method,p.transactionRef,p.voucherNo,p.amount])));
+ downloadCSV("payment-execution-history.csv",rows);
+}
+function downloadCSV(filename,rows){
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+render();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

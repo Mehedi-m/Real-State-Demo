@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Room Booking | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+ --primary:#F3000E;--dark-red:#600D07;--white:#fff;
+ --bg:#F6F6F7;--border:#E5E5E5;--text:#252A34;
+ --muted:#858B96;--green:#168653;--orange:#D97706;
+ --sidebar-width:260px;--nav-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer;text-decoration:none}
+.navbar{height:var(--nav-height);position:fixed;z-index:100;top:0;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left,.navbar-right{display:flex;align-items:center;gap:18px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--primary)}
+.brand p,.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.page-info h3{font-size:15px}
+.icon-btn{border:0;background:transparent;color:#525966;padding:6px}
+.icon-btn svg{width:19px}
+.profile{display:flex;align-items:center;gap:10px;border-left:1px solid var(--border);padding-left:16px}
+.avatar{width:34px;height:34px;background:#FCEBEC;color:var(--dark-red);display:grid;place-items:center;font-weight:700}
+.profile h4{font-size:12px}.profile p{font-size:11px;color:var(--muted);margin-top:3px}
+.role-control{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.sidebar{width:var(--sidebar-width);position:fixed;top:var(--nav-height);bottom:0;left:0;background:#fff;border-right:1px solid var(--border);z-index:90;display:flex;flex-direction:column}
+.sidebar-content{padding:20px 14px;overflow:auto;flex:1}
+.nav-label{font-size:10px;color:#A0A5AE;font-weight:700;letter-spacing:1px;padding:12px 12px 8px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#626976;font-size:13px;margin-bottom:3px}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FCEBEC;color:var(--primary);font-weight:600}
+.sidebar-user{padding:15px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center}
+.sidebar-user strong{font-size:12px}.sidebar-user small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--nav-height) + 28px) 28px 35px;min-height:100vh}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:23px;letter-spacing:-.5px}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:6px}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-danger{color:var(--primary);border-color:#F5BFC2}
+.btn:hover{opacity:.87}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat,.panel,.room-card{background:#fff;border:1px solid var(--border)}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;background:#FCEBEC;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:17px}
+.stat-value{font-size:24px;font-weight:700;margin-top:13px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:5px}
+.panel{margin-bottom:20px}
+.panel-header{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-header h3{font-size:14px}.panel-header p{font-size:11px;color:var(--muted);margin-top:4px}
+.filters{padding:14px 20px;display:flex;gap:9px;flex-wrap:wrap}
+.control{border:1px solid var(--border);background:#fff;padding:9px 11px;font-size:12px;color:var(--text);outline:none;min-height:36px}
+.control:focus{border-color:var(--primary)}
+.search{position:relative;flex:1;min-width:170px}
+.search svg{position:absolute;left:10px;top:10px;width:15px;color:var(--muted)}
+.search input{width:100%;padding-left:32px}
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding:18px 20px}
+.room-card{padding:16px}
+.room-top{display:flex;justify-content:space-between;align-items:flex-start}
+.room-icon{width:39px;height:39px;background:#FCEBEC;color:var(--primary);display:grid;place-items:center}
+.room-icon svg{width:20px}
+.room-card h4{font-size:14px;margin-top:13px}
+.room-meta{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.7}
+.room-tags{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.tag{background:#F4F4F5;padding:5px 7px;font-size:10px;color:#666}
+.room-footer{border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center}
+.room-footer span{font-size:11px;color:var(--muted)}
+.status{display:inline-block;padding:5px 8px;font-size:10px;font-weight:600}
+.status.pending{background:#FFF4DE;color:#A66300}
+.status.approved{background:#E9F5EE;color:#168653}
+.status.rejected{background:#FCEBEC;color:var(--primary)}
+.status.cancelled{background:#F1F1F1;color:#666}
+.status.available{background:#E9F5EE;color:#168653}
+.status.booked{background:#FCEBEC;color:var(--primary)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#FAFAFA;color:#858B96;font-size:10px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:13px 15px}
+td{padding:13px 15px;border-top:1px solid #EFEFF0;font-size:12px}
+tbody tr:hover{background:#FCFCFC}
+.booking-id{font-weight:700;color:var(--dark-red)}
+.subtext{font-size:10px;color:var(--muted);margin-top:4px}
+.action-btn{border:1px solid var(--border);background:#fff;padding:6px 9px;font-size:11px;color:#525966}
+.action-btn:hover{color:var(--primary);border-color:var(--primary)}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.availability-box{padding:18px 20px;display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:7px;min-width:150px;flex:1}
+.field label{font-size:11px;font-weight:600;color:#525966}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);padding:10px;font-size:12px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{min-height:75px;resize:vertical}
+.modal-overlay{position:fixed;inset:0;background:#0007;z-index:200;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;width:650px;max-width:100%;max-height:92vh;overflow:auto}
+.modal-header,.modal-footer{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:16px}
+.modal-footer{border-top:1px solid var(--border);border-bottom:0;justify-content:flex-end;gap:9px}
+.modal-body{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .field.full{grid-column:1/-1}
+.close-btn{border:0;background:transparent;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.detail-item label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.detail-item strong{font-size:12px}
+.detail-section{border-top:1px solid var(--border);padding-top:14px;margin-top:15px}
+.detail-section h4{font-size:12px;margin-bottom:10px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.notice{padding:14px 17px;background:#FFF8F8;border-left:3px solid var(--primary);font-size:11px;color:#6E4143;line-height:1.7}
+.mobile-toggle{display:none}
+@media(max-width:1050px){.room-grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){
+ .sidebar{transform:translateX(-100%);transition:.2s}.sidebar.show{transform:translateX(0)}
+ .main{margin-left:0;padding:calc(var(--nav-height) + 20px) 14px 25px}
+ .mobile-toggle{display:block}.brand{width:auto;border:0}.brand h2{font-size:17px}
+ .page-info{display:none}.navbar{padding:0 14px}.navbar-right{gap:8px}
+ .profile-details{display:none}.page-heading{align-items:flex-start;flex-direction:column}
+ .room-grid{padding:12px;grid-template-columns:1fr}
+}
+@media(max-width:480px){.form-grid,.detail-grid{grid-template-columns:1fr}.form-grid .field.full{grid-column:auto}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:20px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+ <div class="navbar-left">
+  <button class="icon-btn mobile-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+  <div class="brand"><h2>ESTATE ERP</h2><p>Real Estate Management</p></div>
+  <div class="page-info"><h3>Meeting Room Booking</h3><p>HRMS / Workplace Management</p></div>
+ </div>
+ <div class="navbar-right">
+  <div class="role-control">Demo Role
+   <select class="control" id="currentRole">
+    <option value="Employee">Employee</option>
+    <option value="Manager">Manager</option>
+    <option value="Admin">Admin</option>
+   </select>
+  </div>
+  <button class="icon-btn"><i data-lucide="bell"></i></button>
+  <div class="profile"><div class="avatar">MH</div><div class="profile-details"><h4>Mehedi Hasan</h4><p id="roleLabel">Employee</p></div></div>
+ </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+ <div class="sidebar-content">
+  <div class="nav-label">MAIN MENU</div>
+  <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+  <div class="nav-label">HUMAN RESOURCES</div>
+  <a class="nav-link" href="hrms.html"><i data-lucide="users"></i>HRMS</a>
+  <a class="nav-link" href="attendance.html"><i data-lucide="calendar-check"></i>Attendance</a>
+  <a class="nav-link" href="employee-self-service.html"><i data-lucide="user-round"></i>Employee Self Service</a>
+  <div class="nav-label">WORKPLACE</div>
+  <a class="nav-link active" href="meeting-rooms.html"><i data-lucide="calendar-days"></i>Meeting Rooms</a>
+  <a class="nav-link" href="#"><i data-lucide="messages-square"></i>Internal Chat</a>
+  <a class="nav-link" href="#"><i data-lucide="megaphone"></i>Notices</a>
+ </div>
+ <div class="sidebar-user"><div class="avatar">MH</div><div><strong>Mehedi Hasan</strong><small>Demo Workspace</small></div></div>
+</aside>
+
+<main class="main">
+ <div class="page-heading">
+  <div><h1>Meeting Room Booking</h1><p>Check room availability, book meetings and manage booking approvals.</p></div>
+  <button class="btn btn-primary" id="newBookingBtn"><i data-lucide="plus"></i> Book a Room</button>
+ </div>
+
+ <section class="stats">
+  <div class="stat"><div class="stat-top">Total Rooms <span class="stat-icon"><i data-lucide="door-open"></i></span></div><div class="stat-value" id="totalRooms">0</div><div class="stat-note">Available meeting spaces</div></div>
+  <div class="stat"><div class="stat-top">Today's Bookings <span class="stat-icon"><i data-lucide="calendar-check"></i></span></div><div class="stat-value" id="todayBookings">0</div><div class="stat-note">Approved and pending requests</div></div>
+  <div class="stat"><div class="stat-top">Pending Approval <span class="stat-icon"><i data-lucide="clock"></i></span></div><div class="stat-value" id="pendingBookings">0</div><div class="stat-note">Waiting for manager review</div></div>
+  <div class="stat"><div class="stat-top">Upcoming Meetings <span class="stat-icon"><i data-lucide="calendar-clock"></i></span></div><div class="stat-value" id="upcomingBookings">0</div><div class="stat-note">Approved future bookings</div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header"><div><h3>Check Room Availability</h3><p>Find available rooms for your meeting date and time.</p></div></div>
+  <div class="availability-box">
+   <div class="field"><label>Meeting Date</label><input type="date" id="availabilityDate"></div>
+   <div class="field"><label>Start Time</label><input type="time" id="availabilityStart" value="10:00"></div>
+   <div class="field"><label>End Time</label><input type="time" id="availabilityEnd" value="11:00"></div>
+   <button class="btn btn-primary" id="checkAvailabilityBtn"><i data-lucide="search"></i> Check Availability</button>
+  </div>
+  <div id="availabilityResult" style="padding:0 20px 18px"></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header"><div><h3>Meeting Rooms</h3><p>Room capacity, equipment and current availability.</p></div><button class="btn" id="addRoomBtn"><i data-lucide="plus"></i> Add Room</button></div>
+  <div class="room-grid" id="roomGrid"></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header"><div><h3>Booking Register</h3><p>View booking requests, approval status and meeting details.</p></div><button class="btn" id="exportBtn"><i data-lucide="download"></i> Export CSV</button></div>
+  <div class="filters">
+   <div class="search"><i data-lucide="search"></i><input class="control" id="searchInput" placeholder="Search booking, room or employee..."></div>
+   <select class="control" id="statusFilter"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Cancelled</option></select>
+   <input type="date" class="control" id="dateFilter">
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Booking ID</th><th>Meeting</th><th>Room</th><th>Booked By</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="bookingTable"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <div class="notice">
+  <strong>Booking rules:</strong> Pending and Approved bookings temporarily reserve their room/time slot. Rejected and Cancelled bookings release the slot. The system checks for overlapping time ranges both when a request is submitted and when a manager approves it.
+ </div>
+</main>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Book a Meeting Room</h2><button class="close-btn" onclick="closeModal('bookingModal')"><i data-lucide="x"></i></button></div>
+  <form id="bookingForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="field"><label>Meeting Title *</label><input id="meetingTitle" required placeholder="e.g. Project Review Meeting"></div>
+     <div class="field"><label>Organizer *</label><input id="organizer" required value="Mehedi Hasan"></div>
+     <div class="field"><label>Department *</label><select id="department" required><option value="">Select department</option><option>HR</option><option>Sales</option><option>Accounts</option><option>Procurement</option><option>Legal</option><option>Project</option><option>Administration</option></select></div>
+     <div class="field"><label>Expected Attendees *</label><input type="number" id="attendees" min="1" required placeholder="Number of people"></div>
+     <div class="field"><label>Meeting Room *</label><select id="roomSelect" required><option value="">Select room</option></select></div>
+     <div class="field"><label>Meeting Date *</label><input type="date" id="meetingDate" required></div>
+     <div class="field"><label>Start Time *</label><input type="time" id="startTime" required value="10:00"></div>
+     <div class="field"><label>End Time *</label><input type="time" id="endTime" required value="11:00"></div>
+     <div class="field full"><label>Meeting Agenda / Purpose *</label><textarea id="agenda" required placeholder="Describe the meeting purpose and agenda..."></textarea></div>
+     <div class="field full"><label>Additional Notes</label><textarea id="notes" placeholder="Optional instructions or requirements..."></textarea></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('bookingModal')">Cancel</button><button type="submit" class="btn btn-primary">Submit Booking Request</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- ROOM MODAL -->
+<div class="modal-overlay" id="roomModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Add Meeting Room</h2><button class="close-btn" onclick="closeModal('roomModal')"><i data-lucide="x"></i></button></div>
+  <form id="roomForm">
+   <div class="modal-body">
+    <div class="form-grid">
+     <div class="field"><label>Room Name *</label><input id="roomName" required placeholder="e.g. Conference Room C"></div>
+     <div class="field"><label>Location *</label><input id="roomLocation" required placeholder="e.g. 3rd Floor"></div>
+     <div class="field"><label>Capacity *</label><input type="number" id="roomCapacity" min="1" required></div>
+     <div class="field"><label>Room Type</label><select id="roomType"><option>Meeting Room</option><option>Conference Room</option><option>Training Room</option><option>Board Room</option></select></div>
+     <div class="field full"><label>Equipment (comma separated)</label><input id="roomEquipment" placeholder="Projector, Whiteboard, Video Conference"></div>
+    </div>
+   </div>
+   <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('roomModal')">Cancel</button><button type="submit" class="btn btn-primary">Save Room</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+ <div class="modal">
+  <div class="modal-header"><h2>Booking Details</h2><button class="close-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-body" id="detailContent"></div>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+ </div>
+</div>
+
+<script>
+/* =========================================================
+   1. CONFIGURATION & STORAGE
+========================================================= */
+const ROOM_KEY="estateERP_meetingRooms";
+const BOOKING_KEY="estateERP_meetingBookings";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const makeId=prefix=>prefix+"-"+Date.now().toString().slice(-8);
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const role=()=>$("currentRole").value;
+
+const Storage={
+ get(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch{return []}},
+ save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+};
+
+/* =========================================================
+   2. DEMO DATA
+========================================================= */
+function seedData(){
+ if(localStorage.getItem(ROOM_KEY)===null){
+  Storage.save(ROOM_KEY,[
+   {id:"ROOM-001",name:"Board Room A",location:"Head Office - 5th Floor",capacity:16,type:"Board Room",equipment:["Projector","Video Conference","Whiteboard"],active:true},
+   {id:"ROOM-002",name:"Conference Room B",location:"Head Office - 3rd Floor",capacity:10,type:"Conference Room",equipment:["Projector","TV Display","Whiteboard"],active:true},
+   {id:"ROOM-003",name:"Meeting Room C",location:"Head Office - 2nd Floor",capacity:6,type:"Meeting Room",equipment:["TV Display","Whiteboard"],active:true},
+   {id:"ROOM-004",name:"Training Room D",location:"Head Office - 4th Floor",capacity:30,type:"Training Room",equipment:["Projector","Sound System","Whiteboard"],active:true}
+  ]);
+ }
+ if(localStorage.getItem(BOOKING_KEY)===null){
+  const rooms=Storage.get(ROOM_KEY);
+  const nextDate=new Date();nextDate.setDate(nextDate.getDate()+1);
+  const date=nextDate.toISOString().slice(0,10);
+  Storage.save(BOOKING_KEY,[
+   {id:"MRB-10000001",title:"Weekly Project Review",organizer:"Rahim Ahmed",department:"Project",attendees:8,roomId:rooms[0].id,date,startTime:"10:00",endTime:"11:00",agenda:"Review ongoing project progress and blockers.",notes:"",status:"Approved",createdAt:new Date().toISOString(),approval:{by:"Demo Manager",date:today(),note:"Approved"}},
+   {id:"MRB-10000002",title:"HR Planning Meeting",organizer:"Nusrat Jahan",department:"HR",attendees:5,roomId:rooms[2].id,date,startTime:"12:00",endTime:"13:00",agenda:"Discuss HR planning.",notes:"",status:"Pending",createdAt:new Date().toISOString(),approval:null}
+  ]);
+ }
+}
+
+/* =========================================================
+   3. APPLICATION STATE & HELPERS
+========================================================= */
+let rooms=[];
+let bookings=[];
+let activeBookingId=null;
+
+function refreshData(){
+ rooms=Storage.get(ROOM_KEY);
+ bookings=Storage.get(BOOKING_KEY);
+}
+function saveBookings(){Storage.save(BOOKING_KEY,bookings)}
+function saveRooms(){Storage.save(ROOM_KEY,rooms)}
+function getRoom(id){return rooms.find(room=>room.id===id)}
+function getBooking(id){return bookings.find(item=>item.id===id)}
+function closeModal(id){$(id).classList.remove("show")}
+function openModal(id){$(id).classList.add("show")}
+function statusClass(status){
+ return {Pending:"pending",Approved:"approved",Rejected:"rejected",Cancelled:"cancelled"}[status]||"pending";
+}
+function formatTime(value){
+ const [hour,minute]=value.split(":").map(Number);
+ const suffix=hour>=12?"PM":"AM";
+ return `${hour%12||12}:${String(minute).padStart(2,"0")} ${suffix}`;
+}
+function validTimeRange(start,end){return start&&end&&start<end}
+
+/* =========================================================
+   4. BOOKING CONFLICT PREVENTION
+========================================================= */
+function hasConflict(roomId,date,startTime,endTime,excludeId=null){
+ return bookings.some(booking=>{
+  if(booking.id===excludeId)return false;
+  if(booking.roomId!==roomId||booking.date!==date)return false;
+  if(!["Pending","Approved"].includes(booking.status))return false;
+  // Two bookings conflict when their time ranges overlap.
+  return startTime<booking.endTime&&endTime>booking.startTime;
+ });
+}
+function findAvailableRooms(date,start,end){
+ if(!validTimeRange(start,end))return [];
+ return rooms.filter(room=>
+  room.active&&!hasConflict(room.id,date,start,end)
+ );
+}
+function validateBooking(data,excludeId=null){
+ if(!validTimeRange(data.startTime,data.endTime))
+  return "End time must be later than start time.";
+ if(data.date<today())
+  return "You cannot book a room for a past date.";
+ const room=getRoom(data.roomId);
+ if(!room||!room.active)return "Please select an active meeting room.";
+ if(Number(data.attendees)>room.capacity)
+  return `This room supports only ${room.capacity} attendees.`;
+ if(hasConflict(data.roomId,data.date,data.startTime,data.endTime,excludeId))
+  return "This room already has a pending or approved booking during the selected time.";
+ return null;
+}
+
+/* =========================================================
+   5. DASHBOARD STATISTICS
+========================================================= */
+function renderStats(){
+ const todayList=bookings.filter(b=>b.date===today()&&["Pending","Approved"].includes(b.status));
+ $("totalRooms").textContent=rooms.filter(r=>r.active).length;
+ $("todayBookings").textContent=todayList.length;
+ $("pendingBookings").textContent=bookings.filter(b=>b.status==="Pending").length;
+ $("upcomingBookings").textContent=bookings.filter(b=>b.status==="Approved"&&b.date>=today()).length;
+}
+
+/* =========================================================
+   6. ROOM DIRECTORY
+========================================================= */
+function renderRooms(){
+ $("roomGrid").innerHTML=rooms.filter(r=>r.active).map(room=>`
+  <article class="room-card">
+   <div class="room-top"><div class="room-icon"><i data-lucide="door-open"></i></div><span class="status available">Active</span></div>
+   <h4>${escapeHTML(room.name)}</h4>
+   <div class="room-meta">${escapeHTML(room.type)}<br>${escapeHTML(room.location)}<br>Capacity: ${room.capacity} people</div>
+   <div class="room-tags">${room.equipment.map(item=>`<span class="tag">${escapeHTML(item)}</span>`).join("")}</div>
+   <div class="room-footer"><span>${room.equipment.length} equipment items</span><button class="action-btn" onclick="bookRoom('${room.id}')">Book Room</button></div>
+  </article>
+ `).join("")||'<div class="empty">No active meeting rooms found.</div>';
+ lucide.createIcons();
+}
+function populateRoomSelect(){
+ $("roomSelect").innerHTML='<option value="">Select room</option>'+
+ rooms.filter(r=>r.active).map(r=>`<option value="${r.id}">${escapeHTML(r.name)} (Capacity: ${r.capacity})</option>`).join("");
+}
+function bookRoom(roomId){
+ if(role()==="Manager"){
+  alert("Switch to Employee role to submit a booking request.");
+  return;
+ }
+ $("bookingForm").reset();
+ $("organizer").value="Mehedi Hasan";
+ $("meetingDate").value=today();
+ $("startTime").value="10:00";
+ $("endTime").value="11:00";
+ populateRoomSelect();
+ $("roomSelect").value=roomId;
+ openModal("bookingModal");
+}
+
+/* =========================================================
+   7. AVAILABILITY SEARCH
+========================================================= */
+function checkAvailability(){
+ const date=$("availabilityDate").value;
+ const start=$("availabilityStart").value;
+ const end=$("availabilityEnd").value;
+ if(!date||!validTimeRange(start,end)){
+  alert("Select a date and a valid time range.");
+  return;
+ }
+ const available=findAvailableRooms(date,start,end);
+ $("availabilityResult").innerHTML=`
+  <div style="font-size:12px;margin-bottom:10px">
+   <strong>${available.length} room(s) available</strong>
+   <span class="subtext" style="display:block">${escapeHTML(date)} · ${formatTime(start)} – ${formatTime(end)}</span>
+  </div>
+  ${available.length?`<div style="display:flex;gap:8px;flex-wrap:wrap">${available.map(r=>`<button class="btn" onclick="bookRoom('${r.id}')">${escapeHTML(r.name)} · ${r.capacity} seats</button>`).join("")}</div>`:'<span class="subtext">No rooms are available for this time slot.</span>'}
+ `;
+}
+
+/* =========================================================
+   8. BOOKING REGISTER
+========================================================= */
+function renderBookings(){
+ const search=$("searchInput").value.toLowerCase();
+ const status=$("statusFilter").value;
+ const date=$("dateFilter").value;
+ const filtered=bookings.filter(b=>{
+  const room=getRoom(b.roomId);
+  const text=[b.id,b.title,b.organizer,b.department,room?.name].join(" ").toLowerCase();
+  return text.includes(search)&&(!status||b.status===status)&&(!date||b.date===date);
+ }).sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime));
+
+ $("bookingTable").innerHTML=filtered.length?filtered.map(b=>{
+  const room=getRoom(b.roomId);
+  return `<tr>
+   <td><span class="booking-id">${escapeHTML(b.id)}</span></td>
+   <td>${escapeHTML(b.title)}<div class="subtext">${escapeHTML(b.department)}</div></td>
+   <td>${escapeHTML(room?.name||"Room unavailable")}</td>
+   <td>${escapeHTML(b.organizer)}</td>
+   <td>${escapeHTML(b.date)}</td>
+   <td>${formatTime(b.startTime)} – ${formatTime(b.endTime)}</td>
+   <td><span class="status ${statusClass(b.status)}">${b.status}</span></td>
+   <td><button class="action-btn" onclick="viewBooking('${b.id}')">View / Action</button></td>
+  </tr>`;
+ }).join(""):'<tr><td colspan="8" class="empty">No bookings found.</td></tr>';
+ renderStats();
+ lucide.createIcons();
+}
+function render(){
+ refreshData();
+ populateRoomSelect();
+ renderRooms();
+ renderBookings();
+}
+
+/* =========================================================
+   9. CREATE BOOKING REQUEST
+========================================================= */
+function createBooking(event){
+ event.preventDefault();
+ if(role()!=="Employee"){
+  alert("Only an employee can submit a booking request in this demo.");
+  return;
+ }
+ const data={
+  roomId:$("roomSelect").value,
+  date:$("meetingDate").value,
+  startTime:$("startTime").value,
+  endTime:$("endTime").value,
+  attendees:Number($("attendees").value)
+ };
+ const error=validateBooking(data);
+ if(error){alert(error);return}
+
+ const booking={
+  id:makeId("MRB"),
+  title:$("meetingTitle").value.trim(),
+  organizer:$("organizer").value.trim(),
+  department:$("department").value,
+  attendees:data.attendees,
+  roomId:data.roomId,
+  date:data.date,
+  startTime:data.startTime,
+  endTime:data.endTime,
+  agenda:$("agenda").value.trim(),
+  notes:$("notes").value.trim(),
+  status:"Pending",
+  createdAt:new Date().toISOString(),
+  approval:null
+ };
+ bookings.push(booking);
+ saveBookings();
+ $("bookingForm").reset();
+ closeModal("bookingModal");
+ render();
+ alert("Booking request submitted. It is waiting for manager approval.");
+}
+
+/* =========================================================
+   10. BOOKING DETAILS & APPROVAL
+========================================================= */
+function viewBooking(id){
+ activeBookingId=id;
+ const b=getBooking(id);
+ if(!b)return;
+ const room=getRoom(b.roomId);
+ let actions="";
+ if(role()==="Manager"&&b.status==="Pending"){
+  actions=`<button class="btn btn-primary" onclick="approveBooking('${id}')">Approve Booking</button>
+  <button class="btn btn-danger" onclick="rejectBooking('${id}')">Reject Booking</button>`;
+ }
+ if(role()==="Employee"&&["Pending","Approved"].includes(b.status)){
+  actions=`<button class="btn btn-danger" onclick="cancelBooking('${id}')">Cancel Booking</button>`;
+ }
+ $("detailContent").innerHTML=`
+  <div class="detail-grid">
+   <div class="detail-item"><label>Booking ID</label><strong>${escapeHTML(b.id)}</strong></div>
+   <div class="detail-item"><label>Status</label><span class="status ${statusClass(b.status)}">${b.status}</span></div>
+   <div class="detail-item"><label>Meeting Title</label><strong>${escapeHTML(b.title)}</strong></div>
+   <div class="detail-item"><label>Organizer</label><strong>${escapeHTML(b.organizer)}</strong></div>
+   <div class="detail-item"><label>Department</label><strong>${escapeHTML(b.department)}</strong></div>
+   <div class="detail-item"><label>Attendees</label><strong>${b.attendees} people</strong></div>
+   <div class="detail-item"><label>Meeting Room</label><strong>${escapeHTML(room?.name||"Unavailable")}</strong></div>
+   <div class="detail-item"><label>Location</label><strong>${escapeHTML(room?.location||"—")}</strong></div>
+   <div class="detail-item"><label>Date</label><strong>${escapeHTML(b.date)}</strong></div>
+   <div class="detail-item"><label>Time</label><strong>${formatTime(b.startTime)} – ${formatTime(b.endTime)}</strong></div>
+  </div>
+  <div class="detail-section"><h4>Meeting Agenda</h4><p style="font-size:12px;line-height:1.7">${escapeHTML(b.agenda)}</p></div>
+  <div class="detail-section"><h4>Additional Notes</h4><p style="font-size:12px">${escapeHTML(b.notes||"No additional notes.")}</p></div>
+  <div class="detail-section"><h4>Approval Information</h4>
+   <p class="subtext">${b.approval?`Reviewed by ${escapeHTML(b.approval.by)} on ${escapeHTML(b.approval.date)}. ${escapeHTML(b.approval.note||"")}`:"Awaiting manager review."}</p>
+   ${b.rejectionReason?`<p class="subtext" style="color:var(--primary);margin-top:7px">Rejection reason: ${escapeHTML(b.rejectionReason)}</p>`:""}
+  </div>
+  <div class="detail-actions">${actions}</div>
+ `;
+ openModal("detailModal");
+ lucide.createIcons();
+}
+function refreshDetail(id){closeModal("detailModal");render();viewBooking(id)}
+
+function approveBooking(id){
+ if(role()!=="Manager")return;
+ const b=getBooking(id);
+ if(!b||b.status!=="Pending")return;
+ const error=validateBooking(b,id);
+ if(error){
+  alert("Cannot approve this booking: "+error);
+  return;
+ }
+ b.status="Approved";
+ b.approval={by:"Demo Manager",date:today(),note:"Booking approved."};
+ b.updatedAt=new Date().toISOString();
+ saveBookings();
+ refreshDetail(id);
+}
+function rejectBooking(id){
+ if(role()!=="Manager")return;
+ const b=getBooking(id);
+ if(!b||b.status!=="Pending")return;
+ const reason=prompt("Enter rejection reason:");
+ if(!reason)return;
+ b.status="Rejected";
+ b.rejectionReason=reason;
+ b.approval={by:"Demo Manager",date:today(),note:"Booking rejected."};
+ b.updatedAt=new Date().toISOString();
+ saveBookings();
+ refreshDetail(id);
+}
+function cancelBooking(id){
+ if(role()!=="Employee")return;
+ const b=getBooking(id);
+ if(!b||!["Pending","Approved"].includes(b.status))return;
+ if(!confirm("Are you sure you want to cancel this booking?"))return;
+ b.status="Cancelled";
+ b.cancelledAt=new Date().toISOString();
+ saveBookings();
+ refreshDetail(id);
+}
+
+/* =========================================================
+   11. ROOM MANAGEMENT
+========================================================= */
+function createRoom(event){
+ event.preventDefault();
+ if(role()!=="Admin"){
+  alert("Only Admin can add meeting rooms.");
+  return;
+ }
+ const room={
+  id:makeId("ROOM"),
+  name:$("roomName").value.trim(),
+  location:$("roomLocation").value.trim(),
+  capacity:Number($("roomCapacity").value),
+  type:$("roomType").value,
+  equipment:$("roomEquipment").value.split(",").map(x=>x.trim()).filter(Boolean),
+  active:true
+ };
+ if(rooms.some(r=>r.name.toLowerCase()===room.name.toLowerCase())){
+  alert("A room with this name already exists.");
+  return;
+ }
+ rooms.push(room);
+ saveRooms();
+ $("roomForm").reset();
+ closeModal("roomModal");
+ render();
+ alert("Meeting room added successfully.");
+}
+
+/* =========================================================
+   12. CSV EXPORT
+========================================================= */
+function exportCSV(){
+ const headers=["Booking ID","Meeting Title","Room","Organizer","Department","Date","Start Time","End Time","Attendees","Status"];
+ const rows=bookings.map(b=>[
+  b.id,b.title,getRoom(b.roomId)?.name||"",b.organizer,b.department,
+  b.date,b.startTime,b.endTime,b.attendees,b.status
+ ]);
+ const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="meeting-room-bookings.csv";a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   13. EVENT BINDINGS & INITIALIZATION
+========================================================= */
+function toggleSidebar(){$("sidebar").classList.toggle("show")}
+
+$("newBookingBtn").addEventListener("click",()=>{
+ if(role()!=="Employee"){
+  alert("Switch to Employee role to submit a booking request.");
+  return;
+ }
+ $("bookingForm").reset();
+ $("organizer").value="Mehedi Hasan";
+ $("meetingDate").value=today();
+ populateRoomSelect();
+ openModal("bookingModal");
+});
+$("addRoomBtn").addEventListener("click",()=>{
+ if(role()!=="Admin"){
+  alert("Switch to Admin role to add a meeting room.");
+  return;
+ }
+ $("roomForm").reset();
+ openModal("roomModal");
+});
+$("bookingForm").addEventListener("submit",createBooking);
+$("roomForm").addEventListener("submit",createRoom);
+$("checkAvailabilityBtn").addEventListener("click",checkAvailability);
+$("exportBtn").addEventListener("click",exportCSV);
+$("searchInput").addEventListener("input",renderBookings);
+$("statusFilter").addEventListener("change",renderBookings);
+$("dateFilter").addEventListener("change",renderBookings);
+$("currentRole").addEventListener("change",()=>{
+ $("roleLabel").textContent=role();
+ render();
+});
+document.querySelectorAll(".modal-overlay").forEach(modal=>{
+ modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("show")});
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")document.querySelectorAll(".modal-overlay.show").forEach(m=>m.classList.remove("show"));
+});
+document.addEventListener("click",e=>{
+ const sidebar=$("sidebar"),toggle=document.querySelector(".mobile-toggle");
+ if(window.innerWidth<=750&&!sidebar.contains(e.target)&&!toggle?.contains(e.target))sidebar.classList.remove("show");
+});
+
+seedData();
+$("availabilityDate").value=today();
+$("meetingDate").value=today();
+$("dateFilter").value="";
+render();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

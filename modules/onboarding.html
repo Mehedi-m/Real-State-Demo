@@ -1,0 +1,650 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#FFFFFF;
+  --background:#F6F6F7;
+  --border:#E5E5E5;
+  --text:#252A34;
+  --muted:#858B96;
+  --sidebar-width:260px;
+  --navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{font-family:Inter,sans-serif;background:var(--background);color:var(--text);font-size:14px}
+button,a,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.navbar{
+  height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;padding:0 25px
+}
+.navbar-left{display:flex;align-items:center;gap:20px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{color:var(--primary);font-size:21px;font-weight:700;letter-spacing:-.7px}
+.brand p{color:var(--muted);font-size:11px;margin-top:3px}
+.page-info h3{font-size:15px;font-weight:600}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.navbar-right{display:flex;align-items:center;gap:20px}
+.icon-button{width:36px;height:36px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:#555}
+.user-mini{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:#FCE8E9;color:var(--primary);display:grid;place-items:center;font-weight:700}
+.user-mini strong{font-size:12px;display:block}
+.user-mini span{font-size:11px;color:var(--muted)}
+.mobile-toggle{display:none}
+.sidebar{
+  width:var(--sidebar-width);position:fixed;top:var(--navbar-height);bottom:0;left:0;
+  background:#fff;border-right:1px solid var(--border);z-index:90;overflow-y:auto
+}
+.sidebar-content{padding:20px 14px}
+.nav-label{font-size:10px;color:#A0A4AB;font-weight:700;letter-spacing:1px;padding:12px 12px 8px}
+.nav-link{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;margin:2px 0;
+  color:#626873;font-size:13px;font-weight:500
+}
+.nav-link:hover,.nav-link.active{background:#FFF0F0;color:var(--primary)}
+.nav-link svg{width:17px;height:17px}
+.subnav{margin:2px 0 8px 28px;border-left:1px solid var(--border);padding-left:10px}
+.subnav a{display:block;padding:9px 10px;color:#777;font-size:12px}
+.subnav a:hover,.subnav a.active{color:var(--primary);font-weight:600}
+.sidebar-user{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.sidebar-user .avatar{width:32px;height:32px}
+.sidebar-user strong{font-size:12px}
+.sidebar-user small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.main{margin-left:var(--sidebar-width);padding:calc(var(--navbar-height) + 26px) 28px 40px}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:18px}
+.breadcrumb a{color:var(--primary)}
+.breadcrumb svg{width:13px;height:13px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:23px;letter-spacing:-.5px}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:7px}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:#4F5661}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--dark-red)}
+.btn-danger{color:var(--primary);border-color:#F5C9CB}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat-card{background:#fff;border:1px solid var(--border);padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600}
+.stat-icon{width:34px;height:34px;background:#FFF0F0;color:var(--primary);display:grid;place-items:center}
+.stat-icon svg{width:17px;height:17px}
+.stat-value{font-size:25px;font-weight:700;margin-top:13px}
+.stat-note{font-size:10px;color:var(--muted);margin-top:5px}
+.panel{background:#fff;border:1px solid var(--border);margin-bottom:20px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head h3{font-size:14px;font-weight:700}
+.panel-head p{font-size:11px;color:var(--muted);margin-top:4px}
+.panel-body{padding:18px 20px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative;min-width:220px;flex:1}
+.search svg{position:absolute;left:11px;top:11px;width:15px;height:15px;color:var(--muted)}
+.search input{width:100%;height:38px;padding:0 12px 0 34px;border:1px solid var(--border);outline:none;font-size:12px}
+select,input,textarea{border:1px solid var(--border);background:#fff;padding:10px 11px;outline:none;color:var(--text);font-size:12px}
+select:focus,input:focus,textarea:focus{border-color:var(--primary)}
+.toolbar select{height:38px;min-width:145px}
+.employee-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.employee-card{border:1px solid var(--border);background:#fff;padding:17px}
+.employee-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.employee-person{display:flex;align-items:center;gap:11px;min-width:0}
+.employee-avatar{width:42px;height:42px;flex-shrink:0;background:#FCE8E9;color:var(--primary);display:grid;place-items:center;font-weight:700;font-size:13px}
+.employee-person h4{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.employee-person p{font-size:11px;color:var(--muted);margin-top:4px}
+.status{display:inline-flex;align-items:center;padding:5px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.status-progress{background:#FFF3DC;color:#A66A00}
+.status-complete{background:#E8F6ED;color:#26834A}
+.status-pending{background:#F0F1F3;color:#707782}
+.status-overdue{background:#FCE8E9;color:var(--primary)}
+.progress-wrap{margin:17px 0 13px}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:7px}
+.progress{height:6px;background:#F0F0F0}
+.progress div{height:100%;background:var(--primary);transition:width .2s}
+.card-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #F0F0F0;padding-top:13px}
+.meta-label{font-size:10px;color:var(--muted);margin-bottom:4px}
+.meta-value{font-size:11px;font-weight:600}
+.card-actions{display:flex;gap:8px;margin-top:15px}
+.card-actions .btn{flex:1;justify-content:center;padding:8px 9px;font-size:11px}
+.empty{padding:45px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:34px;height:34px;margin-bottom:12px;color:#B5BAC2}
+.empty h3{color:var(--text);font-size:14px;margin-bottom:6px}
+.empty p{font-size:11px;line-height:1.7;max-width:420px;margin:0 auto 15px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);padding:0 20px}
+.tab{background:none;border:0;padding:14px 2px;color:var(--muted);font-size:12px;font-weight:600;border-bottom:2px solid transparent}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.detail-section{border:1px solid var(--border);padding:16px}
+.detail-section h4{font-size:12px;margin-bottom:14px}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #F1F1F1}
+.check-row:last-child{border-bottom:0}
+.check-row input{accent-color:var(--primary);margin-top:2px}
+.check-row label{flex:1;cursor:pointer}
+.check-row strong{display:block;font-size:11px;font-weight:600}
+.check-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.5}
+.check-row .done{color:#26834A}
+.item-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #F1F1F1}
+.item-row:last-child{border-bottom:0}
+.item-row strong{font-size:11px;display:block}
+.item-row small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.item-row .right{text-align:right}
+.item-row .right span{font-size:10px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:540px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:15px}
+.modal-close{border:0;background:none;color:var(--muted)}
+.modal-body{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:#555D68}
+.form-group input,.form-group select,.form-group textarea{width:100%}
+.form-group textarea{resize:vertical;min-height:75px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:15px 20px;border-top:1px solid var(--border)}
+.notice{padding:12px 14px;background:#FFF4F4;border-left:3px solid var(--primary);font-size:11px;color:#6E3B3D;line-height:1.6;margin-bottom:16px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s}
+  .sidebar.show{transform:translateX(0)}
+  .main{margin-left:0}
+  .mobile-toggle{display:grid}
+  .brand{width:auto;border:0}
+  .page-info{display:none}
+}
+@media(max-width:650px){
+  .navbar{padding:0 14px}.navbar-right{gap:9px}.user-mini>div:last-child{display:none}
+  .main{padding:calc(var(--navbar-height) + 20px) 14px 30px}
+  .page-heading{flex-direction:column}.page-heading h1{font-size:21px}
+  .stats{gap:9px}.stat-card{padding:13px}.stat-value{font-size:21px}
+  .employee-list,.detail-grid{grid-template-columns:1fr}
+  .panel-head{padding:14px}.panel-body{padding:14px}
+  .form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}
+  .tabs{gap:15px;overflow-x:auto}.tab{white-space:nowrap}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="navbar-left">
+    <button class="icon-button mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+    <div class="brand"><h2>ESTATE ERP</h2><p>Enterprise Resource Planning</p></div>
+    <div class="page-info"><h3>Human Resource Management</h3><p>People operations and workforce management</p></div>
+  </div>
+  <div class="navbar-right">
+    <button class="icon-button" title="Notifications"><i data-lucide="bell"></i></button>
+    <div class="user-mini">
+      <div class="avatar">HR</div>
+      <div><strong>HR Administrator</strong><span>Human Resources</span></div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-content">
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <div class="nav-label">PEOPLE MANAGEMENT</div>
+    <a class="nav-link" href="hrms.html"><i data-lucide="users"></i>HRMS Overview</a>
+    <div class="subnav">
+      <a href="recruitment.html">Recruitment</a>
+      <a href="onboarding.html" class="active">Onboarding</a>
+      <a href="hrms.html?page=employees">Employee Master</a>
+      <a href="attendance.html">Attendance</a>
+      <a href="leave.html">Leave Management</a>
+      <a href="payroll.html">Payroll</a>
+      <a href="performance.html">Performance & KPI</a>
+      <a href="employee-self-service.html">Employee Self Service</a>
+    </div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link" href="chat-notice.html"><i data-lucide="megaphone"></i>Notices</a>
+    <a class="nav-link" href="hrms.html?page=meetings"><i data-lucide="calendar-days"></i>Meeting Rooms</a>
+    <a class="nav-link" href="hrms.html?page=analytics"><i data-lucide="chart-no-axes-combined"></i>HR Analytics</a>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">HR</div>
+    <div><strong>HR Administrator</strong><small>Administrator Account</small></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="breadcrumb">
+    <a href="hrms.html">HRMS</a><i data-lucide="chevron-right"></i>
+    <span>Onboarding</span>
+  </div>
+
+  <div class="page-heading">
+    <div>
+      <h1>Employee Onboarding</h1>
+      <p>Manage new hire checklists, company assets, training and probation progress.</p>
+    </div>
+    <button class="btn btn-primary" onclick="openNewHireModal()"><i data-lucide="user-plus"></i> Add New Hire</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-top"><span class="stat-label">Total Onboarding</span><div class="stat-icon"><i data-lucide="users"></i></div></div>
+      <div class="stat-value" id="statTotal">0</div><div class="stat-note">Employees in onboarding</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span class="stat-label">In Progress</span><div class="stat-icon"><i data-lucide="clock-3"></i></div></div>
+      <div class="stat-value" id="statProgress">0</div><div class="stat-note">Onboarding not yet completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span class="stat-label">Completed</span><div class="stat-icon"><i data-lucide="check-circle"></i></div></div>
+      <div class="stat-value" id="statCompleted">0</div><div class="stat-note">Checklist fully completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span class="stat-label">Probation Tracking</span><div class="stat-icon"><i data-lucide="calendar-clock"></i></div></div>
+      <div class="stat-value" id="statProbation">0</div><div class="stat-note">Employees under probation</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h3>New Hire Onboarding</h3><p>Track each employee's onboarding journey.</p></div>
+      <div class="toolbar">
+        <div class="search"><i data-lucide="search"></i><input id="searchInput" placeholder="Search employee..." oninput="renderEmployees()"></div>
+        <select id="statusFilter" onchange="renderEmployees()">
+          <option value="all">All Status</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="employee-list" id="employeeList"></div>
+      <div class="empty" id="emptyState" style="display:none">
+        <i data-lucide="users-round"></i>
+        <h3>No onboarding records found</h3>
+        <p>When a candidate is marked as hired in Recruitment, their Employee Master record can be added to this onboarding workflow. You can also add a demo hire to test the module.</p>
+        <button class="btn btn-primary" onclick="addDemoHire()"><i data-lucide="plus"></i>Add Demo Hire</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="detailPanel" style="display:none">
+    <div class="panel-head">
+      <div><h3 id="detailName">Employee Onboarding</h3><p id="detailSubtitle">Onboarding details</p></div>
+      <button class="btn" onclick="closeDetails()"><i data-lucide="x"></i>Close Details</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="checklist" onclick="switchTab('checklist',this)">Checklist</button>
+      <button class="tab" data-tab="assets" onclick="switchTab('assets',this)">Asset Assignment</button>
+      <button class="tab" data-tab="training" onclick="switchTab('training',this)">Training</button>
+      <button class="tab" data-tab="probation" onclick="switchTab('probation',this)">Probation</button>
+    </div>
+    <div class="panel-body" id="detailContent"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Add Information</h3><button class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMPLOYEE_KEY='estateERP_employees';
+const ONBOARDING_KEY='estateERP_onboarding';
+const ASSET_KEY='estateERP_assets';
+
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let employees=read(EMPLOYEE_KEY);
+let onboarding=read(ONBOARDING_KEY);
+let assets=read(ASSET_KEY);
+let selectedId=null;
+let activeTab='checklist';
+
+const defaultChecklist=[
+  {id:'docs',title:'Collect employee documents',description:'NID, photographs, certificates and required personal documents.'},
+  {id:'contract',title:'Sign employment contract',description:'Review and complete the employment agreement.'},
+  {id:'policy',title:'Company policies and handbook',description:'Share HR policies, code of conduct and company guidelines.'},
+  {id:'system',title:'Create system accounts',description:'Set up email, ERP login and required software access.'},
+  {id:'orientation',title:'Company orientation',description:'Introduce company structure, team and workplace.'},
+  {id:'department',title:'Department introduction',description:'Meet the reporting manager and immediate team.'},
+  {id:'workspace',title:'Workspace preparation',description:'Prepare workstation and required office facilities.'}
+];
+
+function persist(){
+  write(ONBOARDING_KEY,onboarding);
+  write(ASSET_KEY,assets);
+}
+function initials(name=''){
+  return name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'EM';
+}
+function dateValue(value){
+  if(!value)return 'Not set';
+  const d=new Date(value);
+  return isNaN(d)?value:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function addDays(date,days){
+  const d=new Date(date||Date.now());d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);
+}
+function syncEmployees(){
+  employees=read(EMPLOYEE_KEY);
+  let changed=false;
+  employees.forEach(emp=>{
+    if(!emp.id)return;
+    if(!onboarding.some(x=>x.employeeId===emp.id)){
+      const joining=emp.joiningDate||new Date().toISOString().slice(0,10);
+      onboarding.push({
+        id:'ONB-'+Date.now()+'-'+Math.random().toString(16).slice(2,6),
+        employeeId:emp.id,
+        checklist:defaultChecklist.map(x=>({...x,done:false,completedAt:null})),
+        training:[],
+        probation:{startDate:joining,endDate:addDays(joining,90),status:'In Progress',reviewNotes:'',reviewDate:''},
+        createdAt:new Date().toISOString(),
+        completedAt:null
+      });
+      changed=true;
+    }
+  });
+  if(changed)persist();
+}
+function getEmployee(id){return employees.find(e=>e.id===id)}
+function getRecord(id){return onboarding.find(x=>x.employeeId===id)}
+function progress(record){
+  if(!record||!record.checklist.length)return 0;
+  return Math.round(record.checklist.filter(x=>x.done).length/record.checklist.length*100);
+}
+function recordStatus(record){return progress(record)===100?'Completed':'In Progress'}
+function assetCount(id){return assets.filter(x=>x.employeeId===id).length}
+
+function renderStats(){
+  $('statTotal').textContent=onboarding.length;
+  $('statProgress').textContent=onboarding.filter(x=>recordStatus(x)==='In Progress').length;
+  $('statCompleted').textContent=onboarding.filter(x=>recordStatus(x)==='Completed').length;
+  $('statProbation').textContent=onboarding.filter(x=>x.probation?.status==='In Progress').length;
+}
+function renderEmployees(){
+  syncEmployees();
+  const query=$('searchInput').value.toLowerCase().trim();
+  const filter=$('statusFilter').value;
+  const rows=onboarding.map(record=>({record,emp:getEmployee(record.employeeId)}))
+    .filter(x=>x.emp)
+    .filter(x=>(x.emp.name||'').toLowerCase().includes(query)||(x.emp.designation||'').toLowerCase().includes(query)||(x.emp.department||'').toLowerCase().includes(query))
+    .filter(x=>filter==='all'||recordStatus(x.record)===filter);
+
+  $('employeeList').innerHTML=rows.map(({record,emp})=>{
+    const pct=progress(record);
+    const status=recordStatus(record);
+    const probation=record.probation?.status||'In Progress';
+    return `<article class="employee-card">
+      <div class="employee-top">
+        <div class="employee-person">
+          <div class="employee-avatar">${initials(emp.name)}</div>
+          <div><h4>${esc(emp.name||'Unnamed Employee')}</h4><p>${esc(emp.designation||'Employee')} · ${esc(emp.department||'General')}</p></div>
+        </div>
+        <span class="status ${status==='Completed'?'status-complete':'status-progress'}">${status}</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Onboarding completion</span><strong>${pct}%</strong></div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+      </div>
+      <div class="card-meta">
+        <div><div class="meta-label">Joining Date</div><div class="meta-value">${dateValue(emp.joiningDate)}</div></div>
+        <div><div class="meta-label">Probation</div><div class="meta-value">${esc(probation)}</div></div>
+        <div><div class="meta-label">Assets Assigned</div><div class="meta-value">${assetCount(emp.id)} item(s)</div></div>
+        <div><div class="meta-label">Training Sessions</div><div class="meta-value">${record.training?.length||0} session(s)</div></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="openDetails('${emp.id}')"><i data-lucide="clipboard-list"></i>Manage Onboarding</button>
+        <button class="btn" onclick="viewEmployee('${emp.id}')"><i data-lucide="user"></i>Employee</button>
+      </div>
+    </article>`;
+  }).join('');
+  $('employeeList').style.display=rows.length?'grid':'none';
+  $('emptyState').style.display=rows.length?'none':'block';
+  renderStats();
+  lucide.createIcons();
+}
+function esc(value=''){
+  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function openDetails(employeeId){
+  const emp=getEmployee(employeeId),record=getRecord(employeeId);
+  if(!emp||!record)return;
+  selectedId=employeeId;activeTab='checklist';
+  $('detailPanel').style.display='block';
+  $('detailName').textContent=emp.name+' — Onboarding';
+  $('detailSubtitle').textContent=(emp.designation||'Employee')+' · '+(emp.department||'General')+' · '+(emp.id||'');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='checklist'));
+  renderDetails();
+  $('detailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeDetails(){selectedId=null;$('detailPanel').style.display='none'}
+function switchTab(tab,button){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===button));
+  renderDetails();
+}
+function renderDetails(){
+  const record=getRecord(selectedId),emp=getEmployee(selectedId);
+  if(!record||!emp)return;
+  const pct=progress(record);
+  if(activeTab==='checklist'){
+    $('detailContent').innerHTML=`
+      <div class="notice">Complete each onboarding task as it is finished. Progress is automatically calculated and saved in this browser.</div>
+      <div class="progress-wrap"><div class="progress-label"><span>Checklist completion</span><strong>${pct}%</strong></div><div class="progress"><div style="width:${pct}%"></div></div></div>
+      <div class="detail-grid">
+        <div class="detail-section"><h4>Onboarding Checklist</h4>
+          ${record.checklist.map((item,index)=>`<div class="check-row">
+            <input type="checkbox" id="task-${index}" ${item.done?'checked':''} onchange="toggleTask('${item.id}',this.checked)">
+            <label for="task-${index}"><strong class="${item.done?'done':''}">${esc(item.title)}</strong><small>${esc(item.description||'')}</small></label>
+            ${item.done?'<span class="status status-complete">Done</span>':''}
+          </div>`).join('')}
+        </div>
+        <div class="detail-section"><h4>Employee Information</h4>
+          ${infoRow('Employee ID',emp.id)}
+          ${infoRow('Full Name',emp.name)}
+          ${infoRow('Department',emp.department)}
+          ${infoRow('Designation',emp.designation)}
+          ${infoRow('Joining Date',dateValue(emp.joiningDate))}
+          ${infoRow('Email',emp.email)}
+          ${infoRow('Phone',emp.phone)}
+        </div>
+      </div>`;
+  }
+  if(activeTab==='assets'){
+    const list=assets.filter(x=>x.employeeId===selectedId);
+    $('detailContent').innerHTML=`
+      <div class="panel-head" style="padding:0 0 15px;border:0;margin-bottom:5px">
+        <div><h3>Assigned Company Assets</h3><p>Record equipment and assets issued to this employee.</p></div>
+        <button class="btn btn-primary" onclick="openAssetModal()"><i data-lucide="plus"></i>Assign Asset</button>
+      </div>
+      ${list.length?list.map(item=>`<div class="item-row">
+        <div><strong>${esc(item.name)}</strong><small>${esc(item.category)} · ${esc(item.assetCode||'No asset code')}</small><small>Assigned: ${dateValue(item.assignedDate)} ${item.notes?'· '+esc(item.notes):''}</small></div>
+        <div class="right"><span class="status ${item.status==='Returned'?'status-pending':'status-complete'}">${esc(item.status)}</span><br><button class="btn" style="margin-top:8px" onclick="toggleAssetStatus('${item.id}')">${item.status==='Returned'?'Reassign':'Mark Returned'}</button></div>
+      </div>`).join(''):'<div class="empty"><i data-lucide="package"></i><h3>No assets assigned</h3><p>Assign a laptop, ID card, phone or other company asset to this employee.</p></div>'}`;
+  }
+  if(activeTab==='training'){
+    const list=record.training||[];
+    $('detailContent').innerHTML=`
+      <div class="panel-head" style="padding:0 0 15px;border:0;margin-bottom:5px">
+        <div><h3>Training & Orientation</h3><p>Track required training sessions and completion.</p></div>
+        <button class="btn btn-primary" onclick="openTrainingModal()"><i data-lucide="plus"></i>Add Training</button>
+      </div>
+      ${list.length?list.map(item=>`<div class="item-row">
+        <div><strong>${esc(item.title)}</strong><small>${esc(item.category)} · Trainer: ${esc(item.trainer||'Not assigned')}</small><small>${dateValue(item.date)} ${item.notes?'· '+esc(item.notes):''}</small></div>
+        <div class="right"><span class="status ${item.status==='Completed'?'status-complete':'status-progress'}">${esc(item.status)}</span><br><button class="btn" style="margin-top:8px" onclick="toggleTraining('${item.id}')">${item.status==='Completed'?'Mark Pending':'Mark Completed'}</button></div>
+      </div>`).join(''):'<div class="empty"><i data-lucide="book-open"></i><h3>No training sessions</h3><p>Add orientation, compliance or role-specific training sessions.</p></div>'}`;
+  }
+  if(activeTab==='probation'){
+    const p=record.probation||(record.probation={startDate:emp.joiningDate||'',endDate:addDays(emp.joiningDate,90),status:'In Progress',reviewNotes:'',reviewDate:''});
+    $('detailContent').innerHTML=`
+      <div class="notice">Probation tracking starts from the employee's joining date. Update the review outcome when the probation period is evaluated.</div>
+      <div class="detail-grid">
+        <div class="detail-section"><h4>Probation Period</h4>
+          ${infoRow('Start Date',dateValue(p.startDate))}
+          ${infoRow('Expected End Date',dateValue(p.endDate))}
+          ${infoRow('Current Status',p.status)}
+          ${infoRow('Review Date',dateValue(p.reviewDate))}
+          <div style="margin-top:15px"><button class="btn btn-primary" onclick="openProbationModal()"><i data-lucide="edit"></i>Update Probation</button></div>
+        </div>
+        <div class="detail-section"><h4>Probation Review Notes</h4>
+          <p style="font-size:12px;line-height:1.7;color:#626873">${esc(p.reviewNotes||'No review notes have been added yet.')}</p>
+        </div>
+      </div>`;
+  }
+  lucide.createIcons();
+}
+function infoRow(label,value){
+  return `<div class="item-row"><div><small>${esc(label)}</small></div><div class="right"><strong>${esc(value||'—')}</strong></div></div>`;
+}
+function toggleTask(taskId,done){
+  const record=getRecord(selectedId),task=record.checklist.find(x=>x.id===taskId);
+  if(!task)return;
+  task.done=done;task.completedAt=done?new Date().toISOString():null;
+  record.completedAt=progress(record)===100?new Date().toISOString():null;
+  persist();renderDetails();renderEmployees();
+}
+function openModal(title,body,saveLabel,callback){
+  $('modalTitle').textContent=title;
+  $('modalBody').innerHTML=body;
+  $('modalSave').textContent=saveLabel||'Save';
+  $('modalSave').onclick=callback;
+  $('modalBackdrop').classList.add('show');
+  lucide.createIcons();
+}
+function closeModal(){$('modalBackdrop').classList.remove('show')}
+function backdropClose(event){if(event.target===$('modalBackdrop'))closeModal()}
+function field(label,name,placeholder='',type='text',value=''){
+  return `<div class="form-group"><label>${label}</label><input name="${name}" type="${type}" placeholder="${placeholder}" value="${esc(value)}"></div>`;
+}
+function openAssetModal(){
+  openModal('Assign Company Asset',`<div class="form-grid">
+    ${field('Asset Name','name','e.g. Laptop')}
+    <div class="form-group"><label>Category</label><select name="category"><option>IT Equipment</option><option>Access & ID</option><option>Furniture</option><option>Mobile Device</option><option>Other</option></select></div>
+    ${field('Asset Code / Serial','assetCode','e.g. LAP-001')}
+    ${field('Assigned Date','assignedDate','', 'date',new Date().toISOString().slice(0,10))}
+    <div class="form-group full"><label>Notes</label><textarea name="notes" placeholder="Condition or additional information"></textarea></div>
+  </div>`, 'Assign Asset',()=>{
+    const f=new FormData(document.querySelector('#modalBody form')||makeFormData());
+    const data=Object.fromEntries(f.entries());
+    if(!data.name?.trim()){alert('Please enter an asset name.');return}
+    assets.push({id:'AST-'+Date.now(),employeeId:selectedId,...data,status:'Assigned'});
+    persist();closeModal();renderDetails();renderEmployees();
+  });
+  $('modalBody').innerHTML='<form id="assetForm">'+$('modalBody').innerHTML+'</form>';
+  $('modalSave').onclick=()=>{
+    const data=Object.fromEntries(new FormData($('assetForm')).entries());
+    if(!data.name?.trim()){alert('Please enter an asset name.');return}
+    assets.push({id:'AST-'+Date.now(),employeeId:selectedId,...data,status:'Assigned'});
+    persist();closeModal();renderDetails();renderEmployees();
+  };
+}
+function makeFormData(){return document.createElement('form')}
+function toggleAssetStatus(id){
+  const item=assets.find(x=>x.id===id);if(!item)return;
+  item.status=item.status==='Returned'?'Assigned':'Returned';
+  persist();renderDetails();renderEmployees();
+}
+function openTrainingModal(){
+  const today=new Date().toISOString().slice(0,10);
+  openModal('Add Training Session',`<form id="trainingForm"><div class="form-grid">
+    ${field('Training Title','title','e.g. Company Orientation')}
+    <div class="form-group"><label>Category</label><select name="category"><option>Orientation</option><option>Compliance</option><option>Health & Safety</option><option>Technical</option><option>Role Specific</option><option>Other</option></select></div>
+    ${field('Trainer','trainer','Trainer name')}
+    ${field('Training Date','date','', 'date',today)}
+    <div class="form-group full"><label>Notes</label><textarea name="notes" placeholder="Training details or remarks"></textarea></div>
+  </div></form>`, 'Add Training',()=>{
+    const data=Object.fromEntries(new FormData($('trainingForm')).entries());
+    if(!data.title?.trim()){alert('Please enter a training title.');return}
+    const record=getRecord(selectedId);
+    record.training.push({id:'TRN-'+Date.now(),...data,status:'Pending'});
+    persist();closeModal();renderDetails();renderEmployees();
+  });
+}
+function toggleTraining(id){
+  const item=getRecord(selectedId).training.find(x=>x.id===id);if(!item)return;
+  item.status=item.status==='Completed'?'Pending':'Completed';
+  persist();renderDetails();renderEmployees();
+}
+function openProbationModal(){
+  const p=getRecord(selectedId).probation;
+  openModal('Update Probation',`<form id="probationForm"><div class="form-grid">
+    ${field('Probation Start Date','startDate','', 'date',p.startDate)}
+    ${field('Expected End Date','endDate','', 'date',p.endDate)}
+    ${field('Review Date','reviewDate','', 'date',p.reviewDate||new Date().toISOString().slice(0,10))}
+    <div class="form-group"><label>Probation Status</label><select name="status">
+      ${['In Progress','Passed','Extended','Failed'].map(x=>`<option ${p.status===x?'selected':''}>${x}</option>`).join('')}
+    </select></div>
+    <div class="form-group full"><label>Review Notes</label><textarea name="reviewNotes">${esc(p.reviewNotes||'')}</textarea></div>
+  </div></form>`, 'Save Review',()=>{
+    const data=Object.fromEntries(new FormData($('probationForm')).entries());
+    if(!data.startDate||!data.endDate){alert('Please enter probation start and end dates.');return}
+    getRecord(selectedId).probation=data;
+    persist();closeModal();renderDetails();renderEmployees();
+  });
+}
+function openNewHireModal(){
+  employees=read(EMPLOYEE_KEY);
+  const options=employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} — ${esc(e.id)}</option>`).join('');
+  if(!employees.length){alert('No Employee Master records found. Add a new hire from Recruitment first, or use Add Demo Hire.');return}
+  openModal('Start Employee Onboarding',`<form id="newHireForm"><div class="form-group"><label>Select Employee</label><select name="employeeId" required>${options}</select></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px">Selecting an employee will create an onboarding checklist and a 90-day probation tracking record if one does not already exist.</p>
+  </form>`, 'Start Onboarding',()=>{
+    const id=new FormData($('newHireForm')).get('employeeId');
+    if(!id)return;
+    syncEmployees();
+    if(!getRecord(id)){
+      const emp=getEmployee(id),joining=emp.joiningDate||new Date().toISOString().slice(0,10);
+      onboarding.push({id:'ONB-'+Date.now(),employeeId:id,checklist:defaultChecklist.map(x=>({...x,done:false,completedAt:null})),training:[],probation:{startDate:joining,endDate:addDays(joining,90),status:'In Progress',reviewNotes:'',reviewDate:''},createdAt:new Date().toISOString(),completedAt:null});
+      persist();
+    }
+    closeModal();renderEmployees();openDetails(id);
+  });
+}
+function addDemoHire(){
+  employees=read(EMPLOYEE_KEY);
+  const id='EMP-DEMO-'+Date.now();
+  const emp={id,name:'Alex Morgan',email:'alex.morgan@example.com',phone:'+1 202 555 0148',department:'Human Resources',designation:'HR Executive',joiningDate:new Date().toISOString().slice(0,10),status:'Active',salary:45000,contractType:'Full Time',address:'Dhaka, Bangladesh'};
+  employees.push(emp);write(EMPLOYEE_KEY,employees);
+  syncEmployees();renderEmployees();openDetails(id);
+}
+function viewEmployee(id){
+  window.location.href='employee-details.html?id='+encodeURIComponent(id);
+}
+function toggleSidebar(){$('sidebar').classList.toggle('show')}
+document.addEventListener('click',event=>{
+  const sidebar=$('sidebar'),toggle=document.querySelector('.mobile-toggle');
+  if(toggle&&window.innerWidth<=900&&!sidebar.contains(event.target)&&!toggle.contains(event.target))sidebar.classList.remove('show');
+});
+
+window.addEventListener('storage',event=>{
+ if(event.key===EMPLOYEE_KEY){
+  syncEmployees();
+  persist();
+  renderEmployees();
+ }
+});
+
+syncEmployees();
+renderEmployees();
+lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

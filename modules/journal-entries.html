@@ -1,0 +1,791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journal Entries | Real Estate ERP</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary:#ffffff;
+      --secondary:#F3000E;
+      --third:#600D07;
+      --bg:#f6f6f7;
+      --text:#242424;
+      --muted:#777;
+      --border:#e8e8e8;
+      --green:#16834a;
+      --orange:#b66a00;
+      --red:#c62828;
+      --shadow:0 3px 14px rgba(0,0,0,.045);
+    }
+    *{box-sizing:border-box;border-radius:0!important}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .page{max-width:1500px;margin:auto;padding:28px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+    .heading h1{font-size:25px;margin:0 0 6px;font-weight:750}
+    .heading p{margin:0;color:var(--muted)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:1px solid var(--border);background:white;padding:10px 14px;border-radius:8px;font-weight:650;display:inline-flex;align-items:center;gap:7px;color:var(--text)}
+    .btn:hover{border-color:#bbb}
+    .btn.primary{background:var(--secondary);color:white;border-color:var(--secondary)}
+    .btn.dark{background:var(--third);color:white;border-color:var(--third)}
+    .btn.danger{color:var(--red);border-color:#f0caca}
+    .btn.small{padding:7px 10px;font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+    .stat{background:white;border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+    .stat-icon{width:34px;height:34px;border-radius:9px;background:#fff0f0;color:var(--secondary);display:grid;place-items:center}
+    .stat h2{font-size:25px;margin:12px 0 3px}
+    .stat p{margin:0;color:var(--muted);font-size:12px}
+    .panel{background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-bottom:20px}
+    .panel-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .panel-head h3{margin:0;font-size:15px}
+    .panel-body{padding:18px 20px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .field label{font-size:12px;font-weight:650;color:#555}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:7px;padding:10px 11px;background:#fff;outline:none;color:var(--text)}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--secondary);box-shadow:0 0 0 2px #f3000e12}
+    .field textarea{resize:vertical;min-height:75px}
+    .filters .field{min-width:155px;flex:1}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;white-space:nowrap}
+    th{text-align:left;color:#777;background:#fafafa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:12px 15px}
+    td{padding:13px 15px;border-top:1px solid #eee;font-size:13px}
+    tbody tr:hover{background:#fffafa}
+    .ref{font-weight:700;color:var(--third)}
+    .muted{color:var(--muted)}
+    .amount{font-variant-numeric:tabular-nums;font-weight:650}
+    .badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#eee;color:#555}
+    .badge.Draft{background:#f0f0f0;color:#555}
+    .badge.Submitted,.badge.Pending{background:#fff1d8;color:#9b5d00}
+    .badge.Approved{background:#e8f2ff;color:#245a9c}
+    .badge.Posted{background:#e5f5eb;color:#14733d}
+    .badge.Rejected{background:#ffe9e9;color:#bd2929}
+    .badge.Reversed{background:#f0e8f8;color:#70439a}
+    .empty{text-align:center;padding:38px;color:var(--muted)}
+    .modal-backdrop{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal-backdrop.show{display:flex}
+    .modal{background:white;width:min(100%,1000px);max-height:94vh;overflow:auto;border-radius:13px;box-shadow:0 20px 70px #0003}
+    .modal.small-modal{max-width:580px}
+    .modal-head{padding:17px 21px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:white;z-index:2}
+    .modal-head h2{font-size:18px;margin:0}
+    .icon-btn{border:0;background:#f4f4f4;border-radius:7px;width:32px;height:32px;display:grid;place-items:center}
+    .modal-body{padding:20px}
+    .modal-foot{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;position:sticky;bottom:0;background:white}
+    .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .form-grid .span2{grid-column:span 2}
+    .form-grid .full{grid-column:1/-1}
+    .section-title{font-size:13px;font-weight:750;margin:22px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lines-table{border:1px solid var(--border);border-radius:9px;overflow-x:auto}
+    .lines-table table{min-width:720px}
+    .lines-table input,.lines-table select{width:100%;min-width:100px;padding:8px;border:1px solid #ddd;border-radius:6px}
+    .totals{display:flex;justify-content:flex-end;margin-top:15px}
+    .totals-inner{width:300px}
+    .total-row{display:flex;justify-content:space-between;padding:7px 0;color:#555}
+    .total-row.grand{border-top:1px solid #ddd;margin-top:5px;padding-top:12px;font-size:15px;font-weight:800;color:var(--text)}
+    .balance-message{padding:10px 12px;border-radius:7px;font-size:12px;margin-top:12px}
+    .balance-message.good{background:#eaf7ee;color:#176c39}
+    .balance-message.bad{background:#fff0f0;color:#b52a2a}
+    .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:18px}
+    .detail-item label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+    .detail-item strong{font-size:13px;overflow-wrap:anywhere}
+    .timeline{border-left:2px solid #eee;margin:10px 0 0 7px;padding-left:17px}
+    .timeline-item{position:relative;margin-bottom:16px}
+    .timeline-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--secondary)}
+    .timeline-item strong{font-size:12px}
+    .timeline-item p{margin:4px 0;color:var(--muted);font-size:12px}
+    .notice{background:#fff8e9;border:1px solid #f2dfb9;padding:12px;border-radius:8px;color:#76500c;font-size:12px;margin-bottom:16px}
+    .hidden{display:none!important}
+    @media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.page{padding:16px}.stats{gap:9px}.stat{padding:13px}.stat h2{font-size:21px}.form-grid,.detail-grid{grid-template-columns:1fr}.form-grid .span2{grid-column:auto}.panel-body{padding:14px}.heading h1{font-size:22px}}
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <div class="topbar">
+    <div class="heading">
+      <h1>Journal Entries</h1>
+      <p>Manage manual journals, contra entries and financial postings.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn" onclick="openCreate('Contra')"><i data-lucide="repeat"></i> Contra Entry</button>
+      <button class="btn primary" onclick="openCreate('Journal')"><i data-lucide="plus"></i> New Journal</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top"><span>Total Entries</span><span class="stat-icon"><i data-lucide="book-open"></i></span></div>
+      <h2 id="statTotal">0</h2><p>All journal records</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Pending Approval</span><span class="stat-icon"><i data-lucide="clock"></i></span></div>
+      <h2 id="statPending">0</h2><p>Submitted entries</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Posted Entries</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div>
+      <h2 id="statPosted">0</h2><p>Posted to financial log</p>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>Posted Debit</span><span class="stat-icon"><i data-lucide="wallet"></i></span></div>
+      <h2 id="statDebit">৳0</h2><p>Total posted debit value</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Journal Register</h3>
+      <div class="muted" id="recordCount">0 records</div>
+    </div>
+    <div class="panel-body">
+      <div class="filters">
+        <div class="field"><label>Search</label><input id="searchInput" placeholder="Reference, narration, account..." oninput="renderTable()"></div>
+        <div class="field"><label>Entry Type</label><select id="typeFilter" onchange="renderTable()"><option value="">All Types</option><option>Journal</option><option>Contra</option><option>Reversal</option></select></div>
+        <div class="field"><label>Status</label><select id="statusFilter" onchange="renderTable()"><option value="">All Statuses</option><option>Draft</option><option>Submitted</option><option>Approved</option><option>Posted</option><option>Rejected</option><option>Reversed</option></select></div>
+        <div class="field"><label>From Date</label><input type="date" id="fromDate" onchange="renderTable()"></div>
+        <div class="field"><label>To Date</label><input type="date" id="toDate" onchange="renderTable()"></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Reference</th><th>Date</th><th>Type</th><th>Narration</th><th>Debit</th><th>Credit</th><th>Status</th><th>Created By</th><th>Action</th>
+        </tr></thead>
+        <tbody id="journalRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Accounting Notes</h3></div>
+    <div class="panel-body muted" style="line-height:1.8">
+      <strong>Posting rule:</strong> Total debit must equal total credit before an entry can be submitted.
+      <br><strong>Approval:</strong> Submitted entries require approval before posting.
+      <br><strong>Financial integrity:</strong> Posted entries cannot be edited or deleted. Use a reversal entry to correct a posted transaction.
+      <br><strong>Integration:</strong> Posted entries are written to <code>estateERP_financialLog</code> for future AP, AR and financial statement modules.
+    </div>
+  </div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-backdrop" id="entryModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="entryModalTitle">New Journal Entry</h2>
+      <button class="icon-btn" onclick="closeModal('entryModal')"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="notice">A balanced entry is required. Draft entries can be edited; submitted or posted entries cannot be edited.</div>
+      <div class="form-grid">
+        <div class="field"><label>Entry Type *</label>
+          <select id="entryType" onchange="handleTypeChange()"><option value="Journal">Journal</option><option value="Contra">Contra</option><option value="Reversal">Reversal</option></select>
+        </div>
+        <div class="field"><label>Entry Date *</label><input type="date" id="entryDate"></div>
+        <div class="field"><label>Reference</label><input id="entryReference" readonly></div>
+        <div class="field"><label>Project</label><input id="entryProject" list="projectOptions" placeholder="Select / enter project"><datalist id="projectOptions"></datalist></div>
+        <div class="field"><label>Branch</label><input id="entryBranch" placeholder="Main Branch"></div>
+        <div class="field"><label>Source Reference</label><input id="sourceReference" placeholder="Invoice / receipt / payment ref"></div>
+        <div class="field full"><label>Narration *</label><textarea id="entryNarration" placeholder="Describe the purpose of this journal entry"></textarea></div>
+        <div class="field"><label>Attachment Filename</label><input type="text" id="attachmentName" placeholder="e.g. supporting-document.pdf"></div>
+        <div class="field span2"><label>Document Vault Reference</label><input id="vaultReference" placeholder="Optional Vault document ID"></div>
+      </div>
+
+      <div class="section-title">
+        <span>Journal Lines</span>
+        <button class="btn small" onclick="addLine()"><i data-lucide="plus"></i> Add Line</button>
+      </div>
+      <div class="lines-table">
+        <table>
+          <thead><tr><th style="width:24%">Account</th><th style="width:27%">Description</th><th style="width:17%">Debit (৳)</th><th style="width:17%">Credit (৳)</th><th>Action</th></tr></thead>
+          <tbody id="lineRows"></tbody>
+        </table>
+      </div>
+      <div class="totals">
+        <div class="totals-inner">
+          <div class="total-row"><span>Total Debit</span><strong id="totalDebit">৳0.00</strong></div>
+          <div class="total-row"><span>Total Credit</span><strong id="totalCredit">৳0.00</strong></div>
+          <div class="total-row grand"><span>Difference</span><strong id="difference">৳0.00</strong></div>
+          <div id="balanceMessage" class="balance-message bad">Add balanced debit and credit lines.</div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:18px"><label>Internal Remarks</label><textarea id="entryRemarks" placeholder="Optional notes for reviewer"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('entryModal')">Cancel</button>
+      <button class="btn" onclick="saveEntry('Draft')">Save Draft</button>
+      <button class="btn primary" onclick="saveEntry('Submitted')">Submit for Approval</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Journal Entry Details</h2>
+      <button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-foot" id="detailActions"></div>
+  </div>
+</div>
+
+<!-- REMARK MODAL -->
+<div class="modal-backdrop" id="remarkModal">
+  <div class="modal small-modal">
+    <div class="modal-head"><h2 id="remarkTitle">Approval Remarks</h2><button class="icon-btn" onclick="closeModal('remarkModal')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Remarks *</label><textarea id="actionRemark" placeholder="Enter your remarks"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('remarkModal')">Cancel</button><button class="btn primary" id="confirmRemark">Confirm</button></div>
+  </div>
+</div>
+
+<script>
+const KEYS = {
+  journals:"estateERP_journalEntries",
+  accounts:"estateERP_chartOfAccounts",
+  financialLog:"estateERP_financialLog",
+  projects:"estateERP_projects",
+  audit:"estateERP_auditTrail"
+};
+
+const DEFAULT_ACCOUNTS = [
+  {id:"acc-cash",code:"1001",name:"Cash in Hand",type:"Asset"},
+  {id:"acc-bank",code:"1002",name:"Bank Account",type:"Asset"},
+  {id:"acc-ar",code:"1101",name:"Accounts Receivable",type:"Asset"},
+  {id:"acc-inventory",code:"1201",name:"Inventory",type:"Asset"},
+  {id:"acc-vat-input",code:"1301",name:"Input VAT Receivable",type:"Asset"},
+  {id:"acc-ap",code:"2001",name:"Accounts Payable",type:"Liability"},
+  {id:"acc-loan",code:"2101",name:"Loan Payable",type:"Liability"},
+  {id:"acc-ait-payable",code:"2201",name:"AIT Payable",type:"Liability"},
+  {id:"acc-tds-payable",code:"2202",name:"TDS Payable",type:"Liability"},
+  {id:"acc-deferred-revenue",code:"2301",name:"Deferred Revenue",type:"Liability"},
+  {id:"acc-capital",code:"3001",name:"Owner's Capital",type:"Equity"},
+  {id:"acc-sales",code:"4001",name:"Sales Revenue",type:"Income"},
+  {id:"acc-other-income",code:"4101",name:"Other Income",type:"Income"},
+  {id:"acc-penalty-income",code:"4201",name:"Penalty Income",type:"Income"},
+  {id:"acc-purchase",code:"5001",name:"Purchase / Material Expense",type:"Expense"},
+  {id:"acc-sales-discount",code:"5202",name:"Sales Discount Expense",type:"Expense"},
+  {id:"acc-salary",code:"5101",name:"Salary Expense",type:"Expense"},
+  {id:"acc-rent",code:"5201",name:"Office Rent Expense",type:"Expense"},
+  {id:"acc-utility",code:"5301",name:"Utility Expense",type:"Expense"}
+];
+
+const $ = id => document.getElementById(id);
+const read = (key,fallback=[]) => {
+  try {
+    const value=JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch { return fallback; }
+};
+const write = (key,value) => localStorage.setItem(key,JSON.stringify(value));
+const money = n => "৳"+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today = () => new Date().toISOString().slice(0,10);
+const uid = () => "JE-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+const escapeHTML = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let journals=[];
+let accounts=[];
+let editingId=null;
+let activeDetailId=null;
+let pendingAction=null;
+let lines=[];
+
+function seed(){
+  accounts=read(KEYS.accounts,[]);
+  if(!Array.isArray(accounts))accounts=[];
+  const missingAccounts=DEFAULT_ACCOUNTS.filter(defaultAccount=>
+    !accounts.some(account=>String(account.id||account._id)===defaultAccount.id)
+  );
+  if(missingAccounts.length){
+    accounts=accounts.concat(missingAccounts);
+    write(KEYS.accounts,accounts);
+  }
+  journals=read(KEYS.journals,[]);
+  if(!Array.isArray(journals)) journals=[];
+  if(!journals.length){
+    const sample=[
+      {
+        id:uid(),reference:"JE-2026-0001",type:"Journal",date:today(),
+        project:"Head Office",branch:"Main Branch",sourceReference:"OPENING-001",
+        narration:"Initial capital introduced into bank account",
+        lines:[
+          {accountId:"acc-bank",description:"Capital deposited",debit:500000,credit:0},
+          {accountId:"acc-capital",description:"Owner capital",debit:0,credit:500000}
+        ],
+        totalDebit:500000,totalCredit:500000,status:"Posted",
+        createdBy:"Demo Accounts",createdAt:new Date().toISOString(),
+        history:[{action:"Created",by:"Demo Accounts",at:new Date().toISOString()},{action:"Approved",by:"Demo Manager",at:new Date().toISOString(),remarks:"Opening entry approved."},{action:"Posted",by:"Demo Accounts",at:new Date().toISOString()}],
+        postedAt:new Date().toISOString()
+      },
+      {
+        id:uid(),reference:"JE-2026-0002",type:"Contra",date:today(),
+        project:"Head Office",branch:"Main Branch",sourceReference:"",
+        narration:"Cash deposited into bank",
+        lines:[
+          {accountId:"acc-bank",description:"Bank deposit",debit:25000,credit:0},
+          {accountId:"acc-cash",description:"Cash withdrawn from cash account",debit:0,credit:25000}
+        ],
+        totalDebit:25000,totalCredit:25000,status:"Submitted",
+        createdBy:"Demo Accounts",createdAt:new Date().toISOString(),
+        history:[{action:"Created",by:"Demo Accounts",at:new Date().toISOString()},{action:"Submitted",by:"Demo Accounts",at:new Date().toISOString()}]
+      }
+    ];
+    journals=sample;
+    write(KEYS.journals,journals);
+    postToFinancialLog(sample[0]);
+  }
+  reconcilePostedJournals();
+}
+
+function saveAll(){write(KEYS.journals,journals)}
+function accountById(id){return accounts.find(a=>String(a.id||a._id)===String(id))||{}}
+function accountLabel(a){return `${a.code||""} - ${a.name||"Unnamed Account"}`}
+function makeReference(){
+  const year=new Date().getFullYear();
+  const count=journals.filter(j=>(j.reference||"").includes(`JE-${year}-`)).length+1;
+  return `JE-${year}-${String(count).padStart(4,"0")}`;
+}
+function audit(action,record,remarks=""){
+  const list=read(KEYS.audit,[]);
+  list.push({
+    id:uid(),module:"Journal Entries",recordId:record.id,
+    reference:record.reference,action,remarks,
+    user:"Demo Accounts",createdAt:new Date().toISOString()
+  });
+  write(KEYS.audit,list);
+}
+function financialLogRecord(entry){
+  const postedLines=(entry.lines||[]).map(line=>{
+    const account=accountById(line.accountId);
+    return {
+      ...line,
+      accountCode:line.accountCode||account.code||"",
+      accountName:line.accountName||account.name||""
+    };
+  });
+  return {
+    id:"FL-"+entry.id,
+    sourceModule:"Journal Entries",
+    sourceId:entry.id,
+    reference:entry.reference,
+    date:entry.date,
+    type:entry.type,
+    narration:entry.narration,
+    project:entry.project||"",
+    branch:entry.branch||"",
+    debit:postedLines.reduce((sum,line)=>sum+Number(line.debit||0),0),
+    credit:postedLines.reduce((sum,line)=>sum+Number(line.credit||0),0),
+    lines:postedLines,
+    reversalOf:entry.reversalOfId?"FL-"+entry.reversalOfId:undefined,
+    status:"Posted",
+    immutable:true,
+    createdAt:entry.postedAt||new Date().toISOString()
+  };
+}
+function postToFinancialLog(entry){
+  try{
+    window.ERPAccounting.post(financialLogRecord(entry));
+    return true;
+  }catch(error){
+    alert(error.message);
+    return false;
+  }
+}
+function reconcilePostedJournals(){
+  journals.filter(entry=>["Posted","Reversed"].includes(entry.status)).forEach(entry=>{
+    const log=read(KEYS.financialLog,[]);
+    const existing=log.find(item=>item.sourceModule==="Journal Entries"&&String(item.sourceId)===String(entry.id));
+    if(!existing){
+      postToFinancialLog(entry);
+    }
+  });
+  const log=read(KEYS.financialLog,[]);
+  let changed=false;
+  journals.filter(entry=>["Posted","Reversed"].includes(entry.status)).forEach(entry=>{
+    const existing=log.find(item=>item.sourceModule==="Journal Entries"&&String(item.sourceId)===String(entry.id));
+    if(!existing)return;
+    const enriched=financialLogRecord(entry);
+    const hasMissingAccount=!(existing.lines||[]).length||(existing.lines||[]).some(line=>!line.accountCode||!line.accountName);
+    if(hasMissingAccount){
+      existing.lines=enriched.lines;
+      existing.debit=enriched.debit;
+      existing.credit=enriched.credit;
+      existing.immutable=true;
+      changed=true;
+    }
+  });
+  if(changed)write(KEYS.financialLog,log);
+}
+function iconRefresh(){if(window.lucide)lucide.createIcons()}
+
+function renderStats(){
+  $("statTotal").textContent=journals.length;
+  $("statPending").textContent=journals.filter(j=>j.status==="Submitted").length;
+  $("statPosted").textContent=journals.filter(j=>j.status==="Posted"||j.status==="Reversed").length;
+  const debit=journals.filter(j=>j.status==="Posted"||j.status==="Reversed").reduce((s,j)=>s+Number(j.totalDebit||0),0);
+  $("statDebit").textContent=money(debit);
+}
+function renderTable(){
+  const q=$("searchInput").value.toLowerCase();
+  const type=$("typeFilter").value;
+  const status=$("statusFilter").value;
+  const from=$("fromDate").value;
+  const to=$("toDate").value;
+
+  const rows=journals.filter(j=>{
+    const hay=[j.reference,j.narration,j.project,j.sourceReference,...(j.lines||[]).map(l=>accountById(l.accountId).name)].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(!type||j.type===type)&&(!status||j.status===status)&&(!from||j.date>=from)&&(!to||j.date<=to);
+  }).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+
+  $("recordCount").textContent=`${rows.length} records`;
+  $("journalRows").innerHTML=rows.length?rows.map(j=>`
+    <tr>
+      <td><span class="ref">${escapeHTML(j.reference)}</span></td>
+      <td>${escapeHTML(j.date)}</td>
+      <td>${escapeHTML(j.type)}</td>
+      <td style="max-width:260px;white-space:normal">${escapeHTML(j.narration)}</td>
+      <td class="amount">${money(j.totalDebit)}</td>
+      <td class="amount">${money(j.totalCredit)}</td>
+      <td><span class="badge ${escapeHTML(j.status)}">${escapeHTML(j.status)}</span></td>
+      <td>${escapeHTML(j.createdBy||"—")}</td>
+      <td><button class="btn small" onclick="viewEntry('${j.id}')">View</button></td>
+    </tr>`).join(""):`<tr><td colspan="9" class="empty">No journal entries found.</td></tr>`;
+  renderStats();
+  iconRefresh();
+}
+
+function openCreate(type="Journal",source=null){
+  editingId=null;
+  lines=[
+    {accountId:"",description:"",debit:0,credit:0},
+    {accountId:"",description:"",debit:0,credit:0}
+  ];
+  $("entryModalTitle").textContent=source?"Create Reversal Entry":`New ${type} Entry`;
+  $("entryType").value=source?"Reversal":type;
+  $("entryType").disabled=!!source;
+  $("entryDate").value=today();
+  $("entryReference").value=makeReference();
+  $("entryProject").value=source?.project||"";
+  $("entryBranch").value=source?.branch||"Main Branch";
+  $("sourceReference").value=source?`Reversal of ${source.reference}`:"";
+  $("entryNarration").value=source?`Reversal of ${source.reference}: ${source.narration}`:"";
+  $("attachmentName").value="";
+  $("vaultReference").value="";
+  $("entryRemarks").value="";
+  if(source){
+    lines=source.lines.map(l=>({
+      accountId:l.accountId,
+      description:`Reversal: ${l.description||""}`,
+      debit:Number(l.credit||0),
+      credit:Number(l.debit||0)
+    }));
+  }
+  renderLines();
+  $("entryModal").classList.add("show");
+  iconRefresh();
+}
+function handleTypeChange(){
+  const type=$("entryType").value;
+  if(type==="Contra"){
+    // Contra entries must move funds between cash/bank accounts.
+    $("entryNarration").placeholder="Describe the cash/bank transfer";
+  }else{
+    $("entryNarration").placeholder="Describe the purpose of this journal entry";
+  }
+}
+function closeModal(id){$(id).classList.remove("show")}
+function addLine(){
+  lines.push({accountId:"",description:"",debit:0,credit:0});
+  renderLines();
+}
+function removeLine(index){
+  if(lines.length<=2){alert("At least two journal lines are required.");return;}
+  lines.splice(index,1);renderLines();
+}
+function renderLines(){
+  $("lineRows").innerHTML=lines.map((l,i)=>`
+    <tr>
+      <td><select onchange="updateLine(${i},'accountId',this.value)">
+        <option value="">Select account</option>
+        ${accounts.filter(a=>a.status!=="Inactive").map(a=>`<option value="${escapeHTML(a.id||a._id)}" ${String(l.accountId)===String(a.id||a._id)?"selected":""}>${escapeHTML(accountLabel(a))}</option>`).join("")}
+      </select></td>
+      <td><input value="${escapeHTML(l.description)}" placeholder="Line description" oninput="updateLine(${i},'description',this.value)"></td>
+      <td><input type="number" min="0" step="0.01" value="${Number(l.debit)||""}" placeholder="0.00" oninput="updateLine(${i},'debit',this.value)"></td>
+      <td><input type="number" min="0" step="0.01" value="${Number(l.credit)||""}" placeholder="0.00" oninput="updateLine(${i},'credit',this.value)"></td>
+      <td><button class="btn small danger" onclick="removeLine(${i})"><i data-lucide="trash-2"></i></button></td>
+    </tr>`).join("");
+  calculateTotals();
+  iconRefresh();
+}
+function updateLine(i,key,value){
+  lines[i][key]=key==="debit"||key==="credit"?Math.max(0,Number(value)||0):value;
+  if(key==="debit"&&Number(value)>0)lines[i].credit=0;
+  if(key==="credit"&&Number(value)>0)lines[i].debit=0;
+  if(key==="debit"||key==="credit")renderLines();
+  else calculateTotals();
+}
+function calculateTotals(){
+  const debit=lines.reduce((s,l)=>s+Number(l.debit||0),0);
+  const credit=lines.reduce((s,l)=>s+Number(l.credit||0),0);
+  const diff=Math.abs(debit-credit);
+  $("totalDebit").textContent=money(debit);
+  $("totalCredit").textContent=money(credit);
+  $("difference").textContent=money(diff);
+  const valid=debit>0&&Math.abs(debit-credit)<0.005&&lines.every(l=>l.accountId&&((Number(l.debit)>0) !== (Number(l.credit)>0)));
+  $("balanceMessage").className="balance-message "+(valid?"good":"bad");
+  $("balanceMessage").textContent=valid?"Balanced entry. Ready to save or submit.":"Debit and credit must be equal, and each line must contain one account and one amount.";
+  return {debit,credit,valid};
+}
+function validateContra(){
+  if($("entryType").value!=="Contra")return true;
+  const selected=lines.map(l=>accountById(l.accountId));
+  return selected.every(a=>["Cash in Hand","Bank Account"].includes(a.name))&&selected.some(a=>a.name==="Cash in Hand")&&selected.some(a=>a.name==="Bank Account");
+}
+function saveEntry(status){
+  const totals=calculateTotals();
+  if(!totals.valid){alert("Please complete a balanced journal entry.");return;}
+  if(!validateContra()){alert("Contra entries must transfer funds between Cash in Hand and Bank Account.");return;}
+  const narration=$("entryNarration").value.trim();
+  if(!narration){alert("Narration is required.");return;}
+  if(lines.some(l=>Number(l.debit)<0||Number(l.credit)<0)){alert("Invalid line amount.");return;}
+
+  const now=new Date().toISOString();
+  const entry={
+    id:uid(),
+    reference:$("entryReference").value,
+    type:$("entryType").value,
+    date:$("entryDate").value,
+    project:$("entryProject").value.trim(),
+    branch:$("entryBranch").value.trim(),
+    sourceReference:$("sourceReference").value.trim(),
+    narration,
+    attachmentName:$("attachmentName").value.trim(),
+    vaultReference:$("vaultReference").value.trim(),
+    remarks:$("entryRemarks").value.trim(),
+    lines:lines.map(l=>({...l,debit:Number(l.debit||0),credit:Number(l.credit||0)})),
+    totalDebit:totals.debit,
+    totalCredit:totals.credit,
+    status,
+    createdBy:"Demo Accounts",
+    createdAt:now,
+    updatedAt:now,
+    history:[{action:"Created",by:"Demo Accounts",at:now}]
+  };
+  if(status==="Submitted")entry.history.push({action:"Submitted",by:"Demo Accounts",at:now});
+  journals.push(entry);
+  saveAll();
+  audit(status==="Submitted"?"Submitted":"Created",entry);
+  closeModal("entryModal");
+  renderTable();
+}
+function viewEntry(id){
+  const j=journals.find(x=>x.id===id);
+  if(!j)return;
+  activeDetailId=id;
+  const lineRows=(j.lines||[]).map(l=>{
+    const a=accountById(l.accountId);
+    return `<tr><td>${escapeHTML(a.code||"")}</td><td>${escapeHTML(a.name||"Unknown account")}</td><td>${escapeHTML(l.description||"")}</td><td class="amount">${money(l.debit)}</td><td class="amount">${money(l.credit)}</td></tr>`;
+  }).join("");
+  $("detailContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Reference</label><strong>${escapeHTML(j.reference)}</strong></div>
+      <div class="detail-item"><label>Entry Type</label><strong>${escapeHTML(j.type)}</strong></div>
+      <div class="detail-item"><label>Status</label><strong><span class="badge ${escapeHTML(j.status)}">${escapeHTML(j.status)}</span></strong></div>
+      <div class="detail-item"><label>Date</label><strong>${escapeHTML(j.date)}</strong></div>
+      <div class="detail-item"><label>Project</label><strong>${escapeHTML(j.project||"—")}</strong></div>
+      <div class="detail-item"><label>Branch</label><strong>${escapeHTML(j.branch||"—")}</strong></div>
+      <div class="detail-item"><label>Source Reference</label><strong>${escapeHTML(j.sourceReference||"—")}</strong></div>
+      <div class="detail-item"><label>Created By</label><strong>${escapeHTML(j.createdBy||"—")}</strong></div>
+      <div class="detail-item"><label>Attachment</label><strong>${escapeHTML(j.attachmentName||j.vaultReference||"—")}</strong></div>
+    </div>
+    <p><strong>Narration:</strong> ${escapeHTML(j.narration)}</p>
+    ${j.remarks?`<p><strong>Remarks:</strong> ${escapeHTML(j.remarks)}</p>`:""}
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Code</th><th>Account</th><th>Description</th><th>Debit</th><th>Credit</th></tr></thead><tbody>${lineRows}</tbody><tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="amount">${money(j.totalDebit)}</td><td class="amount">${money(j.totalCredit)}</td></tr></tfoot></table></div>
+    <h4 style="margin:24px 0 12px">Activity History</h4>
+    <div class="timeline">${(j.history||[]).slice().reverse().map(h=>`<div class="timeline-item"><strong>${escapeHTML(h.action)} — ${escapeHTML(h.by||"System")}</strong><p>${new Date(h.at).toLocaleString()} ${h.remarks?"· "+escapeHTML(h.remarks):""}</p></div>`).join("")}</div>
+  `;
+  let buttons=`<button class="btn" onclick="printEntry('${j.id}')"><i data-lucide="printer"></i> Print</button>`;
+  if(j.status==="Draft")buttons+=`<button class="btn" onclick="editEntry('${j.id}')">Edit Draft</button><button class="btn primary" onclick="submitDraft('${j.id}')">Submit</button>`;
+  if(j.status==="Submitted")buttons+=`<button class="btn danger" onclick="askAction('reject','${j.id}')">Reject</button><button class="btn primary" onclick="askAction('approve','${j.id}')">Approve</button>`;
+  if(j.status==="Approved")buttons+=`<button class="btn primary" onclick="postEntry('${j.id}')">Post Entry</button>`;
+  if(j.status==="Posted")buttons+=`<button class="btn dark" onclick="startReversal('${j.id}')">Create Reversal</button>`;
+  $("detailActions").innerHTML=buttons+`<button class="btn" onclick="closeModal('detailModal')">Close</button>`;
+  $("detailModal").classList.add("show");
+  iconRefresh();
+}
+function editEntry(id){
+  const j=journals.find(x=>x.id===id);
+  if(!j||j.status!=="Draft")return;
+  editingId=id;
+  lines=j.lines.map(l=>({...l}));
+  $("entryModalTitle").textContent="Edit Journal Draft";
+  $("entryType").value=j.type;
+  $("entryType").disabled=true;
+  $("entryDate").value=j.date;
+  $("entryReference").value=j.reference;
+  $("entryProject").value=j.project||"";
+  $("entryBranch").value=j.branch||"";
+  $("sourceReference").value=j.sourceReference||"";
+  $("entryNarration").value=j.narration;
+  $("attachmentName").value=j.attachmentName||"";
+  $("vaultReference").value=j.vaultReference||"";
+  $("entryRemarks").value=j.remarks||"";
+  renderLines();
+  closeModal("detailModal");
+  $("entryModal").classList.add("show");
+}
+function submitDraft(id){
+  const j=journals.find(x=>x.id===id);
+  if(!j||j.status!=="Draft")return;
+  j.status="Submitted";j.updatedAt=new Date().toISOString();
+  j.history.push({action:"Submitted",by:"Demo Accounts",at:j.updatedAt});
+  saveAll();audit("Submitted",j);
+  closeModal("detailModal");renderTable();viewEntry(id);
+}
+function askAction(action,id){
+  pendingAction={action,id};
+  $("remarkTitle").textContent=action==="approve"?"Approve Journal Entry":"Reject Journal Entry";
+  $("actionRemark").value="";
+  $("confirmRemark").textContent=action==="approve"?"Approve":"Reject";
+  $("confirmRemark").onclick=confirmAction;
+  closeModal("detailModal");
+  $("remarkModal").classList.add("show");
+}
+function confirmAction(){
+  if(!pendingAction)return;
+  const remark=$("actionRemark").value.trim();
+  if(!remark){alert("Remarks are required.");return;}
+  const j=journals.find(x=>x.id===pendingAction.id);
+  if(!j||j.status!=="Submitted")return;
+  const action=pendingAction.action;
+  j.status=action==="approve"?"Approved":"Rejected";
+  j.updatedAt=new Date().toISOString();
+  j.history.push({action:action==="approve"?"Approved":"Rejected",by:"Demo Approver",at:j.updatedAt,remarks:remark});
+  if(action==="reject"&&j.reversalOfId){
+    const source=journals.find(item=>item.id===j.reversalOfId);
+    if(source&&source.reversalPendingBy===j.id)delete source.reversalPendingBy;
+  }
+  saveAll();audit(j.status,j,remark);
+  closeModal("remarkModal");pendingAction=null;renderTable();viewEntry(j.id);
+}
+function postEntry(id){
+  const j=journals.find(x=>x.id===id);
+  if(!j||j.status!=="Approved")return;
+  const reversalSource=j.reversalOfId?journals.find(item=>item.id===j.reversalOfId):null;
+  if(j.reversalOfId&&(!reversalSource||reversalSource.status!=="Posted"||reversalSource.reversalPendingBy!==j.id)){
+    alert("The original journal is no longer available for reversal.");
+    return;
+  }
+  if(Math.abs(Number(j.totalDebit)-Number(j.totalCredit))>=0.005){alert("Entry is not balanced.");return;}
+  if(!confirm("Post this entry to the Financial Log? Posted entries cannot be edited or deleted."))return;
+  const now=new Date().toISOString();
+  j.status="Posted";j.postedAt=now;j.updatedAt=now;
+  j.history.push({action:"Posted",by:"Demo Accounts",at:now});
+  if(!postToFinancialLog(j)){
+    j.status="Approved";j.history.pop();delete j.postedAt;
+    return;
+  }
+  if(reversalSource){
+    reversalSource.status="Reversed";
+    reversalSource.reversedBy=j.id;
+    delete reversalSource.reversalPendingBy;
+    reversalSource.history.push({action:"Reversed by "+j.reference,by:"Demo Accounts",at:now});
+  }
+  saveAll();audit("Posted",j);
+  closeModal("detailModal");renderTable();viewEntry(id);
+}
+function startReversal(id){
+  const j=journals.find(x=>x.id===id);
+  if(!j||j.status!=="Posted")return;
+  if(j.reversedBy||j.reversalPendingBy){alert("This entry has already been reversed or has a reversal in progress.");return;}
+  closeModal("detailModal");
+  openCreate("Reversal",j);
+  // Preserve source linkage.
+  $("sourceReference").value=`Reversal of ${j.reference}`;
+  $("entryNarration").value=`Reversal of ${j.reference}: ${j.narration}`;
+  window.reversalSourceId=j.id;
+}
+function saveReversalLink(entry){
+  if(window.reversalSourceId){
+    const source=journals.find(j=>j.id===window.reversalSourceId);
+    if(source&&source.status==="Posted"&&!source.reversedBy&&!source.reversalPendingBy){
+      source.reversalPendingBy=entry.id;
+      entry.reversalOfId=source.id;
+    }
+    window.reversalSourceId=null;
+  }
+}
+
+function exportCSV(){
+  const data=[["Reference","Date","Type","Narration","Project","Debit","Credit","Status","Created By"]];
+  journals.forEach(j=>data.push([j.reference,j.date,j.type,j.narration,j.project,j.totalDebit,j.totalCredit,j.status,j.createdBy]));
+  const csv=data.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="journal-entries.csv";a.click();URL.revokeObjectURL(a.href);
+}
+
+function loadProjects(){
+  const projects=read(KEYS.projects,[]);
+  $("projectOptions").innerHTML=projects.map(p=>`<option value="${escapeHTML(p.name||p.projectName||p.title||"")}">`).join("");
+}
+
+// Save function wrapper: preserve edit support and reversal linkage.
+const originalSaveEntry=saveEntry;
+saveEntry=function(status){
+  if(editingId){
+    const old=journals.find(j=>j.id===editingId);
+    if(!old||old.status!=="Draft"){alert("Only draft entries can be edited.");return;}
+    const totals=calculateTotals();
+    if(!totals.valid){alert("Please complete a balanced journal entry.");return;}
+    const narration=$("entryNarration").value.trim();
+    if(!narration){alert("Narration is required.");return;}
+    if(!validateContra()){alert("Contra entries must use Cash in Hand and Bank Account.");return;}
+    const now=new Date().toISOString();
+    Object.assign(old,{
+      date:$("entryDate").value,
+      project:$("entryProject").value.trim(),
+      branch:$("entryBranch").value.trim(),
+      sourceReference:$("sourceReference").value.trim(),
+      narration,
+      attachmentName:$("attachmentName").value.trim(),
+      vaultReference:$("vaultReference").value.trim(),
+      remarks:$("entryRemarks").value.trim(),
+      lines:lines.map(l=>({...l,debit:Number(l.debit||0),credit:Number(l.credit||0)})),
+      totalDebit:totals.debit,totalCredit:totals.credit,updatedAt:now
+    });
+    old.history.push({action:"Edited",by:"Demo Accounts",at:now});
+    saveAll();audit("Edited",old);
+    editingId=null;closeModal("entryModal");renderTable();return;
+  }
+  const previousLastId=journals.length?journals[journals.length-1].id:null;
+  originalSaveEntry(status);
+  const latest=journals[journals.length-1];
+  if(latest&&latest.id!==previousLastId&&latest.type==="Reversal")saveReversalLink(latest);
+  saveAll();
+};
+
+seed();
+loadProjects();
+renderTable();
+iconRefresh();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor Management | EstateFlow ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--red:#F3000E;--dark:#600D07;--bg:#f7f7f8;--border:#ececec;--text:#252525;--muted:#888;--green:#16834a;--orange:#bd7600}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:22px 14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-size:18px;font-weight:800;color:var(--dark)}
+.brand-icon{width:35px;height:35px;background:var(--red);border-radius:9px;color:#fff;display:grid;place-items:center}
+.nav-label{font-size:10px;font-weight:800;color:#aaa;letter-spacing:1px;padding:15px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#626262;padding:11px 12px;border-radius:7px;margin:3px 0;font-size:13px}
+.nav a:hover,.nav a.active{background:#fff0f0;color:var(--red)}
+.nav a.active{font-weight:700;border-left:3px solid var(--red)}
+.nav i{width:17px;height:17px}
+.main{flex:1;min-width:0}
+.topbar{height:65px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.breadcrumb{color:#888;font-size:13px}.breadcrumb strong{color:#333}
+.user{display:flex;align-items:center;gap:9px;font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:#ffe5e5;color:var(--dark);display:grid;place-items:center;font-weight:800}
+.content{padding:27px 30px;max-width:1600px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}.subtitle{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:#444;padding:9px 13px;border-radius:6px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.btn:hover{border-color:#f5a4a4}.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.small{padding:6px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:9px;padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:#777}
+.stat-icon{width:34px;height:34px;border-radius:8px;background:#fff0f0;color:var(--red);display:grid;place-items:center}
+.stat-value{font-size:23px;font-weight:800;margin-top:12px}
+.stat-note{font-size:11px;color:#999;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:18px}
+.panel-head{padding:16px 19px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-weight:800;font-size:14px}
+.panel-body{padding:17px 19px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.field{height:36px;border:1px solid #e5e5e5;border-radius:6px;padding:0 10px;background:#fff;color:#444;outline:none;min-width:130px}
+.field:focus{border-color:var(--red)}.search{min-width:230px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;font-size:11px;color:#888;background:#fafafa;padding:12px 14px;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid #f1f1f1;font-size:12px}
+tbody tr:hover{background:#fffafa}
+.item-name{font-weight:700;color:#333}.subtext{font-size:10px;color:#999;margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.badge.good{background:#e8f7ee;color:#16834a}
+.badge.low{background:#fff3df;color:#b76a00}
+.badge.danger{background:#ffe8e8;color:#c62828}
+.badge.info{background:#edf2ff;color:#405bb5}
+.badge.neutral{background:#eee;color:#666}
+.icon-btn{border:1px solid var(--border);background:#fff;border-radius:5px;padding:6px;color:#666;display:grid;place-items:center}
+.empty{text-align:center;padding:35px;color:#999}
+.tabs{display:flex;gap:18px;overflow-x:auto}
+.tab{border:0;background:none;color:#888;padding:0 0 10px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--red);border-color:var(--red)}
+.modal-backdrop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:10px}
+.modal-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:16px}
+.modal-content{padding:20px}.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #e5e5e5;border-radius:6px;padding:10px;outline:none;background:#fff}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red)}
+.form-group textarea{min-height:75px;resize:vertical}
+.section-label{font-size:12px;font-weight:800;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-box{padding:12px;border:1px solid var(--border);border-radius:7px;min-width:0}
+.detail-box label{font-size:10px;color:#999;display:block;margin-bottom:6px}
+.detail-box strong{font-size:13px;overflow-wrap:anywhere}
+.rating{color:#bd7600;font-weight:800}
+.notice{padding:11px 13px;background:#fff8eb;border:1px solid #f5dfb5;border-radius:7px;color:#865500;font-size:11px;margin:12px 0;line-height:1.6}
+.toast{position:fixed;right:22px;bottom:22px;background:#252525;color:#fff;padding:12px 17px;border-radius:7px;z-index:50;display:none;font-size:12px}
+.toast.show{display:block}
+.contract-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);padding:12px;border-radius:7px;margin-bottom:8px}
+.contract-row strong{font-size:12px}.contract-row small{display:block;color:#888;margin-top:5px}
+@media(max-width:1000px){.sidebar{width:205px}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:22px 18px}}
+@media(max-width:700px){.sidebar{display:none}.topbar{padding:0 15px}.content{padding:18px 12px}.page-head{flex-direction:column}.panel-head{align-items:flex-start;flex-direction:column}.form-grid,.detail-grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:19px}}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span> EstateFlow ERP</div>
+  <div class="nav">
+    <div class="nav-label">MAIN MENU</div>
+    <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <a href="projects.html"><i data-lucide="land-plot"></i> Projects</a>
+    <div class="nav-label">PROCUREMENT</div>
+    <a class="active" href="vendor-management.html"><i data-lucide="truck"></i> Vendor Management</a>
+    <a href="item-catalog.html"><i data-lucide="package"></i> Item / BOQ Catalog</a>
+    <a href="purchase-requisition.html"><i data-lucide="clipboard-list"></i> Requisitions</a>
+    <a href="rfq-comparison.html"><i data-lucide="git-compare"></i> RFQ & Comparison</a>
+    <a href="purchase-orders.html"><i data-lucide="shopping-cart"></i> Purchase Orders</a>
+    <a href="grn.html"><i data-lucide="package-check"></i> Goods Receipt (GRN)</a>
+    <a href="vendor-invoices.html"><i data-lucide="file-text"></i> Bills & Invoices</a>
+    <a href="payment-requests.html"><i data-lucide="wallet"></i> Payment Requests</a>
+    <a href="vendor-ledger.html"><i data-lucide="book-open"></i> Vendor Ledger</a>
+    <div class="nav-label">INVENTORY</div>
+    <a href="warehouse-stores.html"><i data-lucide="warehouse"></i> Warehouse & Stores</a>
+    <a href="item-stock.html"><i data-lucide="boxes"></i> Item Stock</a>
+    <a href="stock-valuation.html"><i data-lucide="calculator"></i> Stock Valuation</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="breadcrumb">Procurement / <strong>Vendor Management</strong></div>
+  <div class="user"><span class="avatar">M</span><span>Mehedi Hasan</span></div>
+</header>
+
+<div class="content">
+  <div class="page-head">
+    <div>
+      <h1>Vendor Management</h1>
+      <div class="subtitle">Manage suppliers, contracts, tax information, bank details and vendor performance.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export</button>
+      <button class="btn primary" onclick="openVendorModal()"><i data-lucide="plus"></i> Add Vendor</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><span class="stat-label">Total Vendors</span><span class="stat-icon"><i data-lucide="users"></i></span></div><div class="stat-value" id="totalVendors">0</div><div class="stat-note">All registered suppliers</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Active Vendors</span><span class="stat-icon"><i data-lucide="check-circle"></i></span></div><div class="stat-value" id="activeVendors">0</div><div class="stat-note">Available for procurement</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Pending Verification</span><span class="stat-icon"><i data-lucide="clock"></i></span></div><div class="stat-value" id="pendingVendors">0</div><div class="stat-note">Tax or profile review needed</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">Contract Expiring</span><span class="stat-icon"><i data-lucide="file-clock"></i></span></div><div class="stat-value" id="expiringContracts">0</div><div class="stat-note">Within the next 30 days</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="vendors" onclick="switchTab('vendors')">Vendor Register</button>
+        <button class="tab" data-tab="contracts" onclick="switchTab('contracts')">Contracts</button>
+      </div>
+      <button class="btn small" id="tabAction" onclick="openVendorModal()"><i data-lucide="plus"></i> Add Vendor</button>
+    </div>
+
+    <div id="vendorsPanel">
+      <div class="panel-body">
+        <div class="filters">
+          <input class="field search" id="vendorSearch" placeholder="Search vendor, code, phone, email..." oninput="render()">
+          <select class="field" id="vendorCategory" onchange="render()">
+            <option value="">All Categories</option>
+            <option>Material Supplier</option><option>Equipment Supplier</option><option>Service Provider</option><option>Contractor</option><option>Consultant</option><option>Other</option>
+          </select>
+          <select class="field" id="vendorStatus" onchange="render()">
+            <option value="">All Status</option><option>Active</option><option>Pending Verification</option><option>Inactive</option><option>Blacklisted</option>
+          </select>
+          <select class="field" id="vendorRating" onchange="render()">
+            <option value="">All Ratings</option><option value="4">4 stars & above</option><option value="3">3 stars & above</option><option value="2">2 stars & above</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>VENDOR / CODE</th><th>CATEGORY</th><th>CONTACT PERSON</th><th>PHONE</th><th>VAT / TIN</th><th>RATING</th><th>STATUS</th><th>ACTIONS</th></tr>
+          </thead>
+          <tbody id="vendorTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="contractsPanel" style="display:none">
+      <div class="panel-body">
+        <div class="filters">
+          <input class="field search" id="contractSearch" placeholder="Search vendor or contract..." oninput="renderContracts()">
+          <select class="field" id="contractStatus" onchange="renderContracts()">
+            <option value="">All Contracts</option><option>Active</option><option>Expired</option><option>Terminated</option><option>Draft</option>
+          </select>
+          <button class="btn primary" onclick="openContractModal()"><i data-lucide="plus"></i> Add Contract</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CONTRACT REF</th><th>VENDOR</th><th>CONTRACT TYPE</th><th>START DATE</th><th>END DATE</th><th>VALUE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+          <tbody id="contractTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice">
+    Vendor records are designed to connect with future Purchase Requisitions, RFQs, Purchase Orders, GRNs, Vendor Bills and Vendor Ledger through the unique vendor ID. Tax identifiers and bank details are demo fields only.
+  </div>
+</div>
+</main>
+</div>
+
+<!-- VENDOR MODAL -->
+<div class="modal-backdrop" id="vendorModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="vendorModalTitle">Add Vendor</h3><button class="icon-btn" onclick="closeModal('vendorModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="vendorId">
+    <div class="section-label">Vendor Profile</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Vendor / Company Name *</label><input id="vName" placeholder="Company or supplier name"></div>
+      <div class="form-group"><label>Vendor Code *</label><input id="vCode" placeholder="e.g. VEN-001"></div>
+      <div class="form-group"><label>Vendor Category *</label><select id="vCategory"><option value="">Select category</option><option>Material Supplier</option><option>Equipment Supplier</option><option>Service Provider</option><option>Contractor</option><option>Consultant</option><option>Other</option></select></div>
+      <div class="form-group"><label>Business Type</label><select id="vBusinessType"><option>Company</option><option>Individual</option><option>Partnership</option><option>Proprietorship</option></select></div>
+      <div class="form-group"><label>Contact Person *</label><input id="vContact" placeholder="Contact person's name"></div>
+      <div class="form-group"><label>Designation</label><input id="vDesignation" placeholder="e.g. Sales Manager"></div>
+      <div class="form-group"><label>Phone Number *</label><input id="vPhone" placeholder="01XXXXXXXXX"></div>
+      <div class="form-group"><label>Alternative Phone</label><input id="vAltPhone" placeholder="Optional"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="vEmail" placeholder="vendor@example.com"></div>
+      <div class="form-group"><label>Website</label><input id="vWebsite" placeholder="https://example.com"></div>
+      <div class="form-group full"><label>Business Address</label><textarea id="vAddress" placeholder="Street, area, city, district"></textarea></div>
+    </div>
+
+    <div class="section-label">Tax & Compliance Information</div>
+    <div class="form-grid">
+      <div class="form-group"><label>VAT / BIN Number</label><input id="vVat" placeholder="VAT registration number"></div>
+      <div class="form-group"><label>TIN Number</label><input id="vTin" placeholder="Tax identification number"></div>
+      <div class="form-group"><label>Trade License Number</label><input id="vTradeLicense" placeholder="Trade license reference"></div>
+      <div class="form-group"><label>Tax Verification Status</label><select id="vTaxStatus"><option>Not Verified</option><option>Pending</option><option>Verified</option><option>Rejected</option></select></div>
+    </div>
+
+    <div class="section-label">Bank Information</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Bank Name</label><input id="vBank" placeholder="Bank name"></div>
+      <div class="form-group"><label>Branch Name</label><input id="vBankBranch" placeholder="Branch name"></div>
+      <div class="form-group"><label>Account Name</label><input id="vAccountName" placeholder="Account holder name"></div>
+      <div class="form-group"><label>Account Number</label><input id="vAccountNumber" placeholder="Account number"></div>
+      <div class="form-group"><label>Routing Number</label><input id="vRouting" placeholder="Optional"></div>
+      <div class="form-group"><label>Payment Method Preference</label><select id="vPaymentMethod"><option>Bank Transfer</option><option>Cheque</option><option>Cash</option><option>Mobile Financial Service</option></select></div>
+    </div>
+
+    <div class="section-label">Commercial & Performance</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Payment Terms</label><select id="vPaymentTerms"><option>Immediate</option><option>7 Days</option><option>15 Days</option><option>30 Days</option><option>45 Days</option><option>60 Days</option><option>Custom</option></select></div>
+      <div class="form-group"><label>Credit Limit (৳)</label><input type="number" id="vCreditLimit" min="0" value="0"></div>
+      <div class="form-group"><label>Vendor Rating (1–5)</label><select id="vRating"><option value="5">5 - Excellent</option><option value="4" selected>4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Below Average</option><option value="1">1 - Poor</option></select></div>
+      <div class="form-group"><label>Vendor Status</label><select id="vStatus"><option>Pending Verification</option><option>Active</option><option>Inactive</option><option>Blacklisted</option></select></div>
+      <div class="form-group full"><label>Internal Notes</label><textarea id="vNotes" placeholder="Supplier capabilities, quality, delivery history, remarks..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('vendorModal')">Cancel</button><button class="btn primary" onclick="saveVendor()">Save Vendor</button></div>
+</div>
+</div>
+
+<!-- CONTRACT MODAL -->
+<div class="modal-backdrop" id="contractModal">
+<div class="modal">
+  <div class="modal-head"><h3 id="contractModalTitle">Add Vendor Contract</h3><button class="icon-btn" onclick="closeModal('contractModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content">
+    <input type="hidden" id="contractId">
+    <div class="form-grid">
+      <div class="form-group full"><label>Vendor *</label><select id="cVendor"><option value="">Select vendor</option></select></div>
+      <div class="form-group"><label>Contract Reference *</label><input id="cRef" placeholder="e.g. CON-2026-001"></div>
+      <div class="form-group"><label>Contract Type *</label><select id="cType"><option>Supply Agreement</option><option>Service Agreement</option><option>Maintenance Agreement</option><option>Framework Agreement</option><option>Other</option></select></div>
+      <div class="form-group"><label>Start Date *</label><input type="date" id="cStart"></div>
+      <div class="form-group"><label>End Date *</label><input type="date" id="cEnd"></div>
+      <div class="form-group"><label>Contract Value (৳)</label><input type="number" id="cValue" min="0" value="0"></div>
+      <div class="form-group"><label>Status</label><select id="cStatus"><option>Draft</option><option>Active</option><option>Expired</option><option>Terminated</option></select></div>
+      <div class="form-group full"><label>Contract Terms / Description</label><textarea id="cTerms" placeholder="Delivery terms, scope, service conditions, warranty..."></textarea></div>
+      <div class="form-group full"><label>Document Reference / Vault ID</label><input id="cDocument" placeholder="Document Vault reference (demo field)"></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('contractModal')">Cancel</button><button class="btn primary" onclick="saveContract()">Save Contract</button></div>
+</div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal-backdrop" id="detailModal">
+<div class="modal">
+  <div class="modal-head"><h3>Vendor Details</h3><button class="icon-btn" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button></div>
+  <div class="modal-content" id="detailContent"></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('detailModal')">Close</button></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const VENDOR_KEY="estateERP_vendors";
+const CONTRACT_KEY="estateERP_vendorContracts";
+const $=id=>document.getElementById(id);
+const read=(key,fallback=[])=>{try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"৳"+(Number(v)||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dateText=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-GB"):"—";
+let activeTab="vendors";
+
+function vendors(){return read(VENDOR_KEY,[])}
+function contracts(){return read(CONTRACT_KEY,[])}
+function vendorId(v){return String(v.id??v._id??"")}
+function vendorName(v){return v.name||v.vendorName||v.companyName||"Unnamed Vendor"}
+function vendorCode(v){return v.code||v.vendorCode||"—"}
+function getVendor(id){return vendors().find(v=>vendorId(v)===String(id))}
+function contractVendorName(c){const v=getVendor(c.vendorId);return v?vendorName(v):"Unknown Vendor"}
+
+function statusBadge(status){
+ const cls=status==="Active"?"good":
+ status==="Pending Verification"||status==="Draft"?"low":
+ status==="Blacklisted"||status==="Terminated"?"danger":
+ status==="Expired"||status==="Inactive"?"neutral":"info";
+ return `<span class="badge ${cls}">${esc(status||"—")}</span>`;
+}
+function stars(value){
+ const n=Math.max(0,Math.min(5,Number(value)||0));
+ return `<span class="rating">${"★".repeat(n)}${"☆".repeat(5-n)}</span><span class="subtext">${n}/5</span>`;
+}
+function daysUntil(date){
+ if(!date)return Infinity;
+ const a=new Date();a.setHours(0,0,0,0);
+ const b=new Date(date+"T00:00:00");
+ return Math.ceil((b-a)/86400000);
+}
+function effectiveContractStatus(c){
+ if(c.status==="Terminated"||c.status==="Draft")return c.status;
+ if(c.endDate&&daysUntil(c.endDate)<0)return "Expired";
+ return c.status||"Active";
+}
+
+function seed(){
+ if(localStorage.getItem(VENDOR_KEY)!==null)return;
+ const demo=[
+  {id:"VEN-001",code:"VEN-001",name:"Dhaka Construction Materials Ltd.",category:"Material Supplier",businessType:"Company",contact:"Rahim Uddin",designation:"Sales Manager",phone:"01712345678",altPhone:"",email:"sales@dhakacm.example",website:"",address:"Motijheel, Dhaka",vat:"BIN-001234567",tin:"TIN-123456789",tradeLicense:"TL-DHK-001",taxStatus:"Verified",bank:"Sonali Bank",bankBranch:"Motijheel",accountName:"Dhaka Construction Materials Ltd.",accountNumber:"DEMO-001-2345",routing:"",paymentMethod:"Bank Transfer",paymentTerms:"30 Days",creditLimit:500000,rating:5,status:"Active",notes:"Primary cement and construction materials supplier."},
+  {id:"VEN-002",code:"VEN-002",name:"Modern Electrical Traders",category:"Equipment Supplier",businessType:"Proprietorship",contact:"Sabbir Hossain",designation:"Owner",phone:"01812345678",email:"info@modernet.example",address:"Nawabpur, Dhaka",vat:"",tin:"TIN-987654321",tradeLicense:"TL-DHK-002",taxStatus:"Pending",bank:"BRAC Bank",bankBranch:"Nawabpur",accountName:"Modern Electrical Traders",accountNumber:"DEMO-002-3456",paymentMethod:"Bank Transfer",paymentTerms:"15 Days",creditLimit:200000,rating:4,status:"Pending Verification",notes:"Electrical equipment and fittings."},
+  {id:"VEN-003",code:"VEN-003",name:"BuildPro Services",category:"Service Provider",businessType:"Company",contact:"Nusrat Jahan",designation:"Operations Lead",phone:"01912345678",email:"contact@buildpro.example",address:"Uttara, Dhaka",vat:"BIN-009876543",tin:"TIN-567890123",tradeLicense:"TL-DHK-003",taxStatus:"Verified",bank:"City Bank",bankBranch:"Uttara",accountName:"BuildPro Services",accountNumber:"DEMO-003-4567",paymentMethod:"Cheque",paymentTerms:"30 Days",creditLimit:300000,rating:4,status:"Active",notes:"Equipment maintenance and technical services."},
+  {id:"VEN-004",code:"VEN-004",name:"SafeWork Equipment",category:"Equipment Supplier",businessType:"Company",contact:"Tanvir Islam",designation:"Business Development",phone:"01612345678",email:"hello@safework.example",address:"Tejgaon, Dhaka",vat:"",tin:"",tradeLicense:"TL-DHK-004",taxStatus:"Not Verified",bank:"",bankBranch:"",accountName:"",accountNumber:"",paymentMethod:"Bank Transfer",paymentTerms:"Immediate",creditLimit:0,rating:3,status:"Inactive",notes:"Safety equipment supplier."}
+ ];
+ write(VENDOR_KEY,demo);
+ write(CONTRACT_KEY,[
+  {id:uid(),vendorId:"VEN-001",reference:"CON-2026-001",type:"Supply Agreement",startDate:"2026-01-01",endDate:"2027-01-01",value:1200000,status:"Active",terms:"Cement and construction material supply agreement.",documentRef:"DEMO-DOC-001"},
+  {id:uid(),vendorId:"VEN-003",reference:"CON-2026-002",type:"Service Agreement",startDate:"2026-02-01",endDate:"2026-12-20",value:250000,status:"Active",terms:"Equipment servicing and maintenance.",documentRef:"DEMO-DOC-002"}
+ ]);
+}
+
+function renderStats(){
+ const list=vendors(),cs=contracts();
+ $("totalVendors").textContent=list.length;
+ $("activeVendors").textContent=list.filter(v=>v.status==="Active").length;
+ $("pendingVendors").textContent=list.filter(v=>v.status==="Pending Verification"||v.taxStatus==="Pending"||v.taxStatus==="Not Verified").length;
+ $("expiringContracts").textContent=cs.filter(c=>effectiveContractStatus(c)==="Active"&&daysUntil(c.endDate)>=0&&daysUntil(c.endDate)<=30).length;
+}
+
+function render(){
+ renderStats();
+ const q=$("vendorSearch").value.toLowerCase().trim();
+ const category=$("vendorCategory").value;
+ const status=$("vendorStatus").value;
+ const rating=Number($("vendorRating").value)||0;
+ const list=vendors().filter(v=>{
+  const text=[vendorName(v),vendorCode(v),v.contact,v.phone,v.email,v.vat,v.tin].join(" ").toLowerCase();
+  return (!q||text.includes(q))&&(!category||v.category===category)&&(!status||v.status===status)&&(!rating||Number(v.rating)>=rating);
+ });
+ $("vendorTable").innerHTML=list.length?list.map(v=>`
+ <tr>
+  <td><div class="item-name">${esc(vendorName(v))}</div><div class="subtext">${esc(vendorCode(v))} · ${esc(v.email||"No email")}</div></td>
+  <td>${esc(v.category||"—")}</td>
+  <td>${esc(v.contact||"—")}<div class="subtext">${esc(v.designation||"")}</div></td>
+  <td>${esc(v.phone||"—")}</td>
+  <td>${esc(v.vat||"—")}<div class="subtext">TIN: ${esc(v.tin||"—")}</div></td>
+  <td>${stars(v.rating)}</td>
+  <td>${statusBadge(v.status)}</td>
+  <td><div style="display:flex;gap:5px">
+   <button class="icon-btn" title="View" onclick="viewVendor('${esc(vendorId(v))}')"><i data-lucide="eye"></i></button>
+   <button class="icon-btn" title="Edit" onclick="editVendor('${esc(vendorId(v))}')"><i data-lucide="pencil"></i></button>
+   <button class="icon-btn" title="Add Contract" onclick="openContractModal('${esc(vendorId(v))}')"><i data-lucide="file-plus"></i></button>
+  </div></td>
+ </tr>`).join(""):'<tr><td colspan="8"><div class="empty">No vendors found.</div></td></tr>';
+ renderContracts();
+ lucide.createIcons();
+}
+
+function switchTab(tab){
+ activeTab=tab;
+ ["vendors","contracts"].forEach(t=>{
+  $(t+"Panel").style.display=t===tab?"block":"none";
+  document.querySelector(`[data-tab="${t}"]`).classList.toggle("active",t===tab);
+ });
+ $("tabAction").style.display=tab==="vendors"?"inline-flex":"none";
+ lucide.createIcons();
+}
+
+const vendorFields={
+ name:"vName",code:"vCode",category:"vCategory",businessType:"vBusinessType",
+ contact:"vContact",designation:"vDesignation",phone:"vPhone",altPhone:"vAltPhone",
+ email:"vEmail",website:"vWebsite",address:"vAddress",vat:"vVat",tin:"vTin",
+ tradeLicense:"vTradeLicense",taxStatus:"vTaxStatus",bank:"vBank",
+ bankBranch:"vBankBranch",accountName:"vAccountName",accountNumber:"vAccountNumber",
+ routing:"vRouting",paymentMethod:"vPaymentMethod",paymentTerms:"vPaymentTerms",
+ creditLimit:"vCreditLimit",rating:"vRating",status:"vStatus",notes:"vNotes"
+};
+
+function openVendorModal(){
+ $("vendorModalTitle").textContent="Add Vendor";
+ $("vendorId").value="";
+ Object.values(vendorFields).forEach(id=>$(id).value="");
+ $("vBusinessType").value="Company";
+ $("vTaxStatus").value="Not Verified";
+ $("vPaymentMethod").value="Bank Transfer";
+ $("vPaymentTerms").value="30 Days";
+ $("vCreditLimit").value=0;
+ $("vRating").value=4;
+ $("vStatus").value="Pending Verification";
+ $("vendorModal").classList.add("show");
+}
+function editVendor(id){
+ const v=getVendor(id);if(!v)return;
+ $("vendorModalTitle").textContent="Edit Vendor";
+ $("vendorId").value=vendorId(v);
+ Object.entries(vendorFields).forEach(([key,field])=>$(field).value=v[key]??"");
+ $("vendorModal").classList.add("show");
+}
+function saveVendor(){
+ const id=$("vendorId").value;
+ const name=$("vName").value.trim();
+ const code=$("vCode").value.trim();
+ const category=$("vCategory").value;
+ const contact=$("vContact").value.trim();
+ const phone=$("vPhone").value.trim();
+ if(!name||!code||!category||!contact||!phone){
+  showToast("Complete all required vendor fields.");return;
+ }
+ const list=vendors();
+ if(list.some(v=>String(v.code||v.vendorCode).toLowerCase()===code.toLowerCase()&&vendorId(v)!==id)){
+  showToast("Vendor code already exists.");return;
+ }
+ const old=id?getVendor(id):null;
+ const vendor={...(old||{}),id:id||uid()};
+ Object.entries(vendorFields).forEach(([key,field])=>{
+  const value=$(field).value;
+  vendor[key]=["creditLimit","rating"].includes(key)?Number(value)||0:value.trim?.()??value;
+ });
+ vendor.updatedAt=new Date().toISOString();
+ if(old)write(VENDOR_KEY,list.map(v=>vendorId(v)===id?vendor:v));
+ else write(VENDOR_KEY,[vendor,...list]);
+ closeModal("vendorModal");render();
+ showToast(old?"Vendor updated.":"Vendor created successfully.");
+}
+
+function viewVendor(id){
+ const v=getVendor(id);if(!v)return;
+ const related=contracts().filter(c=>String(c.vendorId)===id);
+ $("detailContent").innerHTML=`
+  <div style="font-size:19px;font-weight:800">${esc(vendorName(v))}</div>
+  <div class="subtext" style="margin-bottom:15px">${esc(vendorCode(v))} · ${esc(v.category||"")}</div>
+  <div style="margin-bottom:16px">${statusBadge(v.status)} &nbsp; ${stars(v.rating)}</div>
+  <div class="section-label">Business & Contact</div>
+  <div class="detail-grid">
+   <div class="detail-box"><label>Contact Person</label><strong>${esc(v.contact||"—")}</strong></div>
+   <div class="detail-box"><label>Designation</label><strong>${esc(v.designation||"—")}</strong></div>
+   <div class="detail-box"><label>Phone</label><strong>${esc(v.phone||"—")}</strong></div>
+   <div class="detail-box"><label>Alternative Phone</label><strong>${esc(v.altPhone||"—")}</strong></div>
+   <div class="detail-box"><label>Email</label><strong>${esc(v.email||"—")}</strong></div>
+   <div class="detail-box"><label>Website</label><strong>${esc(v.website||"—")}</strong></div>
+   <div class="detail-box" style="grid-column:1/-1"><label>Address</label><strong>${esc(v.address||"—")}</strong></div>
+  </div>
+  <div class="section-label">Tax & Compliance</div>
+  <div class="detail-grid">
+   <div class="detail-box"><label>VAT / BIN</label><strong>${esc(v.vat||"—")}</strong></div>
+   <div class="detail-box"><label>TIN</label><strong>${esc(v.tin||"—")}</strong></div>
+   <div class="detail-box"><label>Trade License</label><strong>${esc(v.tradeLicense||"—")}</strong></div>
+   <div class="detail-box"><label>Tax Verification</label><strong>${esc(v.taxStatus||"—")}</strong></div>
+  </div>
+  <div class="section-label">Bank Information</div>
+  <div class="detail-grid">
+   <div class="detail-box"><label>Bank</label><strong>${esc(v.bank||"—")}</strong></div>
+   <div class="detail-box"><label>Branch</label><strong>${esc(v.bankBranch||"—")}</strong></div>
+   <div class="detail-box"><label>Account Name</label><strong>${esc(v.accountName||"—")}</strong></div>
+   <div class="detail-box"><label>Account Number</label><strong>${esc(v.accountNumber||"—")}</strong></div>
+   <div class="detail-box"><label>Routing Number</label><strong>${esc(v.routing||"—")}</strong></div>
+   <div class="detail-box"><label>Payment Method</label><strong>${esc(v.paymentMethod||"—")}</strong></div>
+  </div>
+  <div class="section-label">Commercial Information</div>
+  <div class="detail-grid">
+   <div class="detail-box"><label>Payment Terms</label><strong>${esc(v.paymentTerms||"—")}</strong></div>
+   <div class="detail-box"><label>Credit Limit</label><strong>${money(v.creditLimit)}</strong></div>
+  </div>
+  <div class="section-label">Vendor Contracts (${related.length})</div>
+  ${related.length?related.map(c=>`<div class="contract-row"><div><strong>${esc(c.reference)}</strong><small>${esc(c.type)} · ${dateText(c.startDate)} — ${dateText(c.endDate)}</small></div>${statusBadge(effectiveContractStatus(c))}</div>`).join(""):'<div class="empty">No contracts registered.</div>'}
+  <div class="section-label">Internal Notes</div><p style="font-size:12px;color:#777">${esc(v.notes||"No notes added.")}</p>`;
+ $("detailModal").classList.add("show");
+}
+
+function populateContractVendors(selected=""){
+ $("cVendor").innerHTML='<option value="">Select vendor</option>'+vendors().map(v=>`<option value="${esc(vendorId(v))}">${esc(vendorName(v))} (${esc(vendorCode(v))})</option>`).join("");
+ $("cVendor").value=selected;
+}
+function openContractModal(vendor=""){
+ $("contractModalTitle").textContent="Add Vendor Contract";
+ $("contractId").value="";
+ populateContractVendors(vendor);
+ $("cRef").value="";
+ $("cType").value="Supply Agreement";
+ $("cStart").value=today();
+ $("cEnd").value="";
+ $("cValue").value=0;
+ $("cStatus").value="Draft";
+ $("cTerms").value="";
+ $("cDocument").value="";
+ $("contractModal").classList.add("show");
+}
+function editContract(id){
+ const c=contracts().find(x=>x.id===id);if(!c)return;
+ $("contractModalTitle").textContent="Edit Vendor Contract";
+ $("contractId").value=id;
+ populateContractVendors(c.vendorId);
+ $("cRef").value=c.reference||"";
+ $("cType").value=c.type||"Supply Agreement";
+ $("cStart").value=c.startDate||"";
+ $("cEnd").value=c.endDate||"";
+ $("cValue").value=c.value||0;
+ $("cStatus").value=c.status||"Draft";
+ $("cTerms").value=c.terms||"";
+ $("cDocument").value=c.documentRef||"";
+ $("contractModal").classList.add("show");
+}
+function saveContract(){
+ const id=$("contractId").value;
+ const vendor=$("cVendor").value;
+ const reference=$("cRef").value.trim();
+ const startDate=$("cStart").value;
+ const endDate=$("cEnd").value;
+ if(!vendor||!reference||!startDate||!endDate){showToast("Vendor, reference and contract dates are required.");return}
+ if(endDate<startDate){showToast("Contract end date cannot be before start date.");return}
+ if(contracts().some(c=>c.reference.toLowerCase()===reference.toLowerCase()&&c.id!==id)){
+  showToast("Contract reference already exists.");return;
+ }
+ const record={
+  id:id||uid(),vendorId:vendor,reference,
+  type:$("cType").value,startDate,endDate,
+  value:Number($("cValue").value)||0,
+  status:$("cStatus").value,
+  terms:$("cTerms").value.trim(),
+  documentRef:$("cDocument").value.trim(),
+  updatedAt:new Date().toISOString()
+ };
+ const list=contracts();
+ if(id)write(CONTRACT_KEY,list.map(c=>c.id===id?record:c));
+ else write(CONTRACT_KEY,[record,...list]);
+ closeModal("contractModal");render();
+ showToast(id?"Contract updated.":"Contract created.");
+}
+function renderContracts(){
+ if(!$("contractTable"))return;
+ const q=$("contractSearch").value.toLowerCase().trim();
+ const status=$("contractStatus").value;
+ const list=contracts().filter(c=>{
+  const effective=effectiveContractStatus(c);
+  const text=[c.reference,c.type,contractVendorName(c)].join(" ").toLowerCase();
+  return (!q||text.includes(q))&&(!status||effective===status);
+ }).sort((a,b)=>String(a.endDate).localeCompare(String(b.endDate)));
+ $("contractTable").innerHTML=list.length?list.map(c=>`
+  <tr>
+   <td><div class="item-name">${esc(c.reference)}</div><div class="subtext">${esc(c.documentRef||"No document reference")}</div></td>
+   <td>${esc(contractVendorName(c))}</td>
+   <td>${esc(c.type)}</td>
+   <td>${dateText(c.startDate)}</td><td>${dateText(c.endDate)}</td>
+   <td>${money(c.value)}</td><td>${statusBadge(effectiveContractStatus(c))}</td>
+   <td><button class="icon-btn" title="Edit Contract" onclick="editContract('${esc(c.id)}')"><i data-lucide="pencil"></i></button></td>
+  </tr>`).join(""):'<tr><td colspan="8"><div class="empty">No contracts found.</div></td></tr>';
+ lucide.createIcons();
+}
+
+function exportCSV(){
+ const rows=[["Vendor ID","Vendor Code","Vendor Name","Category","Contact","Phone","Email","VAT/BIN","TIN","Trade License","Tax Status","Bank","Branch","Account Name","Account Number","Payment Terms","Credit Limit","Rating","Status"]];
+ vendors().forEach(v=>rows.push([
+  vendorId(v),vendorCode(v),vendorName(v),v.category,v.contact,v.phone,v.email,
+  v.vat,v.tin,v.tradeLicense,v.taxStatus,v.bank,v.bankBranch,v.accountName,
+  v.accountNumber,v.paymentTerms,v.creditLimit,v.rating,v.status
+ ]));
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="vendor-register.csv";a.click();
+ URL.revokeObjectURL(url);showToast("Vendor register exported.");
+}
+
+function closeModal(id){$(id).classList.remove("show")}
+function showToast(message){
+ const toast=$("toast");toast.textContent=message;toast.classList.add("show");
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>toast.classList.remove("show"),3000);
+}
+document.querySelectorAll(".modal-backdrop").forEach(el=>{
+ el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")});
+});
+
+function init(){
+ seed();
+ render();
+ lucide.createIcons();
+}
+init();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

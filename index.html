@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate ERP | Workspace</title>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- Login protection: must run before workspace renders -->
+<script>
+(function(){
+  const key="estateERP_authSession";
+  const session=localStorage.getItem(key);
+
+  if(!session){
+    window.location.replace("login.html");
+    return;
+  }
+
+  try{
+    const user=JSON.parse(session);
+    if(!user || user.email!=="admin@gmail.com"){
+      localStorage.removeItem(key);
+      window.location.replace("login.html");
+    }
+  }catch(error){
+    localStorage.removeItem(key);
+    window.location.replace("login.html");
+  }
+})();
+</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#FFFFFF;
+  --background:#F6F6F7;
+  --border:#E5E5E5;
+  --text:#252A34;
+  --muted:#858B96;
+  --sidebar-width:260px;
+  --navbar-height:72px;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  border-radius:0!important;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--background);
+  color:var(--text);
+  font-size:14px;
+}
+
+button,a{font-family:inherit}
+button{cursor:pointer}
+
+/* NAVBAR */
+.navbar{
+  height:var(--navbar-height);
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 25px;
+}
+
+.navbar-left{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  min-width:0;
+}
+
+.brand{
+  width:220px;
+  border-right:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.brand h2{
+  color:var(--primary);
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-.7px;
+}
+
+.brand p{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:3px;
+}
+
+.page-info h3{font-size:15px;font-weight:600}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+
+.navbar-right{
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+
+.icon-button{
+  position:relative;
+  background:transparent;
+  border:none;
+  color:#525966;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+}
+
+.icon-button svg{
+  width:19px;
+  height:19px;
+  stroke-width:1.8;
+}
+
+.notification-dot{
+  position:absolute;
+  top:1px;
+  right:1px;
+  height:7px;
+  width:7px;
+  background:var(--primary);
+  border:1px solid white;
+}
+
+.profile{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-left:1px solid var(--border);
+  padding-left:18px;
+}
+
+.avatar{
+  width:34px;
+  height:34px;
+  background:#FCEBEC;
+  color:var(--dark-red);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-weight:600;
+  font-size:13px;
+  flex-shrink:0;
+}
+
+.profile-details h4{font-size:12px;font-weight:600}
+.profile-details p{color:var(--muted);font-size:11px;margin-top:3px}
+
+.logout-button{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 11px;
+  background:white;
+  border:1px solid var(--border);
+  color:#555;
+  font-size:12px;
+  font-weight:600;
+}
+
+.logout-button:hover{
+  border-color:var(--primary);
+  color:var(--primary);
+}
+
+.logout-button svg{width:16px;height:16px}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-width);
+  position:fixed;
+  top:var(--navbar-height);
+  bottom:0;
+  left:0;
+  z-index:90;
+  background:var(--white);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  transition:transform .25s ease;
+}
+
+.sidebar-content{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:16px 12px;
+}
+
+.sidebar-content::-webkit-scrollbar{width:4px}
+.sidebar-content::-webkit-scrollbar-thumb{background:#DADCE0}
+
+.dashboard-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  text-decoration:none;
+  color:#525B69;
+  font-weight:500;
+  margin-bottom:20px;
+  border-left:3px solid transparent;
+}
+
+.dashboard-link:hover{background:#F8F8F8}
+.dashboard-link.active{
+  background:#FFF1F1;
+  color:var(--primary);
+  border-left-color:var(--primary);
+}
+
+.sidebar svg{
+  width:17px;
+  height:17px;
+  stroke-width:1.8;
+  flex-shrink:0;
+}
+
+.menu-label{
+  font-size:10px;
+  color:#A0A4AD;
+  font-weight:700;
+  letter-spacing:1px;
+  padding:10px 13px;
+}
+
+.menu-group{margin-bottom:3px}
+
+.menu-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 13px;
+  color:#424B59;
+  cursor:pointer;
+  list-style:none;
+  font-weight:500;
+  font-size:13px;
+}
+
+.menu-heading::-webkit-details-marker{display:none}
+.menu-heading:hover{background:#F7F7F8;color:var(--primary)}
+
+.menu-heading .arrow{
+  margin-left:auto;
+  width:14px;
+  height:14px;
+  color:#A0A4AD;
+  transition:transform .2s;
+}
+
+details[open] .arrow{transform:rotate(180deg)}
+
+.submenu{
+  margin:3px 0 9px 21px;
+  padding-left:12px;
+  border-left:1px solid #E7E7E7;
+}
+
+.submenu a{
+  display:flex;
+  align-items:center;
+  padding:10px 12px;
+  margin:2px 0;
+  color:#737B89;
+  text-decoration:none;
+  font-size:12px;
+  border-left:2px solid transparent;
+}
+
+.submenu a:hover{color:var(--primary);background:#FFF5F5}
+.submenu a.active{
+  color:var(--primary);
+  background:#FFF1F1;
+  border-left-color:var(--primary);
+  font-weight:600;
+}
+
+/* SIDEBAR USER */
+.sidebar-user{
+  border-top:1px solid var(--border);
+  padding:15px 14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.user-info{flex:1;min-width:0}
+.user-info h4{font-size:12px;font-weight:600}
+.user-info p{font-size:10px;color:var(--muted);margin-top:4px}
+
+.sidebar-user button{
+  border:none;
+  background:transparent;
+  color:var(--muted);
+}
+
+/* MAIN CONTENT */
+.main-content{
+  margin-left:var(--sidebar-width);
+  padding:105px 30px 35px;
+  min-height:100vh;
+  min-width:0;
+}
+
+.breadcrumb{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:18px;
+}
+
+.breadcrumb svg{width:13px;height:13px}
+
+.content-heading h1{
+  font-size:23px;
+  font-weight:600;
+  letter-spacing:-.5px;
+}
+
+.content-heading p{
+  margin-top:7px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.welcome-section{
+  margin-top:30px;
+  padding:30px;
+  background:white;
+  border:1px solid var(--border);
+}
+
+.welcome-section h2{
+  font-size:17px;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+.welcome-section p{
+  color:#737B89;
+  line-height:1.7;
+  max-width:650px;
+  font-size:13px;
+}
+
+/* MOBILE */
+.mobile-toggle{
+  display:none;
+  border:none;
+  background:transparent;
+  color:var(--text);
+}
+
+.mobile-toggle svg{width:21px;height:21px}
+
+.sidebar-overlay{display:none}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.show{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .brand{width:auto;border:none}
+  .page-info{display:none}
+  .mobile-toggle{display:flex}
+  .navbar-left{gap:12px}
+  .sidebar-overlay.show{
+    display:block;
+    position:fixed;
+    inset:var(--navbar-height) 0 0;
+    background:#0005;
+    z-index:80;
+  }
+}
+
+@media(max-width:550px){
+  .navbar{padding:0 14px}
+  .brand h2{font-size:18px}
+  .brand p{display:none}
+  .profile-details{display:none}
+  .navbar-right{gap:10px}
+  .profile{padding-left:10px}
+  .logout-button span{display:none}
+  .logout-button{padding:8px}
+  .main-content{padding:100px 16px 25px}
+  .welcome-section{padding:20px}
+}
+</style>
+
+<link rel="stylesheet" href="modules/sidebar.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+  <div class="navbar-left">
+
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle sidebar">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <div class="brand">
+      <h2>ESTATE ERP</h2>
+      <p>Company Workspace</p>
+    </div>
+
+    <div class="page-info">
+      <h3 id="pageTitle">Dashboard</h3>
+      <p>Company Workspace</p>
+    </div>
+
+  </div>
+
+  <div class="navbar-right">
+
+    <button class="icon-button" title="Search" aria-label="Search">
+      <i data-lucide="search"></i>
+    </button>
+
+    <button class="icon-button" title="Notifications" aria-label="Notifications">
+      <i data-lucide="bell"></i>
+      <span class="notification-dot"></span>
+    </button>
+
+    <div class="profile">
+      <div class="avatar" id="navbarAvatar">M</div>
+      <div class="profile-details">
+        <h4 id="navbarName">Mehedi Hasan</h4>
+        <p id="navbarRole">Super Admin</p>
+      </div>
+    </div>
+
+    <button class="logout-button" id="logoutButton" title="Logout">
+      <i data-lucide="log-out"></i>
+      <span>Logout</span>
+    </button>
+
+  </div>
+
+</header>
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-content">
+
+    <a href="modules/dashboard.html" class="dashboard-link active">
+      <i data-lucide="layout-dashboard"></i>
+      Dashboard
+    </a>
+
+    <div class="menu-label">WORKSPACE</div>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="users"></i>
+        HRMS
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/hrms.html">Overview</a>
+        <a href="modules/hrms.html?page=employees">Employees</a>
+        <a href="modules/attendance.html">Attendance</a>
+        <a href="modules/leave.html">Leave Management</a>
+        <a href="modules/payroll.html">Payroll</a>
+        <a href="modules/recruitment.html">Recruitment</a>
+        <a href="modules/onboarding.html">Onboarding</a>
+        <a href="modules/performance.html">Performance & KPI</a>
+        <a href="modules/employee-self-service.html">Employee Self Service</a>
+        <a href="modules/petty-cash-voucher.html">Petty Cash Voucher</a>
+        <a href="modules/hrms.html?page=meetings">Meeting Rooms</a>
+        <a href="modules/chat-notice.html">Chat & Notices</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="contact-round"></i>
+        CRM
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/crm.html">Overview</a>
+        <a href="modules/crm.html?page=leads">Lead Management</a>
+        <a href="modules/crm.html?page=customers">Customers</a>
+        <a href="modules/followups.html">Follow-ups</a>
+        <a href="modules/communication-log.html">Communication Log</a>
+        <a href="modules/lead-scoring.html">Lead Scoring</a>
+        <a href="modules/crm-analytics.html">CRM Analytics</a>
+        <a href="modules/quotation-offer.html">Quotations & Offers</a>
+        <a href="modules/booking.html">Reservations</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="scale"></i>
+        Legal
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/legal-verification.html">Legal Verification</a>
+        <a href="modules/document-checklist.html">Document Checklist</a>
+        <a href="modules/approvals.html">Approvals</a>
+        <a href="modules/risk-management.html">Risk Management</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="shopping-cart"></i>
+        Procurement
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/procurement.html">Overview</a>
+        <a href="modules/procurement.html?page=vendors">Vendor Management</a>
+        <a href="modules/procurement.html?page=catalog">Item / BOQ Catalog</a>
+        <a href="modules/procurement.html?page=requisitions">Purchase Requisitions</a>
+        <a href="modules/procurement.html?page=rfq">RFQ & Comparison</a>
+        <a href="modules/procurement.html?page=orders">Purchase Orders</a>
+        <a href="modules/procurement.html?page=grn">Goods Receipt</a>
+        <a href="modules/procurement.html?page=invoices">Vendor Invoices</a>
+        <a href="modules/procurement.html?page=payments">Payment Requests</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="wallet"></i>
+        Accounting
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/accounting.html">Overview</a>
+        <a href="modules/accounting.html?page=journals">Journal Entries</a>
+        <a href="modules/accounting.html?page=payables">Accounts Payable</a>
+        <a href="modules/accounting.html?page=receivables">Accounts Receivable</a>
+        <a href="modules/accounting.html?page=ledger">Financial Log</a>
+        <a href="modules/accounting.html?page=costing">Project Costing</a>
+        <a href="modules/accounting.html?page=budget">Budget vs Actual</a>
+        <a href="modules/accounting.html?page=statements">Financial Statements</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="building-2"></i>
+        Projects
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/projects.html">Overview</a>
+        <a href="modules/projects.html?page=project-list">Project Setup</a>
+        <a href="modules/projects.html?page=milestones">Milestone Planning</a>
+        <a href="modules/projects.html?page=tasks">Tasks & Work Orders</a>
+        <a href="modules/projects.html?page=contractors">Contractors</a>
+        <a href="modules/projects.html?page=site-updates">Daily Site Updates</a>
+        <a href="modules/projects.html?page=risks">Issues & Risks</a>
+        <a href="modules/projects.html?page=boq">BOQ Tracking</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="boxes"></i>
+        Inventory
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/warehouse-stores.html">Warehouse & Stores</a>
+        <a href="modules/item-stock.html">Item Stock</a>
+        <a href="modules/material-issue.html">Material Issue Note</a>
+        <a href="modules/stock-valuation.html">Stock Valuation</a>
+        <a href="modules/asset-management.html">Asset Management</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="handshake"></i>
+        Sales
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/unit-booking.html">Unit Booking</a>
+        <a href="modules/unit-inventory.html">Unit Inventory</a>
+      </div>
+    </details>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="chart-no-axes-combined"></i>
+        Analytics
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/analytics.html">Overview</a>
+        <a href="modules/analytics.html?page=finance">Finance Analytics</a>
+        <a href="modules/analytics.html?page=sales">Sales Analytics</a>
+        <a href="modules/analytics.html?page=projects">Project Analytics</a>
+        <a href="modules/analytics.html?page=reports">Custom Reports</a>
+      </div>
+    </details>
+
+    <div class="menu-label">SYSTEM</div>
+
+    <details class="menu-group">
+      <summary class="menu-heading">
+        <i data-lucide="settings"></i>
+        Settings
+        <i data-lucide="chevron-down" class="arrow"></i>
+      </summary>
+      <div class="submenu">
+        <a href="modules/settings.html?page=users">User Management</a>
+        <a href="modules/settings.html?page=roles">Roles & Permissions</a>
+        <a href="modules/settings.html?page=branches">Company & Branches</a>
+        <a href="modules/settings.html?page=workflow">Approval Workflows</a>
+        <a href="modules/settings.html?page=audit">Audit Trail</a>
+      </div>
+    </details>
+
+  </div>
+
+  <div class="sidebar-user">
+    <div class="avatar" id="sidebarAvatar">M</div>
+    <div class="user-info">
+      <h4 id="sidebarName">Mehedi Hasan</h4>
+      <p id="sidebarRole">Super Admin</p>
+    </div>
+    <button id="sidebarLogout" title="Logout" aria-label="Logout">
+      <i data-lucide="log-out"></i>
+    </button>
+  </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<main class="main-content">
+
+  <div class="breadcrumb">
+    <span>Workspace</span>
+    <i data-lucide="chevron-right"></i>
+    <span>Dashboard</span>
+  </div>
+
+  <div class="content-heading">
+    <h1>Welcome to Estate ERP</h1>
+    <p>
+      Manage your real estate business operations from one centralized workspace.
+    </p>
+  </div>
+
+  <section class="welcome-section">
+    <h2>Company Workspace</h2>
+    <p>
+      Select a module from the navigation panel to manage
+      employees, customers, projects, finances, inventory
+      and other business operations.
+    </p>
+  </section>
+
+</main>
+
+<script src="modules/sidebar.js"></script>
+
+<script>
+(function(){
+
+  const AUTH_KEY="estateERP_authSession";
+
+  function getSession(){
+    try{
+      return JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+    }catch(error){
+      return null;
+    }
+  }
+
+  const session=getSession();
+
+  if(!session){
+    window.location.replace("login.html");
+    return;
+  }
+
+  const name=session.name||"Administrator";
+  const role=session.role||"Admin";
+  const initial=name.trim().charAt(0).toUpperCase()||"A";
+
+  document.getElementById("navbarName").textContent=name;
+  document.getElementById("navbarRole").textContent=role;
+  document.getElementById("navbarAvatar").textContent=initial;
+
+  document.getElementById("sidebarName").textContent=name;
+  document.getElementById("sidebarRole").textContent=role;
+  document.getElementById("sidebarAvatar").textContent=initial;
+
+  function logout(){
+    if(!confirm("Are you sure you want to logout?"))return;
+
+    localStorage.removeItem(AUTH_KEY);
+    window.location.replace("login.html");
+  }
+
+  document.getElementById("logoutButton").addEventListener("click",logout);
+  document.getElementById("sidebarLogout").addEventListener("click",logout);
+
+  const sidebar=document.getElementById("sidebar");
+  const overlay=document.getElementById("sidebarOverlay");
+  const toggle=document.getElementById("mobileToggle");
+
+  function toggleSidebar(){
+    sidebar.classList.toggle("show");
+    overlay.classList.toggle("show");
+  }
+
+  toggle.addEventListener("click",function(event){
+    event.stopPropagation();
+    toggleSidebar();
+  });
+
+  overlay.addEventListener("click",function(){
+    sidebar.classList.remove("show");
+    overlay.classList.remove("show");
+  });
+
+  // Keep only one sidebar menu open at a time.
+  const menuGroups=document.querySelectorAll(".menu-group");
+
+  menuGroups.forEach(group=>{
+    group.addEventListener("toggle",function(){
+      if(group.open){
+        menuGroups.forEach(other=>{
+          if(other!==group)other.open=false;
+        });
+      }
+    });
+  });
+
+  // Highlight the clicked navigation link.
+  document.querySelectorAll(".submenu a").forEach(link=>{
+    link.addEventListener("click",function(){
+      document.querySelectorAll(".submenu a").forEach(a=>{
+        a.classList.remove("active");
+      });
+      this.classList.add("active");
+
+      if(window.innerWidth<=900){
+        sidebar.classList.remove("show");
+        overlay.classList.remove("show");
+      }
+    });
+  });
+
+  if(window.lucide)lucide.createIcons();
+
+})();
+</script>
+
+</body>
+</html>

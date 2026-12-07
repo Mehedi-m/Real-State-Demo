@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Site Updates | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --red:#F3000E;--dark:#600D07;--white:#fff;
+  --text:#292929;--muted:#777;--border:#e8e8e8;
+  --bg:#f7f7f8;--green:#16834a;--orange:#a66b08;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{max-width:1500px;margin:auto;padding:26px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:7px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:19px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:10px}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;background:#fff0f0;color:var(--red);border-radius:8px;display:grid;place-items:center}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.panel-head h2{font-size:16px;margin:0}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#555}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{min-height:80px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+.section-title{font-size:14px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:10px;margin:22px 0 14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;background:#fafafa;color:#777;font-size:11px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eee;color:#666}
+.badge.low,.badge.completed{background:#e5f5ec;color:var(--green)}
+.badge.medium,.badge.pending{background:#fff4d9;color:var(--orange)}
+.badge.high,.badge.critical{background:#ffe9e9;color:var(--red)}
+.primary-cell strong{display:block;font-size:13px;margin-bottom:4px}
+.primary-cell small{color:var(--muted)}
+.actions{display:flex;gap:5px}
+.icon-btn{width:29px;height:29px;border:1px solid var(--border);border-radius:6px;background:#fff;display:grid;place-items:center;color:#555}
+.icon-btn:hover{color:var(--red);border-color:#ffb9bc}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(900px,100%);max-height:93vh;overflow:auto;background:#fff;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h2{font-size:18px;margin:0}
+.close{border:0;background:none;font-size:24px;color:#777}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.row-list{display:flex;flex-direction:column;gap:9px}
+.dynamic-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}
+.dynamic-row input,.dynamic-row select{width:100%;padding:9px;border:1px solid var(--border);border-radius:6px;font-size:12px}
+.remove-row{border:1px solid var(--border);background:#fff;border-radius:6px;height:36px;width:36px;color:var(--red)}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.photo-card{position:relative;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.photo-card img{width:100%;height:105px;object-fit:cover;display:block}
+.photo-card button{position:absolute;top:5px;right:5px;background:#fff;border:0;border-radius:50%;width:25px;height:25px;color:var(--red)}
+.photo-name{font-size:10px;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.help{font-size:11px;color:var(--muted);line-height:1.5}
+.notice{padding:11px 13px;background:#fff7e8;border:1px solid #f4e0b6;border-radius:7px;color:#765315;font-size:12px;line-height:1.5}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:17px 0}
+.detail-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.detail-item strong{font-size:13px;line-height:1.5}
+.detail-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.detail-photos img{width:100%;height:140px;object-fit:cover;border-radius:7px;border:1px solid var(--border)}
+.hidden{display:none!important}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){
+ .page{padding:14px}h1{font-size:21px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}
+ .form-grid,.filters,.detail-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}.panel{padding:13px}.dynamic-row{grid-template-columns:1fr 1fr}
+ .dynamic-row .remove-row{grid-column:2;justify-self:end}
+ .photo-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+<header class="header">
+  <div>
+    <h1>Daily Site Updates</h1>
+    <div class="subtitle">Daily construction progress, labour, weather, materials and site issues.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" onclick="exportCSV()"><i data-lucide="download"></i> Export CSV</button>
+    <button class="btn primary" onclick="openForm()"><i data-lucide="plus"></i> New Site Update</button>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-top">Total Reports <span class="stat-icon"><i data-lucide="clipboard-list"></i></span></div>
+    <strong id="totalReports">0</strong><small>All recorded updates</small>
+  </div>
+  <div class="stat">
+    <div class="stat-top">Today's Reports <span class="stat-icon"><i data-lucide="calendar-check"></i></span></div>
+    <strong id="todayReports">0</strong><small>Reports submitted today</small>
+  </div>
+  <div class="stat">
+    <div class="stat-top">Total Labour <span class="stat-icon"><i data-lucide="hard-hat"></i></span></div>
+    <strong id="totalLabour">0</strong><small>Labour count in today's reports</small>
+  </div>
+  <div class="stat">
+    <div class="stat-top">Open Site Issues <span class="stat-icon"><i data-lucide="alert-triangle"></i></span></div>
+    <strong id="openIssues">0</strong><small>Issues recorded in reports</small>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Site Update Register</h2>
+    <span class="subtitle" id="recordCount">0 records</span>
+  </div>
+  <div class="filters">
+    <div class="field"><label>Search</label><input id="search" placeholder="Report, project, work order..." oninput="render()"></div>
+    <div class="field"><label>Project</label><select id="projectFilter" onchange="render()"><option value="">All Projects</option></select></div>
+    <div class="field"><label>Weather</label><select id="weatherFilter" onchange="render()"><option value="">All Weather</option><option>Sunny</option><option>Cloudy</option><option>Rainy</option><option>Stormy</option><option>Windy</option><option>Foggy</option></select></div>
+    <div class="field"><label>Report Date</label><input id="dateFilter" type="date" onchange="render()"></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Report</th><th>Project / Tower</th><th>Work / Milestone</th><th>Date</th><th>Weather</th><th>Labour</th><th>Issues</th><th>Photos</th><th>Actions</th></tr></thead>
+      <tbody id="reportTable"></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+<div class="modal">
+  <div class="modal-head">
+    <h2 id="modalTitle">New Daily Site Update</h2>
+    <button class="close" onclick="closeModal()">&times;</button>
+  </div>
+  <div id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const KEY={
+  updates:"estateERP_dailySiteUpdates",
+  projects:"estateERP_projects",
+  milestones:"estateERP_milestones",
+  workOrders:"estateERP_workOrders",
+  contractors:"estateERP_contractors",
+  materials:"estateERP_inventoryItems",
+  issues:"estateERP_siteIssues",
+  audit:"estateERP_auditTrail"
+};
+let editingId=null;
+let selectedPhotos=[];
+
+function read(key,fallback=[]){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function list(key){const x=read(key,[]);return Array.isArray(x)?x:[]}
+function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function uid(prefix="DSU"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function esc(v=""){
+  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function projectName(p){return p?(p.name||p.projectName||p.title||"Unnamed Project"):"—"}
+function projectId(p){return String(p.id??p._id??p.projectId??"")}
+function date(v){if(!v)return "—";const d=new Date(v+"T00:00:00");return isNaN(d)?v:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}
+function iconRefresh(){if(window.lucide)lucide.createIcons()}
+function audit(action,record,description){
+  const logs=list(KEY.audit);
+  logs.unshift({
+    id:uid("AUD"),module:"Daily Site Updates",action,
+    recordId:record.id,reference:record.reference,
+    description,createdAt:new Date().toISOString(),createdBy:"Demo User"
+  });
+  write(KEY.audit,logs);
+}
+function projects(){return list(KEY.projects)}
+function updates(){return list(KEY.updates)}
+function getProject(id){return projects().find(p=>projectId(p)===String(id))}
+function workOrders(){return list(KEY.workOrders)}
+function milestones(){return list(KEY.milestones)}
+
+function init(){
+  refreshProjectFilter();
+  render();
+  iconRefresh();
+}
+function refreshProjectFilter(){
+  const el=document.getElementById("projectFilter");
+  const old=el.value;
+  el.innerHTML='<option value="">All Projects</option>'+projects().map(p=>
+    `<option value="${esc(projectId(p))}">${esc(projectName(p))}</option>`
+  ).join("");
+  el.value=old;
+}
+function renderStats(){
+  const all=updates();
+  const todayRows=all.filter(x=>x.reportDate===today());
+  document.getElementById("totalReports").textContent=all.length;
+  document.getElementById("todayReports").textContent=todayRows.length;
+  document.getElementById("totalLabour").textContent=todayRows.reduce((sum,x)=>sum+Number(x.labourTotal||0),0);
+  document.getElementById("openIssues").textContent=all.reduce((sum,x)=>sum+(x.issues||[]).filter(i=>i.status!=="Resolved").length,0);
+}
+function render(){
+  renderStats();
+  const q=document.getElementById("search").value.toLowerCase().trim();
+  const p=document.getElementById("projectFilter").value;
+  const weather=document.getElementById("weatherFilter").value;
+  const dateValue=document.getElementById("dateFilter").value;
+  const rows=updates().filter(x=>{
+    const hay=[x.reference,x.projectName,x.tower,x.workOrderReference,x.milestoneName,x.supervisor].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(!p||String(x.projectId)===p)&&(!weather||x.weather===weather)&&(!dateValue||x.reportDate===dateValue);
+  }).sort((a,b)=>(b.reportDate||"").localeCompare(a.reportDate||""));
+  document.getElementById("recordCount").textContent=rows.length+" records";
+  const tbody=document.getElementById("reportTable");
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="9"><div class="empty">No site updates found. Create your first daily report.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=rows.map(x=>`
+    <tr>
+      <td class="primary-cell"><strong>${esc(x.reference)}</strong><small>${esc(x.supervisor||"Site Team")}</small></td>
+      <td>${esc(x.projectName)}<br><small>${esc(x.tower||"No tower selected")}</small></td>
+      <td>${esc(x.workOrderReference||x.milestoneName||"General Site Update")}</td>
+      <td>${date(x.reportDate)}</td>
+      <td>${esc(x.weather||"—")}</td>
+      <td><strong>${Number(x.labourTotal||0)}</strong></td>
+      <td><span class="badge ${x.issues?.length?"high":"low"}">${(x.issues||[]).length}</span></td>
+      <td>${(x.photos||[]).length} photos</td>
+      <td><div class="actions">
+        <button class="icon-btn" title="View" onclick="viewUpdate('${x.id}')"><i data-lucide="eye"></i></button>
+        <button class="icon-btn" title="Edit" onclick="openForm('${x.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" title="Delete" onclick="deleteUpdate('${x.id}')"><i data-lucide="trash-2"></i></button>
+      </div></td>
+    </tr>
+  `).join("");
+  iconRefresh();
+}
+function showModal(title,html){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modalBackdrop").classList.add("show");
+  iconRefresh();
+}
+function closeModal(){
+  document.getElementById("modalBackdrop").classList.remove("show");
+  selectedPhotos=[];
+  editingId=null;
+}
+
+function projectOptions(selected=""){
+  return '<option value="">Select Project</option>'+projects().map(p=>{
+    const id=projectId(p);
+    return `<option value="${esc(id)}" ${id===String(selected)?"selected":""}>${esc(projectName(p))}</option>`;
+  }).join("");
+}
+function getProjectTowers(p){
+  return Array.isArray(p?.towers)?p.towers:[];
+}
+function getProjectPhases(p){
+  return Array.isArray(p?.phases)?p.phases:[];
+}
+function workOrderId(w){return String(w.id??w._id??w.workOrderId??"")}
+function workOrderTitle(w){return w.reference||w.workOrderNumber||w.woNumber||w.title||w.taskName||workOrderId(w)}
+function milestoneId(m){return String(m.id??m._id??m.milestoneId??"")}
+function milestoneTitle(m){return m.name||m.title||m.milestoneName||milestoneId(m)}
+
+function openForm(id=""){
+  const old=updates().find(x=>x.id===id)||{};
+  editingId=id||null;
+  selectedPhotos=(old.photos||[]).map(p=>({...p}));
+  showModal(id?"Edit Daily Site Update":"New Daily Site Update",`
+  <form id="updateForm">
+    <div class="section-title">1. Site Report Information</div>
+    <div class="form-grid">
+      <div class="field"><label>Report Reference</label><input name="reference" value="${esc(old.reference||"DSU-"+new Date().getFullYear()+"-"+String(updates().length+1).padStart(4,"0"))}" required></div>
+      <div class="field"><label>Report Date *</label><input name="reportDate" type="date" value="${esc(old.reportDate||today())}" required></div>
+      <div class="field"><label>Project *</label><select name="projectId" id="formProject" required>${projectOptions(old.projectId||"")}</select></div>
+      <div class="field"><label>Tower / Block</label><select name="tower" id="formTower"><option value="">Select Tower / Block</option></select></div>
+      <div class="field"><label>Milestone</label><select name="milestoneId" id="formMilestone"><option value="">Select Milestone</option></select></div>
+      <div class="field"><label>Work Order</label><select name="workOrderId" id="formWorkOrder"><option value="">Select Work Order</option></select></div>
+      <div class="field"><label>Reported Work Progress (%)</label><input name="workProgress" id="workProgress" type="number" min="0" max="100" step="1" value="${esc(old.workProgress??0)}"><div class="help">Updates the linked work order and milestone progress.</div></div>
+      <div class="field"><label>Site Supervisor / Reporter</label><input name="supervisor" value="${esc(old.supervisor||"")}" placeholder="Name of reporter"></div>
+      <div class="field"><label>Weather Condition *</label><select name="weather" required>
+        ${["Sunny","Cloudy","Rainy","Stormy","Windy","Foggy"].map(x=>`<option ${old.weather===x?"selected":""}>${x}</option>`).join("")}
+      </select></div>
+      <div class="field full"><label>General Site Condition</label><textarea name="siteCondition" placeholder="Describe the overall condition of the site...">${esc(old.siteCondition||"")}</textarea></div>
+    </div>
+
+    <div class="section-title">2. Labour Count</div>
+    <div class="form-grid">
+      ${["Engineers","Supervisors","Masons","Helpers","Electricians","Plumbers","Carpenters","Other Workers"].map((x,i)=>`
+        <div class="field"><label>${x}</label><input class="labour-input" type="number" min="0" step="1" name="labour_${i}" value="${esc(old.labour?.[x]??0)}"></div>
+      `).join("")}
+      <div class="field"><label>Total Labour</label><input id="labourTotal" readonly value="${Number(old.labourTotal||0)}"></div>
+    </div>
+
+    <div class="section-title">3. Materials Used</div>
+    <div class="row-list" id="materialsList"></div>
+    <button type="button" class="btn" style="margin-top:10px" onclick="addMaterialRow()"><i data-lucide="plus"></i> Add Material</button>
+    <p class="help">Record materials consumed at the site. This form records the report only; it does not automatically deduct stock.</p>
+
+    <div class="section-title">4. Site Issues</div>
+    <div class="field"><label>Issue Description</label><textarea name="issueDescription" placeholder="Describe safety, delay, shortage, quality or other site issues...">${esc(old.issueDescription||"")}</textarea></div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Severity</label><select name="issueSeverity">${["Low","Medium","High","Critical"].map(x=>`<option ${old.issueSeverity===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label>Action Owner</label><input name="issueOwner" value="${esc(old.issueOwner||"")}" placeholder="Responsible person"></div>
+      <div class="field"><label>Issue Status</label><select name="issueStatus">${["Open","In Progress","Resolved"].map(x=>`<option ${old.issueStatus===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label>Target Resolution Date</label><input name="issueDueDate" type="date" value="${esc(old.issueDueDate||"")}"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Action Taken / Required</label><textarea name="actionRequired">${esc(old.actionRequired||"")}</textarea></div>
+
+    <div class="section-title">5. Site Photos</div>
+    <div class="field">
+      <label>Upload Photos</label>
+      <input id="photoInput" type="file" accept="image/*" multiple>
+      <div class="help">Maximum 4 photos per report. Images are resized and compressed before browser storage.</div>
+    </div>
+    <div id="photoPreview" class="photo-grid"></div>
+
+    <div class="section-title">6. Additional Remarks</div>
+    <div class="field"><label>Remarks</label><textarea name="remarks">${esc(old.remarks||"")}</textarea></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn primary">Save Site Update</button>
+    </div>
+  </form>
+  `);
+
+  const form=document.getElementById("updateForm");
+  const projectEl=document.getElementById("formProject");
+  const towerEl=document.getElementById("formTower");
+  const milestoneEl=document.getElementById("formMilestone");
+  const woEl=document.getElementById("formWorkOrder");
+
+  function refreshProjectFields(){
+    const p=getProject(projectEl.value);
+    const towers=getProjectTowers(p);
+    towerEl.innerHTML='<option value="">Select Tower / Block</option>'+towers.map(t=>{
+      const name=typeof t==="string"?t:(t.name||t.title||t.code||"");
+      return `<option ${name===old.tower?"selected":""}>${esc(name)}</option>`;
+    }).join("");
+
+    const ms=milestones().filter(m=>String(m.projectId??m.project??m.projectID??"")===projectEl.value);
+    milestoneEl.innerHTML='<option value="">Select Milestone</option>'+ms.map(m=>
+      `<option value="${esc(milestoneId(m))}" ${milestoneId(m)===String(old.milestoneId||"")?"selected":""}>${esc(milestoneTitle(m))}</option>`
+    ).join("");
+
+    const wos=workOrders().filter(w=>{
+      const wp=String(w.projectId??w.project?.id??w.project??"");
+      return !wp||wp===projectEl.value;
+    });
+    woEl.innerHTML='<option value="">Select Work Order</option>'+wos.map(w=>
+      `<option value="${esc(workOrderId(w))}" ${workOrderId(w)===String(old.workOrderId||"")?"selected":""}>${esc(workOrderTitle(w))}</option>`
+    ).join("");
+  }
+  projectEl.addEventListener("change",refreshProjectFields);
+  refreshProjectFields();
+  woEl.addEventListener("change",()=>{
+    const linked=workOrders().find(item=>workOrderId(item)===woEl.value);
+    if(linked){
+      document.getElementById("workProgress").value=Number(linked.progress)||0;
+      if(linked.milestoneId&&[...milestoneEl.options].some(option=>option.value===String(linked.milestoneId)))milestoneEl.value=String(linked.milestoneId);
+    }
+  });
+  if(!old.workProgress&&woEl.value){
+    const linked=workOrders().find(item=>workOrderId(item)===woEl.value);
+    if(linked)document.getElementById("workProgress").value=Number(linked.progress)||0;
+  }
+
+  const updateLabour=()=>{
+    let total=0;
+    document.querySelectorAll(".labour-input").forEach(el=>total+=Math.max(0,Number(el.value)||0));
+    document.getElementById("labourTotal").value=total;
+  };
+  document.querySelectorAll(".labour-input").forEach(el=>el.addEventListener("input",updateLabour));
+  updateLabour();
+
+  (old.materialsUsed||[]).forEach(addMaterialRow);
+  if(!(old.materialsUsed||[]).length)addMaterialRow();
+
+  document.getElementById("photoInput").addEventListener("change",handlePhotoUpload);
+  renderPhotoPreview();
+
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(form).entries());
+    if(!data.projectId)return alert("Please select a project.");
+    const reportedProgress=Number(data.workProgress);
+    if(!Number.isFinite(reportedProgress)||reportedProgress<0||reportedProgress>100)return alert("Enter work progress between 0 and 100.");
+    const project=getProject(data.projectId);
+    const labour={};
+    ["Engineers","Supervisors","Masons","Helpers","Electricians","Plumbers","Carpenters","Other Workers"].forEach((x,i)=>{
+      labour[x]=Number(data["labour_"+i])||0;
+    });
+    const labourTotal=Object.values(labour).reduce((a,b)=>a+b,0);
+    const materialsUsed=collectMaterials();
+    const description=data.issueDescription.trim();
+    const issues=old.issues||[];
+    if(description){
+      const issue={
+        id:issues[0]?.id||uid("ISS"),
+        description,
+        severity:data.issueSeverity,
+        owner:data.issueOwner,
+        status:data.issueStatus,
+        dueDate:data.issueDueDate,
+        actionRequired:data.actionRequired,
+        createdAt:issues[0]?.createdAt||new Date().toISOString()
+      };
+      if(issues.length)issues[0]=issue;else issues.push(issue);
+    }else{
+      issues.splice(0,1);
+    }
+
+    const tower=towerEl.value;
+    const milestone=milestones().find(m=>milestoneId(m)===data.milestoneId);
+    const wo=workOrders().find(w=>workOrderId(w)===data.workOrderId);
+    const record={
+      ...old,
+      id:old.id||uid("DSU"),
+      reference:data.reference.trim(),
+      reportDate:data.reportDate,
+      projectId:data.projectId,
+      projectName:projectName(project),
+      tower,
+      milestoneId:data.milestoneId,
+      milestoneName:milestone?milestoneTitle(milestone):"",
+      workOrderId:data.workOrderId,
+      workOrderReference:wo?workOrderTitle(wo):"",
+      workProgress:reportedProgress,
+      supervisor:data.supervisor,
+      weather:data.weather,
+      siteCondition:data.siteCondition,
+      labour,labourTotal,
+      materialsUsed,issues,
+      issueDescription:description,
+      issueSeverity:data.issueSeverity,
+      issueOwner:data.issueOwner,
+      issueStatus:data.issueStatus,
+      issueDueDate:data.issueDueDate,
+      actionRequired:data.actionRequired,
+      photos:selectedPhotos,
+      remarks:data.remarks,
+      updatedAt:new Date().toISOString(),
+      createdAt:old.createdAt||new Date().toISOString()
+    };
+    const all=updates();
+    const duplicate=all.find(x=>x.reference.toLowerCase()===record.reference.toLowerCase()&&x.id!==record.id);
+    if(duplicate)return alert("This report reference already exists.");
+    if(old.id)all[all.findIndex(x=>x.id===old.id)]=record;else all.unshift(record);
+    try{
+      write(KEY.updates,all);
+      syncLinkedWorkflow(record);
+      audit(old.id?"Updated":"Created",record,`Daily site report ${record.reference} ${old.id?"updated":"created"}`);
+    }catch(err){
+      alert("Unable to save this report. Browser storage may be full. Try reducing the number or size of photos.");
+      return;
+    }
+    closeModal();render();
+  };
+}
+
+function syncLinkedWorkflow(report){
+  if(report.workOrderId){
+    const all=workOrders();
+    const index=all.findIndex(item=>workOrderId(item)===String(report.workOrderId));
+    if(index>=0){
+      const progress=Math.max(0,Math.min(100,Number(report.workProgress)||0));
+      all[index].progress=progress;
+      all[index].status=progress>=100?"Submitted":progress>0?"In Progress":(all[index].engineerId||all[index].contractorId?"Assigned":"Open");
+      all[index].lastSiteUpdateId=report.id;
+      all[index].updatedAt=new Date().toISOString();
+      write(KEY.workOrders,all);
+
+      if(report.milestoneId){
+        const milestonesList=milestones();
+        const milestoneIndex=milestonesList.findIndex(item=>milestoneId(item)===String(report.milestoneId));
+        if(milestoneIndex>=0){
+          const linked=all.filter(item=>String(item.milestoneId)===String(report.milestoneId));
+          const average=linked.length?Math.round(linked.reduce((sum,item)=>sum+Math.max(0,Math.min(100,Number(item.progress)||0)),0)/linked.length):progress;
+          const milestone=milestonesList[milestoneIndex];
+          milestone.progress=average;
+          if(milestone.status!=="Completed"){
+            milestone.status=average>=100?"Ready for Approval":average>0?"In Progress":"Planned";
+            if(average<100)milestone.approvals={engineer:null,pm:null,management:null};
+          }
+          milestone.updatedAt=new Date().toISOString();
+          write(KEY.milestones,milestonesList);
+        }
+      }
+    }
+  }
+
+  const issueList=list("estateERP_issuesRisks");
+  let linkedIssue=issueList.find(item=>item.sourceRecordId===report.id);
+  if(report.issueDescription){
+    const detail=(report.issues||[]).find(item=>item.description===report.issueDescription)||{};
+    const severity=report.issueSeverity||detail.severity||"Medium";
+    const rating={Low:2,Medium:3,High:4,Critical:5}[severity]||3;
+    const now=new Date().toISOString();
+    if(!linkedIssue){
+      linkedIssue=issueList.find(item=>item.id===detail.id);
+    }
+    const record={
+      ...(linkedIssue||{}),
+      id:linkedIssue?.id||detail.id||uid("IR"),
+      reference:linkedIssue?.reference||"IR-"+new Date().getFullYear()+"-"+String(issueList.length+1).padStart(4,"0"),
+      type:"Issue",
+      title:report.issueDescription,
+      category:linkedIssue?.category||"Delay",
+      identifiedDate:report.reportDate,
+      projectId:report.projectId,
+      projectName:report.projectName,
+      tower:report.tower,
+      milestoneId:report.milestoneId,
+      milestoneName:report.milestoneName,
+      workOrderId:report.workOrderId,
+      workOrderReference:report.workOrderReference,
+      contractorId:linkedIssue?.contractorId||"",
+      contractorName:linkedIssue?.contractorName||"",
+      description:report.issueDescription,
+      probability:linkedIssue?.probability||rating,
+      impact:linkedIssue?.impact||rating,
+      riskScore:(linkedIssue?.probability||rating)*(linkedIssue?.impact||rating),
+      severity,
+      riskResponse:linkedIssue?.riskResponse||"Mitigate",
+      escalated:linkedIssue?.escalated||false,
+      mitigation:report.actionRequired||linkedIssue?.mitigation||"",
+      actionOwner:report.issueOwner||linkedIssue?.actionOwner||report.supervisor||"Site Team",
+      ownerDepartment:linkedIssue?.ownerDepartment||"Project Site",
+      dueDate:report.issueDueDate||"",
+      status:report.issueStatus||"Open",
+      correctiveAction:report.actionRequired||"",
+      resolutionNotes:linkedIssue?.resolutionNotes||"",
+      source:"Daily Site Update",
+      sourceRecordId:report.id,
+      history:linkedIssue?.history||[],
+      createdAt:linkedIssue?.createdAt||now,
+      updatedAt:now
+    };
+    if(linkedIssue){
+      issueList[issueList.indexOf(linkedIssue)]=record;
+    }else{
+      issueList.unshift(record);
+    }
+  }else if(linkedIssue){
+    linkedIssue.status="Resolved";
+    linkedIssue.resolutionNotes="Resolved when the linked daily site update was edited.";
+    linkedIssue.updatedAt=new Date().toISOString();
+  }
+  write("estateERP_issuesRisks",issueList);
+}
+
+function addMaterialRow(item={}){
+  const container=document.getElementById("materialsList");
+  if(!container)return;
+  const div=document.createElement("div");
+  div.className="dynamic-row";
+  div.innerHTML=`
+    <input class="material-name" placeholder="Material name" value="${esc(item.name||"")}">
+    <input class="material-qty" type="number" min="0" step=".001" placeholder="Quantity" value="${esc(item.quantity??"")}">
+    <input class="material-unit" placeholder="Unit" value="${esc(item.unit||"")}">
+    <button type="button" class="remove-row" title="Remove" onclick="this.parentElement.remove()"><i data-lucide="x"></i></button>
+  `;
+  container.appendChild(div);
+  iconRefresh();
+}
+function collectMaterials(){
+  return [...document.querySelectorAll("#materialsList .dynamic-row")].map(row=>({
+    name:row.querySelector(".material-name").value.trim(),
+    quantity:Number(row.querySelector(".material-qty").value)||0,
+    unit:row.querySelector(".material-unit").value.trim()
+  })).filter(x=>x.name);
+}
+
+async function handlePhotoUpload(e){
+  const files=[...e.target.files];
+  const remaining=4-selectedPhotos.length;
+  if(files.length>remaining)alert("Maximum 4 photos are allowed per report. Only the first available slots will be used.");
+  for(const file of files.slice(0,remaining)){
+    if(!file.type.startsWith("image/"))continue;
+    try{
+      const data=await compressImage(file);
+      selectedPhotos.push({id:uid("IMG"),name:file.name,data});
+    }catch(err){alert("Could not process "+file.name);}
+  }
+  renderPhotoPreview();
+  e.target.value="";
+}
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=reject;
+      img.onload=()=>{
+        const max=1100;
+        const scale=Math.min(1,max/Math.max(img.width,img.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.round(img.width*scale);
+        canvas.height=Math.round(img.height*scale);
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",.65));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPhotoPreview(){
+  const el=document.getElementById("photoPreview");if(!el)return;
+  el.innerHTML=selectedPhotos.map(p=>`
+    <div class="photo-card">
+      <img src="${p.data}" alt="${esc(p.name)}">
+      <button type="button" onclick="removePhoto('${p.id}')">&times;</button>
+      <div class="photo-name">${esc(p.name)}</div>
+    </div>
+  `).join("");
+}
+function removePhoto(id){
+  selectedPhotos=selectedPhotos.filter(p=>p.id!==id);
+  renderPhotoPreview();
+}
+
+function viewUpdate(id){
+  const x=updates().find(r=>r.id===id);if(!x)return;
+  const materials=(x.materialsUsed||[]).map(m=>`
+    <tr><td>${esc(m.name)}</td><td>${Number(m.quantity)}</td><td>${esc(m.unit)}</td></tr>
+  `).join("");
+  const labour=Object.entries(x.labour||{}).map(([k,v])=>detail(k,v)).join("");
+  const issues=(x.issues||[]).map(i=>`
+    <div class="notice" style="margin-top:10px">
+      <strong>${esc(i.severity)} — ${esc(i.status)}</strong><br>
+      ${esc(i.description)}<br>
+      Action owner: ${esc(i.owner||"—")}<br>
+      Required action: ${esc(i.actionRequired||"—")}<br>
+      Target date: ${date(i.dueDate)}
+    </div>
+  `).join("")||'<p class="help">No issues recorded.</p>';
+  const photos=(x.photos||[]).map(p=>`<img src="${p.data}" alt="${esc(p.name)}">`).join("");
+  showModal("Site Report: "+x.reference,`
+    <div class="detail-grid">
+      ${detail("Project",x.projectName)}
+      ${detail("Tower / Block",x.tower)}
+      ${detail("Report Date",date(x.reportDate))}
+      ${detail("Milestone",x.milestoneName)}
+      ${detail("Work Order",x.workOrderReference)}
+      ${detail("Reporter",x.supervisor)}
+      ${detail("Weather",x.weather)}
+      ${detail("Total Labour",x.labourTotal)}
+      ${detail("Photos",`${(x.photos||[]).length} uploaded`)}
+    </div>
+    <div class="section-title">Site Condition</div><p>${esc(x.siteCondition||"—")}</p>
+    <div class="section-title">Labour Count</div>
+    <div class="detail-grid">${labour}</div>
+    <div class="section-title">Materials Used</div>
+    <div class="table-wrap"><table><thead><tr><th>Material</th><th>Quantity</th><th>Unit</th></tr></thead><tbody>${materials||'<tr><td colspan="3">No materials recorded.</td></tr>'}</tbody></table></div>
+    <div class="section-title">Site Issues</div>${issues}
+    <div class="section-title">Site Photos</div>
+    <div class="detail-photos">${photos||'<p class="help">No photos uploaded.</p>'}</div>
+    <div class="section-title">Additional Remarks</div><p>${esc(x.remarks||"—")}</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="printUpdate('${x.id}')"><i data-lucide="printer"></i> Print</button>
+      <button class="btn primary" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+function detail(label,value){
+  return `<div class="detail-item"><label>${esc(label)}</label><strong>${esc(value??"—")}</strong></div>`;
+}
+function deleteUpdate(id){
+  const x=updates().find(r=>r.id===id);if(!x)return;
+  if(!confirm(`Delete site report ${x.reference}?`))return;
+  write(KEY.updates,updates().filter(r=>r.id!==id));
+  const issues=list("estateERP_issuesRisks");
+  const linked=issues.find(item=>item.sourceRecordId===id);
+  if(linked){
+    linked.status="Resolved";
+    linked.resolutionNotes="Source daily site update was deleted.";
+    linked.updatedAt=new Date().toISOString();
+    write("estateERP_issuesRisks",issues);
+  }
+  audit("Deleted",x,`Daily site report ${x.reference} deleted`);
+  render();
+}
+
+function printUpdate(id){
+  const x=updates().find(r=>r.id===id);if(!x)return;
+  const w=window.open("","_blank");
+  if(!w)return alert("Please allow pop-ups to print the report.");
+  const photos=(x.photos||[]).map(p=>`<img src="${p.data}" style="width:180px;height:130px;object-fit:cover;margin:5px">`).join("");
+  const labour=Object.entries(x.labour||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("");
+  const material=(x.materialsUsed||[]).map(m=>`<tr><td>${esc(m.name)}</td><td>${m.quantity}</td><td>${esc(m.unit)}</td></tr>`).join("");
+  w.document.write(`
+    <html><head><title>${esc(x.reference)}</title><style>
+    body{font-family:Arial;padding:25px;color:#222}h1{font-size:22px}
+    h2{font-size:15px;margin-top:24px;border-bottom:1px solid #ddd;padding-bottom:7px}
+    table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #ddd;text-align:left;font-size:12px}
+    .meta{line-height:1.8;font-size:13px}
+    </style>  </head><body>
+    <h1>Daily Site Update — ${esc(x.reference)}</h1>
+    <div class="meta">Project: ${esc(x.projectName)} | Tower: ${esc(x.tower||"—")}<br>
+    Date: ${esc(x.reportDate)} | Weather: ${esc(x.weather)}<br>
+    Reporter: ${esc(x.supervisor||"—")} | Labour: ${x.labourTotal}</div>
+    <h2>Site Condition</h2><p>${esc(x.siteCondition||"—")}</p>
+    <h2>Labour Count</h2><table>${labour}</table>
+    <h2>Materials Used</h2><table><tr><th>Material</th><th>Quantity</th><th>Unit</th></tr>${material}</table>
+    <h2>Issues</h2><p>${esc(x.issueDescription||"No issues recorded")}</p>
+    <p>Severity: ${esc(x.issueSeverity||"—")} | Owner: ${esc(x.issueOwner||"—")} | Status: ${esc(x.issueStatus||"—")}</p>
+    <p>Action: ${esc(x.actionRequired||"—")}</p>
+    <h2>Site Photos</h2>${photos}
+    <h2>Remarks</h2><p>${esc(x.remarks||"—")}</p>
+    <script>window.onload=()=>window.print();<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+function exportCSV(){
+  const rows=updates();
+  if(!rows.length)return alert("No site reports to export.");
+  const headers=["Reference","Date","Project","Tower","Milestone","Work Order","Supervisor","Weather","Labour Total","Materials Used","Issue Description","Issue Severity","Issue Owner","Issue Status","Remarks","Photo Count"];
+  const data=rows.map(x=>[
+    x.reference,x.reportDate,x.projectName,x.tower,x.milestoneName,x.workOrderReference,x.supervisor,x.weather,x.labourTotal,
+    (x.materialsUsed||[]).map(m=>`${m.name}: ${m.quantity} ${m.unit}`).join("; "),
+    x.issueDescription,x.issueSeverity,x.issueOwner,x.issueStatus,x.remarks,(x.photos||[]).length
+  ]);
+  const csv=[headers,...data].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="daily-site-updates.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("modalBackdrop").addEventListener("click",e=>{
+  if(e.target.id==="modalBackdrop")closeModal();
+});
+init();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>

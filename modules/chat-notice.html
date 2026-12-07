@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat & Notice | Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#fff;
+  --bg:#F6F6F7;
+  --border:#E5E5E5;
+  --text:#252A34;
+  --muted:#858B96;
+  --sidebar-width:260px;
+  --navbar-height:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,textarea,select{font:inherit}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+button{border:0}
+.navbar{height:var(--navbar-height);background:#fff;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.navbar-left{display:flex;align-items:center;gap:20px}
+.navbar-right{display:flex;align-items:center;gap:22px}
+.brand{width:220px;border-right:1px solid var(--border)}
+.brand h2{font-size:21px;color:var(--primary);font-weight:700;letter-spacing:-.7px}
+.brand p{font-size:11px;color:var(--muted);margin-top:3px}
+.page-info h3{font-size:15px;font-weight:600}
+.page-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.icon-button{position:relative;background:transparent;border:none;color:#525966;display:flex;align-items:center;justify-content:center;padding:5px}
+.icon-button svg{width:19px;height:19px;stroke-width:1.8}
+.notification-dot{position:absolute;top:1px;right:1px;height:7px;width:7px;background:var(--primary);border:1px solid white}
+.profile{display:flex;align-items:center;gap:10px;border-left:1px solid var(--border);padding-left:18px}
+.navbar .avatar{width:34px;height:34px;background:#FCEBEC;color:var(--dark-red);display:flex;justify-content:center;align-items:center;font-weight:600;font-size:13px;border-radius:0}
+.profile-details h4{font-size:12px;font-weight:600}
+.profile-details p{color:var(--muted);font-size:11px;margin-top:3px}
+.profile-chevron{width:15px;color:var(--muted)}
+.mobile-toggle{display:none;border:none;background:transparent;color:var(--text);padding:5px}
+.mobile-toggle svg{width:21px;height:21px}
+.sidebar{position:fixed;top:var(--navbar-height);left:0;bottom:0;width:var(--sidebar-width);background:#fff;border-right:1px solid var(--border);z-index:90;display:flex;flex-direction:column}
+.sidebar-content{padding:22px 14px;overflow-y:auto;flex:1}
+.nav-label{font-size:10px;font-weight:700;color:#A0A5AE;letter-spacing:1px;padding:13px 12px 9px}
+.nav-link{height:42px;display:flex;align-items:center;gap:12px;padding:0 12px;color:#626976;font-size:13px;margin-bottom:4px;border-left:3px solid transparent}
+.nav-link svg{width:17px;height:17px}
+.nav-link:hover,.nav-link.active{background:#FFF1F1;color:var(--primary);border-left-color:var(--primary);font-weight:600}
+.sidebar-user{border-top:1px solid var(--border);padding:15px;display:flex;align-items:center;gap:10px}
+.sidebar-user small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.main-content{margin-left:var(--sidebar-width);padding:105px 30px 35px;min-height:100vh}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:18px}
+.breadcrumb svg{width:13px}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:24px}
+.heading h1{font-size:24px;letter-spacing:-.5px}
+.heading p{margin-top:7px;color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;background:var(--primary);color:white;font-size:12px;font-weight:600}
+.btn:hover{background:var(--dark-red)}
+.btn svg{width:15px;height:15px}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:#f7f7f7;color:var(--primary)}
+.btn-dark{background:var(--dark-red)}
+.btn-danger{background:#fff;color:var(--primary);border:1px solid #F5C6C8}
+.btn-sm{padding:7px 10px;font-size:11px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{padding:13px 18px;background:none;color:var(--muted);font-weight:600;font-size:13px;border-bottom:2px solid transparent}
+.tab.active{color:var(--primary);border-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:#fff;border:1px solid var(--border)}
+.card-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-head h3{font-size:14px}
+.card-head p{font-size:11px;color:var(--muted);margin-top:4px}
+.chat-layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:590px}
+.contacts-panel{border-right:1px solid var(--border);min-width:0}
+.panel-title{padding:17px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.panel-title h3{font-size:14px}
+.count{background:#FCE8E9;color:var(--primary);padding:3px 7px;font-size:10px;font-weight:700}
+.search-wrap{padding:13px;border-bottom:1px solid var(--border);position:relative}
+.search-wrap svg{position:absolute;left:25px;top:25px;width:15px;color:var(--muted)}
+.search-wrap input{width:100%;padding:10px 10px 10px 34px;border:1px solid var(--border);outline:none;font-size:12px}
+.search-wrap input:focus,input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.contact-list{max-height:490px;overflow-y:auto}
+.contact{width:100%;background:#fff;display:flex;gap:11px;padding:14px;text-align:left;border-bottom:1px solid #F0F0F0;align-items:center}
+.contact:hover,.contact.active{background:#FFF5F5}
+.contact .avatar{flex-shrink:0;width:39px;height:39px;font-size:12px}
+.contact-info{min-width:0;flex:1}
+.contact-info strong{font-size:12px;display:block}
+.contact-info p{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-meta{text-align:right;flex-shrink:0}
+.contact-meta small{font-size:10px;color:var(--muted)}
+.unread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;background:var(--primary);color:#fff;font-size:9px;margin-top:6px;border-radius:20px}
+.chat-window{display:flex;flex-direction:column;min-width:0}
+.chat-header{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+.chat-header .avatar{width:40px;height:40px}
+.chat-header strong{font-size:13px}
+.chat-header small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.chat-messages{padding:20px;flex:1;min-height:350px;max-height:430px;overflow-y:auto;background:#FAFAFA;display:flex;flex-direction:column;gap:13px}
+.date-divider{text-align:center;color:var(--muted);font-size:10px;margin:4px 0 8px}
+.message{max-width:75%;display:flex;flex-direction:column;gap:5px;align-self:flex-start}
+.message.mine{align-self:flex-end}
+.bubble{padding:11px 13px;background:#fff;border:1px solid var(--border);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.message.mine .bubble{background:var(--dark-red);color:#fff;border-color:var(--dark-red)}
+.message-time{font-size:9px;color:var(--muted);padding:0 3px}
+.message.mine .message-time{text-align:right}
+.chat-compose{padding:14px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end}
+.chat-compose textarea{flex:1;resize:none;min-height:42px;max-height:100px;border:1px solid var(--border);padding:12px;outline:none;font-size:12px}
+.chat-compose button{height:42px;width:45px;display:grid;place-items:center;background:var(--primary);color:#fff}
+.chat-compose button svg{width:17px}
+.empty-state{display:grid;place-items:center;text-align:center;min-height:300px;color:var(--muted);padding:30px}
+.empty-state svg{width:38px;height:38px;margin-bottom:12px;color:#C6C9CE}
+.empty-state strong{color:var(--text);font-size:13px;margin-bottom:6px}
+.notice-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:17px}
+.notice-toolbar input,.notice-toolbar select{height:39px;border:1px solid var(--border);background:#fff;padding:0 11px;outline:none;font-size:12px}
+.notice-toolbar input{flex:1;min-width:180px}
+.notice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.notice-card{background:#fff;border:1px solid var(--border);padding:18px;position:relative}
+.notice-card.pinned{border-left:3px solid var(--primary)}
+.notice-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}
+.pill{font-size:9px;font-weight:700;padding:5px 8px;background:#F1F1F2;color:#626976;text-transform:uppercase;letter-spacing:.3px}
+.pill.urgent{background:#FCE8E9;color:var(--primary)}
+.pill.high{background:#FFF1E6;color:#A84B00}
+.pill.published{background:#EAF7EF;color:#24834B}
+.pill.draft{background:#F1F1F2;color:#777}
+.pill.archived{background:#ECEEF1;color:#6B7280}
+.notice-card h3{font-size:14px;line-height:1.5;margin-bottom:8px}
+.notice-card .body{font-size:12px;line-height:1.7;color:#69717D;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:15px;padding-top:12px;border-top:1px solid #F0F0F0;color:var(--muted);font-size:10px}
+.notice-meta span{display:flex;align-items:center;gap:5px}
+.notice-meta svg{width:12px;height:12px}
+.notice-actions{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+.notice-actions button{padding:6px 9px;border:1px solid var(--border);background:#fff;font-size:10px;color:#59616D}
+.notice-actions button:hover{border-color:var(--primary);color:var(--primary)}
+.notice-actions button.delete{color:var(--primary)}
+.notice-empty{grid-column:1/-1}
+.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:15px}
+.modal-head button{background:none;color:var(--muted)}
+.modal-body{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:600;color:#505762}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid var(--border);outline:none;font-size:12px;background:#fff}
+.form-group textarea{min-height:110px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--dark-red);color:#fff;padding:12px 18px;font-size:12px;z-index:300;display:none}
+.toast.show{display:block}
+@media(max-width:1000px){
+ .chat-layout{grid-template-columns:250px minmax(0,1fr)}
+ .main-content{padding-left:20px;padding-right:20px}
+}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.show{transform:translateX(0)}
+ .main-content{margin-left:0;padding:95px 14px 25px}
+ .mobile-toggle{display:flex}
+ .navbar-left{gap:12px}
+ .brand{width:auto;border:0}
+ .page-info{display:none}
+ .chat-layout{grid-template-columns:1fr}
+ .contacts-panel{border-right:0;border-bottom:1px solid var(--border)}
+ .contact-list{display:flex;overflow-x:auto;max-height:none}
+ .contact{min-width:190px;border-right:1px solid var(--border);border-bottom:0}
+ .chat-messages{min-height:300px}
+ .notice-grid{grid-template-columns:1fr}
+ .heading{align-items:flex-start}
+}
+@media(max-width:550px){
+ .navbar{padding:0 14px}
+ .brand h2{font-size:18px}
+ .brand p,.profile-details,.profile-chevron{display:none}
+ .navbar-right{gap:13px}
+}
+@media(max-width:480px){
+ .form-grid{grid-template-columns:1fr}
+ .form-group.full{grid-column:auto}
+ .heading{flex-direction:column}
+ .heading h1{font-size:21px}
+ .tabs .tab{padding:12px 13px;font-size:12px}
+ .message{max-width:88%}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="navbar-left">
+    <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+    <div class="brand"><h2>ESTATE ERP</h2><p>Company Workspace</p></div>
+    <div class="page-info"><h3>Chat &amp; Notices</h3><p>Company Workspace</p></div>
+  </div>
+  <div class="navbar-right">
+    <button class="icon-button" title="Search"><i data-lucide="search"></i></button>
+    <button class="icon-button" title="Notifications"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+    <div class="profile">
+      <div class="avatar">M</div>
+      <div class="profile-details"><h4>Mehedi Hasan</h4><p>Super Admin</p></div>
+      <i data-lucide="chevron-down" class="profile-chevron"></i>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-content">
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link" href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+    <div class="nav-label">HUMAN RESOURCES</div>
+    <a class="nav-link" href="hrms.html"><i data-lucide="users"></i> Employee Master</a>
+    <a class="nav-link" href="attendance.html"><i data-lucide="calendar-check"></i> Attendance</a>
+    <a class="nav-link" href="employee-details.html"><i data-lucide="user-round"></i> Employee Details</a>
+    <a class="nav-link" href="hrms.html?page=self-service"><i data-lucide="user-check"></i> Employee Self Service</a>
+    <a class="nav-link" href="hrms.html?page=meetings"><i data-lucide="calendar-days"></i> Meeting Rooms</a>
+    <a class="nav-link active" href="chat-notice.html"><i data-lucide="messages-square"></i> Communication</a>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">MH</div>
+    <div><strong>Mehedi Hasan</strong><small>Administrator</small></div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><span>HRMS</span><i data-lucide="chevron-right"></i><span>Communication</span></div>
+
+  <div class="heading">
+    <div><h1>Communication</h1><p>Stay connected with your team and keep up with company announcements.</p></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="chat" onclick="switchTab('chat')"><i data-lucide="message-circle" style="width:14px;vertical-align:middle"></i> Chat</button>
+    <button class="tab" data-tab="notices" onclick="switchTab('notices')"><i data-lucide="megaphone" style="width:14px;vertical-align:middle"></i> Notices & Announcements <span id="noticeTabCount"></span></button>
+  </div>
+
+  <!-- CHAT SECTION -->
+  <section class="tab-content active" id="chat">
+    <div class="card">
+      <div class="chat-layout">
+        <div class="contacts-panel">
+          <div class="panel-title"><h3>Messages</h3><span class="count" id="totalUnread">0 unread</span></div>
+          <div class="search-wrap"><i data-lucide="search"></i><input id="contactSearch" placeholder="Search people..." oninput="renderContacts()"></div>
+          <div class="contact-list" id="contactList"></div>
+        </div>
+        <div class="chat-window" id="chatWindow">
+          <div class="empty-state"><div><i data-lucide="messages-square"></i><strong>Select a conversation</strong><p>Choose a colleague to start messaging.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTICES SECTION -->
+  <section class="tab-content" id="notices">
+    <div class="card" style="padding:18px;margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h3 style="font-size:14px">Company Notices</h3><p style="font-size:11px;color:var(--muted);margin-top:5px">Important updates, announcements and internal communication.</p></div>
+        <button class="btn" onclick="openNoticeModal()"><i data-lucide="plus"></i> Create Notice</button>
+      </div>
+    </div>
+    <div class="notice-toolbar">
+      <input id="noticeSearch" placeholder="Search notices..." oninput="renderNotices()">
+      <select id="noticeCategory" onchange="renderNotices()">
+        <option value="">All Categories</option><option>General</option><option>HR</option><option>Policy</option><option>Event</option><option>Holiday</option><option>Maintenance</option><option>Emergency</option>
+      </select>
+      <select id="noticeStatus" onchange="renderNotices()">
+        <option value="Published">Published</option><option value="All">All Status</option><option value="Draft">Draft</option><option value="Archived">Archived</option>
+      </select>
+      <select id="noticePriority" onchange="renderNotices()">
+        <option value="">All Priorities</option><option>Urgent</option><option>High</option><option>Normal</option>
+      </select>
+    </div>
+    <div class="notice-grid" id="noticeGrid"></div>
+  </section>
+</main>
+
+<!-- NOTICE MODAL -->
+<div class="modal-backdrop" id="noticeModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="noticeModalTitle">Create Notice</h3><button onclick="closeNoticeModal()"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <form id="noticeForm">
+        <input type="hidden" id="noticeId">
+        <div class="form-grid">
+          <div class="form-group full"><label>Notice Title *</label><input id="nTitle" required maxlength="120" placeholder="Enter notice title"></div>
+          <div class="form-group"><label>Category *</label><select id="nCategory" required><option>General</option><option>HR</option><option>Policy</option><option>Event</option><option>Holiday</option><option>Maintenance</option><option>Emergency</option></select></div>
+          <div class="form-group"><label>Priority *</label><select id="nPriority" required><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+          <div class="form-group"><label>Audience *</label><select id="nAudience" required><option>All Employees</option><option>HR</option><option>Accounts</option><option>Sales</option><option>Project</option><option>Procurement</option><option>Administration</option><option>Managers</option></select></div>
+          <div class="form-group"><label>Publish Date *</label><input type="date" id="nPublishDate" required></div>
+          <div class="form-group"><label>Expiry Date</label><input type="date" id="nExpiryDate"></div>
+          <div class="form-group"><label>Attachment (optional)</label><input type="file" id="nAttachment"></div>
+          <div class="form-group full"><label>Notice Details *</label><textarea id="nBody" required placeholder="Write your announcement..."></textarea></div>
+          <div class="form-group full"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="nPinned" style="width:auto"> Pin this notice</label></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeNoticeModal()">Cancel</button><button type="button" class="btn btn-outline" onclick="saveNotice('Draft')">Save Draft</button><button type="submit" class="btn">Publish Notice</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE={
+  contacts:"estateERP_chatContacts",
+  messages:"estateERP_chatMessages",
+  notices:"estateERP_notices"
+};
+const CURRENT_USER="EMP-001";
+let activeContact=null;
+let editingNoticeId=null;
+
+function readStore(key,fallback=[]){
+  try{const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:fallback}
+  catch{return fallback}
+}
+function writeStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function uid(prefix){return prefix+"-"+Date.now()+"-"+Math.random().toString(16).slice(2,7)}
+function escapeHTML(value=""){
+  return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+}
+function initials(name=""){return name.split(" ").map(part=>part[0]).join("").slice(0,2).toUpperCase()}
+function timeLabel(date){
+  const d=new Date(date);
+  if(Number.isNaN(d.getTime()))return "";
+  return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+function showToast(message){
+  const toast=document.getElementById("toast");
+  toast.textContent=message;toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),2400);
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("show")}
+function switchTab(tab){
+  document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
+  document.querySelectorAll(".tab-content").forEach(el=>el.classList.toggle("active",el.id===tab));
+  if(tab==="notices")renderNotices();
+}
+
+/* ================= CHAT DATA ================= */
+function seedContacts(){
+  let contacts=readStore(STORAGE.contacts,[]);
+  if(!contacts.length){
+    contacts=[
+      {id:"EMP-002",name:"Rahim Ahmed",department:"Project"},
+      {id:"EMP-003",name:"Nusrat Jahan",department:"HR"},
+      {id:"EMP-004",name:"Sabbir Hossain",department:"Accounts"},
+      {id:"EMP-005",name:"Tanvir Islam",department:"Sales"},
+      {id:"EMP-006",name:"Farzana Akter",department:"Procurement"}
+    ];
+    writeStore(STORAGE.contacts,contacts);
+  }
+  return contacts;
+}
+function seedMessages(){
+  let messages=readStore(STORAGE.messages,[]);
+  if(!messages.length){
+    const now=Date.now();
+    messages=[
+      {id:uid("MSG"),from:"EMP-002",to:CURRENT_USER,text:"Hi Mehedi, the project progress report is ready.",createdAt:new Date(now-3600000).toISOString(),read:false},
+      {id:uid("MSG"),from:CURRENT_USER,to:"EMP-002",text:"Thanks Rahim. I will review it shortly.",createdAt:new Date(now-3300000).toISOString(),read:true},
+      {id:uid("MSG"),from:"EMP-003",to:CURRENT_USER,text:"Please check the updated HR notice.",createdAt:new Date(now-7200000).toISOString(),read:false},
+      {id:uid("MSG"),from:"EMP-004",to:CURRENT_USER,text:"The monthly expense summary has been shared.",createdAt:new Date(now-86400000).toISOString(),read:false}
+    ];
+    writeStore(STORAGE.messages,messages);
+  }
+}
+function getMessages(){return readStore(STORAGE.messages,[])}
+function conversationMessages(contactId){
+  return getMessages().filter(m=>(m.from===CURRENT_USER&&m.to===contactId)||(m.from===contactId&&m.to===CURRENT_USER)).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+}
+function unreadFor(contactId){
+  return getMessages().filter(m=>m.from===contactId&&m.to===CURRENT_USER&&!m.read).length;
+}
+function renderContacts(){
+  const contacts=seedContacts();
+  const query=document.getElementById("contactSearch").value.toLowerCase();
+  const messages=getMessages();
+  let unreadTotal=0;
+  contacts.forEach(c=>unreadTotal+=unreadFor(c.id));
+  document.getElementById("totalUnread").textContent=unreadTotal+" unread";
+  document.getElementById("contactList").innerHTML=contacts.filter(c=>(c.name+" "+c.department).toLowerCase().includes(query)).map(c=>{
+    const last=conversationMessages(c.id).slice(-1)[0];
+    const unread=unreadFor(c.id);
+    return `<button class="contact ${activeContact===c.id?"active":""}" onclick="openConversation('${c.id}')">
+      <div class="avatar">${escapeHTML(initials(c.name))}</div>
+      <div class="contact-info"><strong>${escapeHTML(c.name)}</strong><p>${escapeHTML(last?last.text:c.department)}</p></div>
+      <div class="contact-meta"><small>${last?timeLabel(last.createdAt):""}</small>${unread?`<span class="unread">${unread}</span>`:""}</div>
+    </button>`;
+  }).join("")||`<div class="empty-state"><div><strong>No contacts found</strong><p>Try another search.</p></div></div>`;
+}
+function openConversation(contactId){
+  activeContact=contactId;
+  const contact=seedContacts().find(c=>c.id===contactId);
+  if(!contact)return;
+  const messages=getMessages().map(m=>m.from===contactId&&m.to===CURRENT_USER?{...m,read:true}:m);
+  writeStore(STORAGE.messages,messages);
+  renderContacts();
+  renderConversation(contact);
+}
+function renderConversation(contact){
+  const messages=conversationMessages(contact.id);
+  const messageHTML=messages.length?messages.map(m=>{
+    const mine=m.from===CURRENT_USER;
+    return `<div class="message ${mine?"mine":""}"><div class="bubble">${escapeHTML(m.text).replace(/\n/g,"<br>")}</div><div class="message-time">${timeLabel(m.createdAt)} ${mine?"· You":""}</div></div>`;
+  }).join(""):`<div class="empty-state" style="min-height:220px"><div><i data-lucide="message-circle"></i><strong>No messages yet</strong><p>Send a message to start this conversation.</p></div></div>`;
+  document.getElementById("chatWindow").innerHTML=`
+    <div class="chat-header"><div class="avatar">${escapeHTML(initials(contact.name))}</div><div><strong>${escapeHTML(contact.name)}</strong><small>${escapeHTML(contact.department)} Department</small></div></div>
+    <div class="chat-messages" id="chatMessages"><div class="date-divider">Conversation</div>${messageHTML}</div>
+    <form class="chat-compose" onsubmit="sendMessage(event,'${contact.id}')">
+      <textarea id="messageInput" placeholder="Type your message..." rows="1" required></textarea>
+      <button type="submit" aria-label="Send message"><i data-lucide="send"></i></button>
+    </form>`;
+  if(window.lucide)lucide.createIcons();
+  const area=document.getElementById("chatMessages");
+  area.scrollTop=area.scrollHeight;
+  const input=document.getElementById("messageInput");
+  input.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();input.closest("form").requestSubmit()}
+  });
+}
+function sendMessage(event,contactId){
+  event.preventDefault();
+  const input=document.getElementById("messageInput");
+  const text=input.value.trim();
+  if(!text)return;
+  const messages=getMessages();
+  messages.push({id:uid("MSG"),from:CURRENT_USER,to:contactId,text,createdAt:new Date().toISOString(),read:true});
+  writeStore(STORAGE.messages,messages);
+  const contact=seedContacts().find(c=>c.id===contactId);
+  renderContacts();renderConversation(contact);
+  showToast("Message sent");
+}
+
+/* ================= NOTICES DATA ================= */
+function seedNotices(){
+  let notices=readStore(STORAGE.notices,[]);
+  if(!notices.length){
+    const today=new Date().toISOString().slice(0,10);
+    notices=[
+      {id:uid("NOTICE"),title:"Monthly Staff Meeting",category:"General",priority:"High",audience:"All Employees",publishDate:today,expiryDate:"",body:"All employees are requested to attend the monthly staff meeting. The meeting agenda includes project updates, operational progress and upcoming plans.",attachment:"",pinned:true,status:"Published",createdAt:new Date().toISOString(),createdBy:"Mehedi Hasan"},
+      {id:uid("NOTICE"),title:"Updated Leave Policy",category:"HR",priority:"Normal",audience:"All Employees",publishDate:today,expiryDate:"",body:"Please review the updated leave policy. For any clarification, contact the HR department during office hours.",attachment:"",pinned:false,status:"Published",createdAt:new Date().toISOString(),createdBy:"Mehedi Hasan"},
+      {id:uid("NOTICE"),title:"Office Maintenance Schedule",category:"Maintenance",priority:"Urgent",audience:"All Employees",publishDate:today,expiryDate:"",body:"Maintenance work will take place in the office. Please coordinate with Administration if you need access to affected areas.",attachment:"",pinned:false,status:"Published",createdAt:new Date().toISOString(),createdBy:"Mehedi Hasan"}
+    ];
+    writeStore(STORAGE.notices,notices);
+  }
+  return notices;
+}
+function renderNotices(){
+  const notices=seedNotices();
+  const query=document.getElementById("noticeSearch").value.toLowerCase();
+  const category=document.getElementById("noticeCategory").value;
+  const status=document.getElementById("noticeStatus").value;
+  const priority=document.getElementById("noticePriority").value;
+  const filtered=notices.filter(n=>{
+    const matchText=(n.title+" "+n.body+" "+n.category).toLowerCase().includes(query);
+    return matchText&&(!category||n.category===category)&&(status==="All"||n.status===status)&&(!priority||n.priority===priority);
+  }).sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||new Date(b.createdAt)-new Date(a.createdAt));
+  const published=notices.filter(n=>n.status==="Published").length;
+  document.getElementById("noticeTabCount").textContent=published?` (${published})`:"";
+  document.getElementById("noticeGrid").innerHTML=filtered.length?filtered.map(n=>`
+    <article class="notice-card ${n.pinned?"pinned":""}">
+      <div class="notice-top">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill">${escapeHTML(n.category)}</span>
+          <span class="pill ${n.priority.toLowerCase()}">${escapeHTML(n.priority)}</span>
+          <span class="pill ${n.status.toLowerCase()}">${escapeHTML(n.status)}</span>
+        </div>
+        ${n.pinned?'<i data-lucide="pin" style="width:15px;color:var(--primary)"></i>':""}
+      </div>
+      <h3>${escapeHTML(n.title)}</h3>
+      <div class="body">${escapeHTML(n.body)}</div>
+      <div class="notice-meta">
+        <span><i data-lucide="users"></i>${escapeHTML(n.audience)}</span>
+        <span><i data-lucide="calendar"></i>${escapeHTML(n.publishDate||"")}</span>
+        ${n.attachment?`<span><i data-lucide="paperclip"></i>${escapeHTML(n.attachment)}</span>`:""}
+      </div>
+      <div class="notice-actions">
+        <button onclick="editNotice('${n.id}')"><i data-lucide="pencil" style="width:11px;vertical-align:middle"></i> Edit</button>
+        ${n.status==="Published"?`<button onclick="changeNoticeStatus('${n.id}','Archived')">Archive</button>`:""}
+        ${n.status==="Draft"?`<button onclick="changeNoticeStatus('${n.id}','Published')">Publish</button>`:""}
+        ${n.status==="Archived"?`<button onclick="changeNoticeStatus('${n.id}','Published')">Restore</button>`:""}
+        <button onclick="togglePin('${n.id}')">${n.pinned?"Unpin":"Pin"}</button>
+        <button class="delete" onclick="deleteNotice('${n.id}')">Delete</button>
+      </div>
+    </article>`).join(""):`<div class="notice-empty empty-state"><div><i data-lucide="megaphone"></i><strong>No notices found</strong><p>Try changing your filters or create a new notice.</p></div></div>`;
+  if(window.lucide)lucide.createIcons();
+}
+function openNoticeModal(notice=null){
+  editingNoticeId=notice?notice.id:null;
+  document.getElementById("noticeForm").reset();
+  document.getElementById("noticeId").value=notice?notice.id:"";
+  document.getElementById("noticeModalTitle").textContent=notice?"Edit Notice":"Create Notice";
+  document.getElementById("nTitle").value=notice?notice.title:"";
+  document.getElementById("nCategory").value=notice?notice.category:"General";
+  document.getElementById("nPriority").value=notice?notice.priority:"Normal";
+  document.getElementById("nAudience").value=notice?notice.audience:"All Employees";
+  document.getElementById("nPublishDate").value=notice?notice.publishDate:new Date().toISOString().slice(0,10);
+  document.getElementById("nExpiryDate").value=notice?notice.expiryDate||"":"";
+  document.getElementById("nBody").value=notice?notice.body:"";
+  document.getElementById("nPinned").checked=notice?!!notice.pinned:false;
+  document.getElementById("noticeModal").classList.add("show");
+}
+function closeNoticeModal(){document.getElementById("noticeModal").classList.remove("show")}
+function saveNotice(status){
+  const form=document.getElementById("noticeForm");
+  if(!form.reportValidity())return;
+  const title=document.getElementById("nTitle").value.trim();
+  const body=document.getElementById("nBody").value.trim();
+  const publishDate=document.getElementById("nPublishDate").value;
+  const expiryDate=document.getElementById("nExpiryDate").value;
+  if(expiryDate&&expiryDate<publishDate){showToast("Expiry date cannot be before publish date");return}
+  const notices=seedNotices();
+  const old=notices.find(n=>n.id===editingNoticeId);
+  const file=document.getElementById("nAttachment").files[0];
+  const data={
+    id:editingNoticeId||uid("NOTICE"),
+    title,body,
+    category:document.getElementById("nCategory").value,
+    priority:document.getElementById("nPriority").value,
+    audience:document.getElementById("nAudience").value,
+    publishDate,expiryDate,
+    attachment:file?file.name:(old?old.attachment:""),
+    pinned:document.getElementById("nPinned").checked,
+    status:status==="Draft"?"Draft":(old&&old.status==="Archived"?"Published":"Published"),
+    createdAt:old?old.createdAt:new Date().toISOString(),
+    createdBy:old?old.createdBy:"Mehedi Hasan",
+    updatedAt:new Date().toISOString()
+  };
+  const index=notices.findIndex(n=>n.id===editingNoticeId);
+  if(index>=0)notices[index]=data;else notices.unshift(data);
+  writeStore(STORAGE.notices,notices);
+  closeNoticeModal();renderNotices();
+  showToast(status==="Draft"?"Notice saved as draft":"Notice saved successfully");
+}
+function editNotice(id){
+  const notice=seedNotices().find(n=>n.id===id);
+  if(notice)openNoticeModal(notice);
+}
+function changeNoticeStatus(id,status){
+  const notices=seedNotices();
+  const notice=notices.find(n=>n.id===id);
+  if(!notice)return;
+  notice.status=status;notice.updatedAt=new Date().toISOString();
+  writeStore(STORAGE.notices,notices);renderNotices();
+  showToast("Notice "+status.toLowerCase());
+}
+function togglePin(id){
+  const notices=seedNotices();
+  const notice=notices.find(n=>n.id===id);
+  if(!notice)return;
+  notice.pinned=!notice.pinned;
+  writeStore(STORAGE.notices,notices);renderNotices();
+  showToast(notice.pinned?"Notice pinned":"Notice unpinned");
+}
+function deleteNotice(id){
+  if(!confirm("Are you sure you want to delete this notice?"))return;
+  writeStore(STORAGE.notices,seedNotices().filter(n=>n.id!==id));
+  renderNotices();showToast("Notice deleted");
+}
+document.getElementById("noticeForm").addEventListener("submit",event=>{
+  event.preventDefault();saveNotice("Published");
+});
+document.getElementById("noticeModal").addEventListener("click",event=>{
+  if(event.target.id==="noticeModal")closeNoticeModal();
+});
+
+/* ================= INITIALIZE ================= */
+seedContacts();
+seedMessages();
+seedNotices();
+renderContacts();
+renderNotices();
+if(window.lucide)lucide.createIcons();
+document.addEventListener("click",event=>{
+  const sidebar=document.getElementById("sidebar");
+  const toggle=document.querySelector(".mobile-toggle");
+  if(window.innerWidth<=760&&sidebar.classList.contains("show")&&!sidebar.contains(event.target)&&!toggle.contains(event.target)){
+    sidebar.classList.remove("show");
+  }
+});
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

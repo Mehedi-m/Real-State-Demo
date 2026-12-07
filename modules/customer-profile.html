@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Profiles | Real Estate ERP</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #F3000E;
+      --dark: #600D07;
+      --text: #242424;
+      --muted: #777;
+      --border: #e9e9e9;
+      --bg: #f7f7f8;
+      --white: #fff;
+      --green: #16834a;
+      --orange: #bd7410;
+      --blue: #2868b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 245px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 22px 15px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 10px 25px; font-size: 17px; font-weight: 800;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 9px; color: white; background: var(--primary);
+    }
+    .nav-label {
+      color: #999; font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; padding: 15px 11px 8px;
+    }
+    .nav a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; margin: 3px 0; border-radius: 7px;
+      color: #555; text-decoration: none; font-size: 13px;
+    }
+    .nav a:hover, .nav a.active { background: #fff0f0; color: var(--primary); }
+    .nav a.active { font-weight: 700; }
+    .main { flex: 1; min-width: 0; }
+    .topbar {
+      height: 68px; background: white; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 30px;
+    }
+    .topbar small { color: var(--muted); }
+    .user { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center; background: #ffe5e6;
+      color: var(--dark); font-weight: 700;
+    }
+    .content { padding: 27px 30px 45px; max-width: 1600px; margin: auto; }
+    .page-heading {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 15px; margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 23px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    .btn {
+      border: 1px solid var(--border); background: white; color: #444;
+      padding: 9px 13px; border-radius: 7px; display: inline-flex;
+      align-items: center; gap: 7px; font-weight: 600;
+    }
+    .btn:hover { border-color: #bbb; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: white; }
+    .btn-primary:hover { background: #d9000b; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 15px; margin-bottom: 22px;
+    }
+    .stat, .panel {
+      background: white; border: 1px solid var(--border); border-radius: 10px;
+    }
+    .stat { padding: 17px 18px; }
+    .stat-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-icon {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 8px; background: #fff0f0; color: var(--primary);
+    }
+    .stat-value { font-size: 24px; font-weight: 750; margin-top: 13px; }
+    .stat-note { color: #999; font-size: 11px; margin-top: 3px; }
+    .workspace {
+      display: grid; grid-template-columns: 330px minmax(0,1fr);
+      gap: 17px; align-items: start;
+    }
+    .panel-heading {
+      padding: 17px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .panel-heading h3 { margin: 0; font-size: 14px; }
+    .customer-tools { padding: 13px; border-bottom: 1px solid var(--border); }
+    .search {
+      width: 100%; padding: 10px 12px 10px 35px;
+      border: 1px solid var(--border); border-radius: 7px; outline: none;
+      background: white;
+    }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 11px; top: 11px; color: #999; }
+    .customer-list { max-height: 690px; overflow-y: auto; }
+    .customer-item {
+      display: flex; align-items: center; gap: 11px; padding: 14px;
+      border-bottom: 1px solid #f1f1f1; cursor: pointer;
+    }
+    .customer-item:hover { background: #fafafa; }
+    .customer-item.selected { background: #fff1f1; border-left: 3px solid var(--primary); }
+    .customer-avatar {
+      width: 39px; height: 39px; flex-shrink: 0; border-radius: 50%;
+      display: grid; place-items: center; color: var(--dark);
+      background: #ffe5e6; font-weight: 700;
+    }
+    .customer-meta { min-width: 0; flex: 1; }
+    .customer-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+    .customer-sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .customer-right { text-align: right; }
+    .customer-right small { color: #999; font-size: 10px; }
+    .profile-content { min-width: 0; }
+    .profile-hero { padding: 20px; }
+    .profile-main {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 15px; flex-wrap: wrap;
+    }
+    .profile-identity { display: flex; align-items: center; gap: 14px; }
+    .profile-avatar {
+      width: 58px; height: 58px; border-radius: 50%;
+      display: grid; place-items: center; background: #ffe5e6;
+      color: var(--dark); font-size: 20px; font-weight: 800;
+    }
+    .profile-name { font-size: 19px; font-weight: 750; margin-bottom: 5px; }
+    .profile-contact { display: flex; gap: 13px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+    .profile-contact span { display: flex; align-items: center; gap: 5px; }
+    .badges { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 8px;
+      border-radius: 20px; font-size: 10px; font-weight: 700;
+      background: #f1f1f1; color: #666;
+    }
+    .badge.green { background: #e8f7ef; color: var(--green); }
+    .badge.red { background: #fff0f0; color: var(--primary); }
+    .badge.orange { background: #fff5e6; color: var(--orange); }
+    .profile-metrics {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      border-top: 1px solid var(--border); margin-top: 20px; padding-top: 17px;
+      gap: 10px;
+    }
+    .metric small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+    .metric strong { font-size: 16px; }
+    .tabs {
+      display: flex; gap: 4px; padding: 0 15px;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .tab {
+      border: 0; background: transparent; color: #777;
+      padding: 13px 12px; border-bottom: 2px solid transparent;
+      white-space: nowrap; font-weight: 600; font-size: 12px;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-content { padding: 19px; }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin: 0 0 14px;
+    }
+    .section-title h3 { font-size: 14px; margin: 0; }
+    .info-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .info-box { padding: 13px; background: #fafafa; border: 1px solid #eee; border-radius: 7px; }
+    .info-box small { display: block; color: #999; font-size: 11px; margin-bottom: 6px; }
+    .info-box strong { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 570px; }
+    th { text-align: left; background: #fafafa; color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #eee; }
+    td { font-size: 12px; }
+    .empty { padding: 35px 15px; text-align: center; color: #999; }
+    .empty i { display: block; margin: 0 auto 10px; color: #bbb; }
+    .timeline { display: flex; flex-direction: column; }
+    .timeline-item { display: flex; gap: 12px; padding: 0 0 20px; }
+    .timeline-dot {
+      width: 29px; height: 29px; flex-shrink: 0; border-radius: 50%;
+      display: grid; place-items: center; color: var(--primary); background: #fff0f0;
+    }
+    .timeline-body { flex: 1; border-bottom: 1px solid #eee; padding-bottom: 14px; }
+    .timeline-body strong { font-size: 12px; }
+    .timeline-body p { color: #777; font-size: 12px; margin: 5px 0; }
+    .timeline-body small { color: #aaa; font-size: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 13px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1/-1; }
+    .field label { color: #666; font-size: 11px; font-weight: 650; }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); border-radius: 7px; padding: 10px;
+      outline: none; background: white; width: 100%;
+    }
+    .field textarea { resize: vertical; min-height: 75px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: #0007; display: none;
+      align-items: center; justify-content: center; padding: 18px; z-index: 20;
+    }
+    .modal {
+      background: white; width: min(560px,100%); max-height: 90vh;
+      overflow-y: auto; border-radius: 12px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 17px 20px; border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-body { padding: 20px; }
+    .modal-actions {
+      display: flex; justify-content: flex-end; gap: 8px;
+      padding: 15px 20px; border-top: 1px solid var(--border);
+    }
+    .icon-btn { border: 0; background: transparent; color: #888; padding: 5px; }
+    .notice {
+      background: #fff8e9; color: #8a5a10; border: 1px solid #f2e2c1;
+      border-radius: 7px; padding: 11px 13px; font-size: 11px; margin-bottom: 15px;
+    }
+    @media(max-width:1100px) {
+      .sidebar { width: 210px; }
+      .workspace { grid-template-columns: 280px minmax(0,1fr); }
+      .stats { grid-template-columns: repeat(2,1fr); }
+    }
+    @media(max-width:800px) {
+      .sidebar { display: none; }
+      .content { padding: 20px 15px; }
+      .topbar { padding: 0 15px; }
+      .workspace { grid-template-columns: 1fr; }
+      .customer-list { max-height: 280px; }
+    }
+    @media(max-width:520px) {
+      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .stat { padding: 13px; }
+      .stat-value { font-size: 20px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .profile-metrics { grid-template-columns: repeat(2,1fr); }
+      .info-grid, .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .profile-hero { padding: 15px; }
+      .tab-content { padding: 14px; }
+    }
+  </style>
+  <link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><i data-lucide="building-2"></i></span> EstateERP</div>
+    <nav class="nav">
+      <div class="nav-label">MAIN MENU</div>
+      <a href="../index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <div class="nav-label">CUSTOMER MANAGEMENT</div>
+      <a href="crm.html"><i data-lucide="users"></i> CRM & Leads</a>
+      <a href="followups.html"><i data-lucide="calendar-clock"></i> Follow-ups</a>
+      <a href="communication-log.html"><i data-lucide="messages-square"></i> Communication Log</a>
+      <a href="lead-scoring.html"><i data-lucide="chart-no-axes-combined"></i> Lead Scoring</a>
+      <a href="buyer-requirements.html"><i data-lucide="clipboard-list"></i> Buyer Requirements</a>
+      <a href="quotation-offer.html"><i data-lucide="file-text"></i> Quotation & Offer</a>
+      <a href="booking.html"><i data-lucide="calendar-check"></i> Reservation</a>
+      <a class="active" href="customer-profile.html"><i data-lucide="contact-round"></i> Customer Profiles</a>
+      <a href="crm-analytics.html"><i data-lucide="chart-pie"></i> CRM Analytics</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><strong>Customer Management</strong><br><small>CRM / Customer Profiles</small></div>
+      <div class="user"><div class="avatar">MH</div><span>Mehedi Hasan</span></div>
+    </header>
+
+    <div class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Customer Profiles</h1>
+          <div class="subtitle">A unified view of customer information, bookings, payments and support history.</div>
+        </div>
+        <button class="btn" onclick="exportCustomers()"><i data-lucide="download" size="15"></i> Export Customers</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-top"><span>Total Customers</span><span class="stat-icon"><i data-lucide="users"></i></span></div><div class="stat-value" id="totalCustomers">0</div><div class="stat-note">Customer records from CRM</div></div>
+        <div class="stat"><div class="stat-top"><span>Active Bookings</span><span class="stat-icon"><i data-lucide="house"></i></span></div><div class="stat-value" id="activeBookings">0</div><div class="stat-note">Reserved and booked units</div></div>
+        <div class="stat"><div class="stat-top"><span>Total Collection</span><span class="stat-icon"><i data-lucide="wallet"></i></span></div><div class="stat-value" id="totalCollection">৳0</div><div class="stat-note">Recorded customer payments</div></div>
+        <div class="stat"><div class="stat-top"><span>Open Tickets</span><span class="stat-icon"><i data-lucide="ticket"></i></span></div><div class="stat-value" id="openTickets">0</div><div class="stat-note">Pending customer complaints</div></div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-heading"><h3>Customer Directory</h3><span class="badge" id="customerCount">0 Customers</span></div>
+          <div class="customer-tools">
+            <div class="search-wrap">
+              <i data-lucide="search" size="15"></i>
+              <input class="search" id="customerSearch" placeholder="Search name, phone or email..." oninput="renderCustomers()" />
+            </div>
+          </div>
+          <div class="customer-list" id="customerList"></div>
+        </section>
+
+        <section class="profile-content" id="profileContent">
+          <div class="panel empty"><i data-lucide="contact-round" size="34"></i>Select a customer to view their profile.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="ticketModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Support Ticket</h3><button class="icon-btn" onclick="closeModal()"><i data-lucide="x"></i></button></div>
+    <form id="ticketForm">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>Category *</label><select id="ticketCategory" required><option value="Payment">Payment</option><option value="Booking">Booking</option><option value="Documentation">Documentation</option><option value="Construction">Construction</option><option value="Handover">Handover</option><option value="Other">Other</option></select></div>
+          <div class="field"><label>Priority *</label><select id="ticketPriority" required><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+          <div class="field full"><label>Subject *</label><input id="ticketSubject" required maxlength="120" placeholder="Enter ticket subject" /></div>
+          <div class="field full"><label>Description *</label><textarea id="ticketDescription" required placeholder="Describe the customer's issue..."></textarea></div>
+          <div class="field"><label>Assigned To</label><input id="ticketAssigned" placeholder="Employee name" /></div>
+        </div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit">Create Ticket</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const KEYS = {
+    leads: "estateERP_crmLeads",
+    bookings: "estateERP_bookings",
+    payments: "estateERP_payments",
+    tickets: "estateERP_customerTickets",
+    profiles: "estateERP_customerProfiles",
+    communications: "estateERP_crmCommunications",
+    followups: "estateERP_crmFollowups",
+    quotes: "estateERP_crmQuotes"
+  };
+
+  let customers = [];
+  let selectedId = null;
+  let activeTab = "overview";
+
+  const read = key => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+  const money = value => "৳" + Number(value || 0).toLocaleString("en-BD");
+  const first = (...values) => values.find(v => v !== undefined && v !== null && String(v).trim() !== "");
+  const getId = item => String(first(item.id, item._id, item.leadId, item.customerId, ""));
+  const getName = item => first(item.name, item.fullName, item.customerName, item.leadName, item.contactName, "Unnamed Customer");
+  const getPhone = item => first(item.phone, item.mobile, item.phoneNumber, item.contactNumber, "");
+  const getEmail = item => first(item.email, item.emailAddress, "");
+  const initials = name => String(name).split(" ").filter(Boolean).slice(0,2).map(x => x[0]).join("").toUpperCase();
+  const dateText = value => {
+    if (!value) return "—";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  };
+  const statusBadge = status => {
+    const s = String(status || "Unknown").toLowerCase();
+    const cls = ["paid","approved","booked","completed","resolved","sold"].includes(s) ? "green"
+      : ["pending","reserved","open","in progress","processing"].includes(s) ? "orange"
+      : ["cancelled","rejected","overdue","closed"].includes(s) ? "red" : "";
+    return `<span class="badge ${cls}">${esc(status || "Unknown")}</span>`;
+  };
+
+  function loadData() {
+    const leads = read(KEYS.leads);
+    const profiles = read(KEYS.profiles);
+    customers = leads.map(lead => {
+      const id = getId(lead);
+      const profile = profiles.find(p => String(p.leadId || p.customerId || p.id) === id) || {};
+      return { ...lead, ...profile, id, leadId: id };
+    }).filter(c => c.id);
+
+    const bookings = read(KEYS.bookings);
+    const payments = read(KEYS.payments);
+    const tickets = read(KEYS.tickets);
+    document.getElementById("totalCustomers").textContent = customers.length;
+    document.getElementById("customerCount").textContent = `${customers.length} Customers`;
+    document.getElementById("activeBookings").textContent = bookings.filter(b => {
+      const s = String(b.status || "").toLowerCase();
+      return ["reserved","booked","confirmed","active"].includes(s);
+    }).length;
+    document.getElementById("totalCollection").textContent = money(payments.reduce((sum,p) => {
+      const status = String(p.status || p.paymentStatus || "").toLowerCase();
+      return sum + (["paid","completed","success","successful"].includes(status) ? Number(p.amount || p.paidAmount || p.totalAmount || 0) : 0);
+    },0));
+    document.getElementById("openTickets").textContent = tickets.filter(t => !["resolved","closed","cancelled"].includes(String(t.status || "Open").toLowerCase())).length;
+    renderCustomers();
+    if (selectedId && customers.some(c => c.id === selectedId)) renderProfile();
+    else if (customers.length) selectCustomer(customers[0].id);
+    else renderEmpty();
+    lucide.createIcons();
+  }
+
+  function renderCustomers() {
+    const query = document.getElementById("customerSearch").value.toLowerCase().trim();
+    const filtered = customers.filter(c => [getName(c),getPhone(c),getEmail(c),c.project,c.source].join(" ").toLowerCase().includes(query));
+    document.getElementById("customerCount").textContent = `${filtered.length} Customers`;
+    const list = document.getElementById("customerList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty"><i data-lucide="users" size="28"></i>No customers found.<br><small>Customer records are loaded from CRM leads.</small></div>`;
+      lucide.createIcons(); return;
+    }
+    list.innerHTML = filtered.map(c => `
+      <div class="customer-item ${c.id === selectedId ? "selected" : ""}" onclick="selectCustomer('${esc(c.id)}')">
+        <div class="customer-avatar">${esc(initials(getName(c)))}</div>
+        <div class="customer-meta">
+          <div class="customer-name">${esc(getName(c))}</div>
+          <div class="customer-sub">${esc(getPhone(c) || getEmail(c) || "No contact details")}</div>
+        </div>
+        <div class="customer-right">${statusBadge(c.status || c.stage || "Lead")}<br><small>${esc(c.type || c.leadType || "Customer")}</small></div>
+      </div>`).join("");
+    lucide.createIcons();
+  }
+
+  function related(records, id) {
+    return records.filter(r => String(first(r.customerId,r.leadId,r.crmLeadId,r.clientId,"")) === String(id));
+  }
+  function customerBookings(c) {
+    return related(read(KEYS.bookings), c.id);
+  }
+  function customerPayments(c) {
+    const all = read(KEYS.payments);
+    const bookingIds = customerBookings(c).map(b => String(b.id || b.bookingId));
+    return all.filter(p => {
+      const linked = String(first(p.customerId,p.leadId,p.crmLeadId,"")) === c.id;
+      const bookingLinked = bookingIds.includes(String(first(p.bookingId,p.bookingID,"")));
+      return linked || bookingLinked;
+    });
+  }
+  function customerTickets(c) { return related(read(KEYS.tickets), c.id); }
+  function customerCommunications(c) { return related(read(KEYS.communications), c.id); }
+  function customerFollowups(c) { return related(read(KEYS.followups), c.id); }
+  function customerQuotes(c) { return related(read(KEYS.quotes), c.id); }
+
+  function selectCustomer(id) {
+    selectedId = String(id);
+    activeTab = "overview";
+    renderCustomers();
+    renderProfile();
+  }
+
+  function renderEmpty() {
+    document.getElementById("profileContent").innerHTML = `
+      <div class="panel empty"><i data-lucide="contact-round" size="34"></i>
+      No customer records found.<br><small>Add leads in CRM to see their customer profiles here.</small></div>`;
+    lucide.createIcons();
+  }
+
+  function renderProfile() {
+    const c = customers.find(x => x.id === selectedId);
+    if (!c) return renderEmpty();
+
+    const bookings = customerBookings(c);
+    const payments = customerPayments(c);
+    const tickets = customerTickets(c);
+    const collected = payments.reduce((sum,p) => {
+      const s = String(p.status || p.paymentStatus || "").toLowerCase();
+      return sum + (["paid","completed","success","successful"].includes(s) ? Number(p.amount || p.paidAmount || p.totalAmount || 0) : 0);
+    },0);
+    const active = bookings.filter(b => ["reserved","booked","confirmed","active"].includes(String(b.status || "").toLowerCase())).length;
+    const open = tickets.filter(t => !["resolved","closed","cancelled"].includes(String(t.status || "Open").toLowerCase())).length;
+
+    document.getElementById("profileContent").innerHTML = `
+      <div class="panel profile-hero">
+        <div class="profile-main">
+          <div class="profile-identity">
+            <div class="profile-avatar">${esc(initials(getName(c)))}</div>
+            <div>
+              <div class="profile-name">${esc(getName(c))}</div>
+              <div class="profile-contact">
+                <span><i data-lucide="phone" size="13"></i>${esc(getPhone(c) || "No phone")}</span>
+                <span><i data-lucide="mail" size="13"></i>${esc(getEmail(c) || "No email")}</span>
+              </div>
+              <div class="badges">
+                ${statusBadge(c.status || c.stage || "Lead")}
+                <span class="badge">${esc(c.type || c.leadType || "Buyer")}</span>
+                ${c.source ? `<span class="badge">Source: ${esc(c.source)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <button class="btn" onclick="openEditProfile()"><i data-lucide="pencil" size="14"></i> Edit Profile</button>
+        </div>
+        <div class="profile-metrics">
+          <div class="metric"><small>Total Bookings</small><strong>${bookings.length}</strong></div>
+          <div class="metric"><small>Active Bookings</small><strong>${active}</strong></div>
+          <div class="metric"><small>Payments Collected</small><strong>${money(collected)}</strong></div>
+          <div class="metric"><small>Open Tickets</small><strong>${open}</strong></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:15px">
+        <div class="tabs">
+          ${["overview","bookings","payments","support","activity"].map(tab => `
+            <button class="tab ${activeTab === tab ? "active" : ""}" onclick="changeTab('${tab}')">${tab[0].toUpperCase()+tab.slice(1)}</button>
+          `).join("")}
+        </div>
+        <div class="tab-content" id="tabContent">${tabMarkup(c)}</div>
+      </div>`;
+    lucide.createIcons();
+  }
+
+  function changeTab(tab) {
+    activeTab = tab;
+    renderProfile();
+  }
+
+  function tabMarkup(c) {
+    if (activeTab === "overview") return overviewMarkup(c);
+    if (activeTab === "bookings") return bookingsMarkup(c);
+    if (activeTab === "payments") return paymentsMarkup(c);
+    if (activeTab === "support") return supportMarkup(c);
+    return activityMarkup(c);
+  }
+
+  function overviewMarkup(c) {
+    const bookings = customerBookings(c);
+    const payments = customerPayments(c);
+    const tickets = customerTickets(c);
+    return `
+      <div class="section-title"><h3>Customer Information</h3><span class="badge">Customer ID: ${esc(c.id)}</span></div>
+      <div class="info-grid">
+        <div class="info-box"><small>Full Name</small><strong>${esc(getName(c))}</strong></div>
+        <div class="info-box"><small>Phone Number</small><strong>${esc(getPhone(c) || "—")}</strong></div>
+        <div class="info-box"><small>Email Address</small><strong>${esc(getEmail(c) || "—")}</strong></div>
+        <div class="info-box"><small>Customer Type</small><strong>${esc(c.type || c.leadType || "Buyer")}</strong></div>
+        <div class="info-box"><small>Lead Source</small><strong>${esc(c.source || "—")}</strong></div>
+        <div class="info-box"><small>Assigned Agent</small><strong>${esc(c.assignedTo || c.agent || c.owner || "—")}</strong></div>
+        <div class="info-box"><small>Interested Project</small><strong>${esc(c.project || c.projectName || "—")}</strong></div>
+        <div class="info-box"><small>Address</small><strong>${esc(c.address || c.location || "—")}</strong></div>
+        <div class="info-box"><small>Created Date</small><strong>${dateText(c.createdAt || c.date || c.createdDate)}</strong></div>
+        <div class="info-box"><small>Last Updated</small><strong>${dateText(c.updatedAt || c.lastUpdated)}</strong></div>
+      </div>
+      <div class="section-title" style="margin-top:24px"><h3>Recent Bookings</h3><button class="btn" onclick="changeTab('bookings')">View All</button></div>
+      ${bookings.length ? simpleBookingTable(bookings.slice(0,3)) : emptyBlock("No bookings linked to this customer yet.")}
+      <div class="section-title" style="margin-top:24px"><h3>Recent Payments</h3><button class="btn" onclick="changeTab('payments')">View All</button></div>
+      ${payments.length ? simplePaymentTable(payments.slice(0,3)) : emptyBlock("No payment records linked to this customer yet.")}
+      <div class="section-title" style="margin-top:24px"><h3>Support Overview</h3><button class="btn" onclick="changeTab('support')">View Tickets</button></div>
+      ${tickets.length ? simpleTicketTable(tickets.slice(0,3)) : emptyBlock("No support tickets recorded.")}`;
+  }
+
+  function emptyBlock(message) {
+    return `<div class="empty"><i data-lucide="inbox" size="25"></i>${esc(message)}</div>`;
+  }
+
+  function simpleBookingTable(items) {
+    return `<div class="table-wrap"><table><thead><tr><th>Booking Ref</th><th>Project / Unit</th><th>Date</th><th>Status</th></tr></thead><tbody>
+      ${items.map(b => `<tr><td>${esc(b.reference || b.bookingNo || b.id || "—")}</td><td>${esc(b.project || b.projectName || "—")} / ${esc(b.unit || b.unitNo || "—")}</td><td>${dateText(b.bookingDate || b.createdAt || b.reservationDate)}</td><td>${statusBadge(b.status || b.recordType)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  function simplePaymentTable(items) {
+    return `<div class="table-wrap"><table><thead><tr><th>Payment Ref</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      ${items.map(p => `<tr><td>${esc(p.reference || p.paymentNo || p.id || "—")}</td><td>${dateText(p.paymentDate || p.date || p.createdAt)}</td><td>${money(p.amount || p.paidAmount || p.totalAmount)}</td><td>${statusBadge(p.status || p.paymentStatus)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  function simpleTicketTable(items) {
+    return `<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+      ${items.map(t => `<tr><td>${esc(t.ticketNo || t.id || "—")}</td><td>${esc(t.subject || "—")}</td><td>${statusBadge(t.priority || "Normal")}</td><td>${statusBadge(t.status || "Open")}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+
+  function bookingsMarkup(c) {
+    const items = customerBookings(c);
+    return `<div class="section-title"><h3>Booking History</h3><span class="badge">${items.length} Records</span></div>
+      ${items.length ? simpleBookingTable(items) : emptyBlock("No reservations or bookings are linked to this customer.")}`;
+  }
+
+  function paymentsMarkup(c) {
+    const items = customerPayments(c);
+    const paid = items.filter(p => ["paid","completed","success","successful"].includes(String(p.status || p.paymentStatus || "").toLowerCase()));
+    const total = paid.reduce((s,p) => s + Number(p.amount || p.paidAmount || p.totalAmount || 0),0);
+    return `<div class="section-title"><h3>Payment History</h3><span class="badge green">Collected: ${money(total)}</span></div>
+      <div class="notice">Payment records are read from the payment data available in this browser. Accounting ledger integration will be connected in the finance phase.</div>
+      ${items.length ? simplePaymentTable(items) : emptyBlock("No payment history found for this customer.")}`;
+  }
+
+  function supportMarkup(c) {
+    const items = customerTickets(c);
+    return `<div class="section-title"><h3>Complaints & Support Tickets</h3><button class="btn btn-primary" onclick="openTicketModal()"><i data-lucide="plus" size="14"></i> New Ticket</button></div>
+      ${items.length ? simpleTicketTable(items) : emptyBlock("No support tickets yet. Create a ticket when the customer reports an issue.")}
+      ${items.length ? `<div style="margin-top:18px">${items.map(t => `
+        <div class="info-box" style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <strong>${esc(t.subject || "Untitled ticket")}</strong>${statusBadge(t.status || "Open")}
+          </div>
+          <p style="font-size:12px;color:#777;line-height:1.6">${esc(t.description || "No description provided.")}</p>
+          <small style="color:#999">Created ${dateText(t.createdAt)} · ${esc(t.category || "Other")} · Assigned: ${esc(t.assignedTo || "Unassigned")}</small>
+          ${!["resolved","closed","cancelled"].includes(String(t.status || "Open").toLowerCase()) ? `<div style="margin-top:10px"><button class="btn" onclick="resolveTicket('${esc(t.id)}')">Mark Resolved</button></div>` : ""}
+        </div>`).join("")}</div>` : ""}`;
+  }
+
+  function activityMarkup(c) {
+    const items = [];
+    customerBookings(c).forEach(b => items.push({
+      date: b.createdAt || b.bookingDate || b.reservationDate,
+      title: "Booking / Reservation",
+      description: `${b.project || b.projectName || "Project"} · ${b.unit || b.unitNo || "Unit"} · ${b.status || "Created"}`,
+      icon: "house"
+    }));
+    customerPayments(c).forEach(p => items.push({
+      date: p.createdAt || p.paymentDate || p.date,
+      title: "Payment Record",
+      description: `${money(p.amount || p.paidAmount || p.totalAmount)} · ${p.status || p.paymentStatus || "Recorded"}`,
+      icon: "wallet"
+    }));
+    customerTickets(c).forEach(t => items.push({
+      date: t.createdAt,
+      title: "Support Ticket",
+      description: `${t.subject || "Support request"} · ${t.status || "Open"}`,
+      icon: "ticket"
+    }));
+    customerCommunications(c).forEach(m => items.push({
+      date: m.createdAt || m.date,
+      title: "Communication",
+      description: `${m.type || m.channel || "Interaction"} · ${m.subject || m.notes || m.description || ""}`,
+      icon: "messages-square"
+    }));
+    customerFollowups(c).forEach(f => items.push({
+      date: f.createdAt || f.date || f.scheduledAt,
+      title: "Follow-up",
+      description: `${f.type || "Follow-up"} · ${f.subject || f.notes || f.status || ""}`,
+      icon: "calendar-clock"
+    }));
+    items.sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0));
+    return `<div class="section-title"><h3>Customer Activity Timeline</h3><span class="badge">${items.length} Activities</span></div>
+      ${items.length ? `<div class="timeline">${items.map(i => `
+        <div class="timeline-item"><div class="timeline-dot"><i data-lucide="${i.icon}" size="14"></i></div>
+          <div class="timeline-body"><strong>${esc(i.title)}</strong><p>${esc(i.description)}</p><small>${dateText(i.date)}</small></div>
+        </div>`).join("")}</div>` : emptyBlock("No linked activity records found yet.")}`;
+  }
+
+  function openEditProfile() {
+    const c = customers.find(x => x.id === selectedId);
+    if (!c) return;
+    document.getElementById("profileContent").insertAdjacentHTML("afterbegin", `
+      <div class="panel" id="editPanel" style="padding:18px;margin-bottom:15px">
+        <div class="section-title"><h3>Edit Customer Information</h3><button class="icon-btn" onclick="document.getElementById('editPanel').remove()"><i data-lucide="x"></i></button></div>
+        <form onsubmit="saveProfile(event)">
+          <div class="form-grid">
+            <div class="field"><label>Full Name</label><input id="editName" value="${esc(getName(c))}" required></div>
+            <div class="field"><label>Phone</label><input id="editPhone" value="${esc(getPhone(c))}"></div>
+            <div class="field"><label>Email</label><input id="editEmail" type="email" value="${esc(getEmail(c))}"></div>
+            <div class="field"><label>Address</label><input id="editAddress" value="${esc(c.address || "")}"></div>
+            <div class="field"><label>Assigned Agent</label><input id="editAgent" value="${esc(c.assignedTo || c.agent || c.owner || "")}"></div>
+            <div class="field"><label>Customer Notes</label><input id="editNotes" value="${esc(c.customerNotes || "")}"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px">
+            <button type="button" class="btn" onclick="document.getElementById('editPanel').remove()">Cancel</button>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>`);
+    lucide.createIcons();
+  }
+
+  function saveProfile(event) {
+    event.preventDefault();
+    const c = customers.find(x => x.id === selectedId);
+    if (!c) return;
+    const profile = {
+      leadId: c.id,
+      name: document.getElementById("editName").value.trim(),
+      phone: document.getElementById("editPhone").value.trim(),
+      email: document.getElementById("editEmail").value.trim(),
+      address: document.getElementById("editAddress").value.trim(),
+      assignedTo: document.getElementById("editAgent").value.trim(),
+      customerNotes: document.getElementById("editNotes").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    const profiles = read(KEYS.profiles);
+    const index = profiles.findIndex(p => String(p.leadId || p.customerId || p.id) === c.id);
+    if (index >= 0) profiles[index] = { ...profiles[index], ...profile };
+    else profiles.push(profile);
+    write(KEYS.profiles, profiles);
+    loadData();
+  }
+
+  function openTicketModal() {
+    document.getElementById("ticketModal").style.display = "flex";
+    lucide.createIcons();
+  }
+  function closeModal() {
+    document.getElementById("ticketModal").style.display = "none";
+  }
+
+  document.getElementById("ticketForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const c = customers.find(x => x.id === selectedId);
+    if (!c) return;
+    const tickets = read(KEYS.tickets);
+    const ticket = {
+      id: "TKT-" + Date.now(),
+      ticketNo: "TKT-" + String(Date.now()).slice(-7),
+      customerId: c.id,
+      leadId: c.id,
+      customerName: getName(c),
+      category: document.getElementById("ticketCategory").value,
+      priority: document.getElementById("ticketPriority").value,
+      subject: document.getElementById("ticketSubject").value.trim(),
+      description: document.getElementById("ticketDescription").value.trim(),
+      assignedTo: document.getElementById("ticketAssigned").value.trim(),
+      status: "Open",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    tickets.unshift(ticket);
+    write(KEYS.tickets, tickets);
+    event.target.reset();
+    closeModal();
+    loadData();
+    activeTab = "support";
+    renderProfile();
+  });
+
+  function resolveTicket(id) {
+    const tickets = read(KEYS.tickets);
+    const ticket = tickets.find(t => String(t.id) === String(id));
+    if (!ticket) return;
+    ticket.status = "Resolved";
+    ticket.resolvedAt = new Date().toISOString();
+    ticket.updatedAt = new Date().toISOString();
+    write(KEYS.tickets, tickets);
+    loadData();
+    activeTab = "support";
+    renderProfile();
+  }
+
+  function exportCustomers() {
+    const rows = customers.map(c => ({
+      CustomerID: c.id,
+      Name: getName(c),
+      Phone: getPhone(c),
+      Email: getEmail(c),
+      Type: c.type || c.leadType || "Buyer",
+      Source: c.source || "",
+      AssignedAgent: c.assignedTo || c.agent || c.owner || "",
+      Address: c.address || ""
+    }));
+    if (!rows.length) return alert("No customer records available to export.");
+    const headers = Object.keys(rows[0]);
+    const csv = [headers.join(","), ...rows.map(row => headers.map(h => `"${String(row[h] ?? "").replace(/"/g,'""')}"`).join(","))].join("\n");
+    const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "customer-profiles.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  window.addEventListener("storage", event => {
+    if (Object.values(KEYS).includes(event.key)) loadData();
+  });
+
+  loadData();
+  lucide.createIcons();
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>

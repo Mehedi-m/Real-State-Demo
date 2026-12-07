@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estate ERP | Document Vault</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="system-pages.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+</head>
+<body>
+  <header class="navbar"></header>
+  <aside class="sidebar"></aside>
+  <main class="main">
+    <div class="navbar-spacer" aria-hidden="true"></div>
+    <div class="system-page">
+      <header class="system-page-header">
+        <div>
+          <span class="system-eyebrow">Workspace / Records</span>
+          <h1>Document Vault</h1>
+          <p>Central index for project, legal, procurement and contractor documents.</p>
+        </div>
+        <button class="system-button primary" id="showUpload" type="button">Add document record</button>
+      </header>
+      <div class="system-notice">Demo vault: the records below are sample metadata. Adding a document stores its name and details in this browser; the selected file itself is not uploaded or retained.</div>
+      <div class="system-stats">
+        <div class="system-stat"><span>Indexed documents</span><strong id="documentCount">0</strong></div>
+        <div class="system-stat"><span>Projects linked</span><strong id="projectCount">0</strong></div>
+        <div class="system-stat"><span>Pending review</span><strong id="pendingCount">0</strong></div>
+      </div>
+      <section class="system-panel" id="uploadPanel" hidden>
+        <h2>Add document metadata</h2>
+        <p>Only the file name and record details are stored. No file bytes are transferred.</p>
+        <form id="documentForm" class="system-form-grid">
+          <div class="system-field"><label for="documentTitle">Document title</label><input id="documentTitle" required placeholder="e.g. Structural drawing revision 2"></div>
+          <div class="system-field"><label for="documentCategory">Category</label><select id="documentCategory"><option>Project Drawing</option><option>Contract</option><option>Legal</option><option>Approval</option><option>Invoice</option><option>Site Evidence</option><option>Other</option></select></div>
+          <div class="system-field"><label for="documentProject">Project</label><select id="documentProject"><option value="">Company / General</option></select></div>
+          <div class="system-field"><label for="documentFile">Select a local file (name only)</label><input id="documentFile" type="file" required></div>
+          <div class="system-field full"><label for="documentDescription">Description</label><textarea id="documentDescription" placeholder="Optional notes, revision or retention details"></textarea></div>
+          <div class="system-actions full"><button class="system-button primary" type="submit">Save document record</button><button class="system-button" id="cancelUpload" type="button">Cancel</button></div>
+        </form>
+      </section>
+      <section class="system-panel">
+        <div class="system-actions" style="justify-content:space-between;margin-bottom:14px">
+          <h2 style="margin:0">Vault register</h2>
+          <label class="system-field" style="display:flex;align-items:center;gap:8px"><span>Search</span><input id="documentSearch" type="search" placeholder="Title, reference, project"></label>
+        </div>
+        <div class="system-table-wrap">
+          <table class="system-table">
+            <thead><tr><th>Document</th><th>Category / Project</th><th>Reference / Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="documentRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="sidebar.js"></script>
+  <script>
+    const key = "estateERP_documentVault";
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const read = (storageKey, fallback) => {
+      try { return JSON.parse(localStorage.getItem(storageKey)) ?? fallback; }
+      catch (error) { return fallback; }
+    };
+    const initialDocuments = [
+      {id:"DOC-GVR-001",title:"RAJUK Project Approval",category:"Approval",projectName:"Green Valley Residency",reference:"DOC-GVR-001",fileName:"RAJUK-Approval-GVR.pdf",owner:"Legal Team",status:"Approved",createdAt:new Date(Date.now()-12*86400000).toISOString(),description:"Sample project approval reference."},
+      {id:"DOC-GVR-002",title:"Tower A Structural Drawings",category:"Project Drawing",projectName:"Green Valley Residency",reference:"DOC-GVR-002",fileName:"GVR-Tower-A-Structural-Rev2.pdf",owner:"Rafiq Ahmed",status:"Current",createdAt:new Date(Date.now()-7*86400000).toISOString(),description:"Sample drawing revision reference."},
+      {id:"DOC-GVR-003",title:"Structural Works Contract",category:"Contract",projectName:"Green Valley Residency",reference:"DOC-GVR-003",fileName:"Delta-Structural-Contract.pdf",owner:"Procurement",status:"Current",createdAt:new Date(Date.now()-4*86400000).toISOString(),description:"Linked to contract CTR-2026-001."},
+      {id:"DOC-GVR-004",title:"Daily Site Update Evidence",category:"Site Evidence",projectName:"Green Valley Residency",reference:"DOC-GVR-004",fileName:"DSU-2026-001-site-evidence.jpg",owner:"Rafiq Ahmed",status:"Review",createdAt:new Date(Date.now()-86400000).toISOString(),description:"Sample evidence reference for DSU-2026-001."}
+    ];
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(initialDocuments));
+    const rows = document.getElementById("documentRows");
+    const projectSelect = document.getElementById("documentProject");
+    const projects = read("estateERP_projects", []);
+    projects.forEach(project => {
+      const option = document.createElement("option");
+      option.value = project.name || project.projectName || "";
+      option.textContent = option.value;
+      projectSelect.appendChild(option);
+    });
+    function renderDocuments() {
+      const documents = read(key, []);
+      const query = document.getElementById("documentSearch").value.trim().toLowerCase();
+      const filtered = documents.filter(item => [item.title,item.reference,item.projectName,item.category,item.fileName].join(" ").toLowerCase().includes(query));
+      document.getElementById("documentCount").textContent = documents.length;
+      document.getElementById("projectCount").textContent = new Set(documents.map(item => item.projectName).filter(Boolean)).size;
+      document.getElementById("pendingCount").textContent = documents.filter(item => item.status === "Review").length;
+      rows.innerHTML = filtered.length ? filtered.map(item => {
+        const date = new Date(item.createdAt);
+        return `<tr><td><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.fileName || "No file name")}</small></td><td>${escapeHTML(item.category)}<small>${escapeHTML(item.projectName || "Company / General")}</small></td><td>${escapeHTML(item.reference)}<small>${Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString()}</small></td><td><span class="system-badge ${item.status === "Approved" || item.status === "Current" ? "active" : "pending"}">${escapeHTML(item.status)}</span></td><td><button class="system-button" type="button" data-document="${escapeHTML(item.id)}">Details</button></td></tr>`;
+      }).join("") : '<tr><td colspan="5"><div class="system-empty">No documents match this search.</div></td></tr>';
+    }
+    document.getElementById("showUpload").addEventListener("click", () => { document.getElementById("uploadPanel").hidden = false; });
+    document.getElementById("cancelUpload").addEventListener("click", () => { document.getElementById("uploadPanel").hidden = true; });
+    document.getElementById("documentSearch").addEventListener("input", renderDocuments);
+    document.getElementById("documentForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const file = document.getElementById("documentFile").files[0];
+      if (!file) return;
+      const documents = read(key, []);
+      const user = ERPApp.getCurrentUser();
+      documents.unshift({
+        id:"DOC-"+Date.now().toString(36).toUpperCase(),
+        title:document.getElementById("documentTitle").value.trim(),
+        category:document.getElementById("documentCategory").value,
+        projectName:projectSelect.value,
+        reference:"DOC-"+String(documents.length+1).padStart(4,"0"),
+        fileName:file.name,
+        fileSize:file.size,
+        owner:user.name,
+        status:"Review",
+        description:document.getElementById("documentDescription").value.trim(),
+        createdAt:new Date().toISOString()
+      });
+      localStorage.setItem(key, JSON.stringify(documents));
+      event.target.reset();
+      document.getElementById("uploadPanel").hidden = true;
+      renderDocuments();
+      ERPApp.notify("Document record added", "The file name and metadata were saved to the demo vault.", {href:"document-vault.html",category:"Document Vault"});
+    });
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("[data-document]");
+      if (!button) return;
+      const item = read(key, []).find(document => document.id === button.dataset.document);
+      if (item) alert(`${item.title}\n${item.reference}\n${item.fileName}\n\n${item.description || "No additional notes"}\n\nDemo index only: the file content is not stored.`);
+    });
+    renderDocuments();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

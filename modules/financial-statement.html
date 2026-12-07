@@ -1,0 +1,731 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Statements | Real Estate ERP</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --primary:#F3000E;
+  --dark-red:#600D07;
+  --white:#fff;
+  --bg:#f7f7f8;
+  --text:#242424;
+  --muted:#777;
+  --border:#e9e9e9;
+  --green:#16834a;
+  --orange:#b87512;
+  --red-bg:#fff0f0;
+  --green-bg:#eaf8ef;
+  --orange-bg:#fff6e7;
+}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.page{max-width:1550px;margin:auto;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{color:var(--primary);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:25px;margin:6px 0;letter-spacing:-.5px}
+.subtitle{margin:0;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-weight:650}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--dark-red);border-color:var(--dark-red);color:#fff}
+.btn-small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid var(--border);border-radius:12px}
+.stat{padding:17px}
+.stat-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:34px;height:34px;border-radius:9px;background:#fff0f0;color:var(--primary);display:grid;place-items:center}
+.stat-value{font-size:22px;font-weight:800;margin:12px 0 5px;letter-spacing:-.4px}
+.stat-note{font-size:11px;color:var(--muted)}
+.panel{padding:19px;margin-bottom:17px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-title h2{font-size:16px;margin:0}
+.panel-title p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11px;font-weight:750;color:#555}
+.field input,.field select{width:100%;padding:10px;border:1px solid #dedede;border-radius:7px;background:#fff;outline:none;color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:18px;padding-bottom:12px}
+.tab{border:1px solid var(--border);background:#fff;padding:9px 13px;border-radius:7px;font-weight:700;color:#555}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.report{display:none}
+.report.active{display:block}
+.report-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.report-heading h3{margin:0;font-size:18px}
+.report-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.report-period{font-size:11px;color:var(--muted);text-align:right}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:#fafafa;color:#666;font-size:10px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:12px 11px;white-space:nowrap}
+td{padding:12px 11px;border-top:1px solid #f0f0f0;font-size:12px}
+tr:hover td{background:#fffafa}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strong{font-weight:750}
+.muted{color:var(--muted)}
+.section-row td{background:#fafafa;font-weight:800;color:#444;padding-top:14px;padding-bottom:9px}
+.total-row td{border-top:1px solid #ccc;font-weight:800;background:#fafafa}
+.grand-total td{border-top:2px solid #333;font-weight:850;font-size:13px}
+.indent{padding-left:28px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:750}
+.good{color:var(--green);background:var(--green-bg)}
+.warning{color:var(--orange);background:var(--orange-bg)}
+.danger{color:var(--primary);background:var(--red-bg)}
+.neutral{color:#666;background:#f0f0f0}
+.notice{padding:12px 14px;background:#fff6e7;color:#80520c;border-radius:8px;font-size:11px;line-height:1.55;margin-bottom:15px}
+.info{padding:12px 14px;background:#f8f8f8;color:#666;border-radius:8px;font-size:11px;line-height:1.55;margin-top:14px}
+.balance-status{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid var(--border);border-radius:9px;margin-top:15px}
+.balance-status strong{font-size:13px}
+.empty{text-align:center;padding:32px;color:var(--muted)}
+.project-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.project-card{border:1px solid var(--border);border-radius:9px;padding:15px}
+.project-card h4{font-size:13px;margin:0 0 12px}
+.project-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.project-metrics small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.project-metrics strong{font-size:12px}
+.footer-note{text-align:center;color:#999;font-size:10px;padding:10px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.page{padding:16px 11px}h1{font-size:21px}.panel{padding:13px}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:18px}.filters{grid-template-columns:1fr 1fr}.project-grid{grid-template-columns:1fr}.project-metrics{grid-template-columns:repeat(3,1fr)}}
+@media print{
+  body{background:#fff}
+  .page{max-width:none;padding:0}
+  .actions,.filters,.tabs,.footer-note{display:none!important}
+  .panel,.stat{box-shadow:none}
+  .report{display:none!important}
+  .report.active{display:block!important}
+  .panel{break-inside:avoid}
+}
+</style>
+<link rel="stylesheet" href="sidebar.css">
+      <script src="project-demo-data.js"></script>
+  <script src="workflow-demo-data.js"></script>
+  <script src="accounting-engine.js"></script>
+</head>
+<body>
+<header class="navbar"></header>
+<aside class="sidebar"></aside>
+<main class="main">
+<div class="navbar-spacer" aria-hidden="true"></div>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Finance & Accounting</div>
+      <h1>Financial Statements</h1>
+      <p class="subtitle">View financial performance, position, cash movement and project profitability.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="exportCurrentReport()"><i data-lucide="download" size="16"></i> Export CSV</button>
+      <button class="btn btn-primary" onclick="window.print()"><i data-lucide="printer" size="16"></i> Print Report</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">Total Revenue <span class="stat-icon"><i data-lucide="trending-up" size="17"></i></span></div>
+      <div class="stat-value" id="statRevenue">৳0.00</div>
+      <div class="stat-note">Income in selected period</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total Expenses <span class="stat-icon"><i data-lucide="receipt" size="17"></i></span></div>
+      <div class="stat-value" id="statExpenses">৳0.00</div>
+      <div class="stat-note">Expense debits in selected period</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Net Profit / Loss <span class="stat-icon"><i data-lucide="chart-no-axes-combined" size="17"></i></span></div>
+      <div class="stat-value" id="statProfit">৳0.00</div>
+      <div class="stat-note">Revenue minus expenses</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Cash & Bank Movement <span class="stat-icon"><i data-lucide="landmark" size="17"></i></span></div>
+      <div class="stat-value" id="statCash">৳0.00</div>
+      <div class="stat-note">Net movement in selected period</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <div>
+        <h2>Report Filters</h2>
+        <p>Choose a reporting period and optionally a project.</p>
+      </div>
+      <span class="status neutral" id="sourceCount">0 Journal Entries</span>
+    </div>
+    <div class="filters">
+      <div class="field">
+        <label>From Date</label>
+        <input type="date" id="fromDate" onchange="renderAll()">
+      </div>
+      <div class="field">
+        <label>To Date</label>
+        <input type="date" id="toDate" onchange="renderAll()">
+      </div>
+      <div class="field">
+        <label>Project</label>
+        <select id="projectFilter" onchange="renderAll()"><option value="">All Projects</option></select>
+      </div>
+      <div class="field">
+        <label>Entry Status</label>
+        <select id="statusFilter" onchange="renderAll()">
+          <option value="Posted">Posted only</option>
+        </select>
+      </div>
+      <button class="btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="pnl" onclick="switchTab('pnl')">Profit & Loss</button>
+      <button class="tab" data-tab="balance" onclick="switchTab('balance')">Balance Sheet</button>
+      <button class="tab" data-tab="cashflow" onclick="switchTab('cashflow')">Cash Flow</button>
+      <button class="tab" data-tab="projects" onclick="switchTab('projects')">Project Profitability</button>
+    </div>
+
+    <!-- PROFIT & LOSS -->
+    <div class="report active" id="report-pnl">
+      <div class="report-heading">
+        <div>
+          <h3>Profit & Loss Statement</h3>
+          <p>Income and expenses for the selected reporting period.</p>
+        </div>
+        <div class="report-period" id="pnlPeriod"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Account</th><th class="money">Amount (BDT)</th></tr></thead>
+          <tbody id="pnlBody"></tbody>
+        </table>
+      </div>
+      <div class="info">Revenue and expense values are calculated from journal lines. Account classification is based on account names and codes; review the mapping against your official Chart of Accounts before using this as a formal financial statement.</div>
+    </div>
+
+    <!-- BALANCE SHEET -->
+    <div class="report" id="report-balance">
+      <div class="report-heading">
+        <div>
+          <h3>Balance Sheet</h3>
+          <p>Assets, liabilities and equity based on available ledger movements.</p>
+        </div>
+        <div class="report-period" id="balancePeriod"></div>
+      </div>
+      <div class="notice">This demo does not currently maintain opening balances or a complete Chart of Accounts. The balance sheet below uses the available journal lines only. A difference is displayed rather than being forced to zero.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Account</th><th class="money">Balance (BDT)</th></tr></thead>
+          <tbody id="balanceBody"></tbody>
+        </table>
+      </div>
+      <div class="balance-status" id="balanceStatus"></div>
+    </div>
+
+    <!-- CASH FLOW -->
+    <div class="report" id="report-cashflow">
+      <div class="report-heading">
+        <div>
+          <h3>Cash Flow Statement</h3>
+          <p>Cash and bank movement during the selected period.</p>
+        </div>
+        <div class="report-period" id="cashPeriod"></div>
+      </div>
+      <div class="notice">Cash flow categories are estimated from account names. This is a movement report from recorded cash/bank journal lines, not a fully reconciled cash flow statement with opening and closing bank balances.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cash Flow Category</th><th class="money">Inflow (BDT)</th><th class="money">Outflow (BDT)</th><th class="money">Net (BDT)</th></tr></thead>
+          <tbody id="cashBody"></tbody>
+        </table>
+      </div>
+      <div class="balance-status">
+        <strong>Net Cash & Bank Movement</strong>
+        <strong id="cashNetTotal">৳0.00</strong>
+      </div>
+    </div>
+
+    <!-- PROJECT PROFITABILITY -->
+    <div class="report" id="report-projects">
+      <div class="report-heading">
+        <div>
+          <h3>Project-wise Profitability</h3>
+          <p>Compare recorded project revenue and expense to calculate indicative margin.</p>
+        </div>
+        <div class="report-period" id="projectPeriod"></div>
+      </div>
+      <div id="projectCards" class="project-grid"></div>
+      <div style="margin-top:20px" class="table-wrap">
+        <table>
+          <thead><tr><th>Project</th><th class="money">Revenue</th><th class="money">Expenses</th><th class="money">Net Result</th><th class="money">Margin %</th></tr></thead>
+          <tbody id="projectBody"></tbody>
+        </table>
+      </div>
+      <div class="info">Only journal entries carrying a project name are allocated to project profitability. Entries without project attribution are excluded from this report. Revenue recognition policies are not automatically applied in this demo.</div>
+    </div>
+  </section>
+
+  <div class="footer-note">Real Estate ERP · Financial Statements · Demo reporting from Financial Log</div>
+</div>
+
+<script>
+const FINANCIAL_KEY = "estateERP_financialLog";
+const $ = id => document.getElementById(id);
+
+function readEntries() {
+  try {
+    const value = JSON.parse(localStorage.getItem(FINANCIAL_KEY));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+function num(value) { return Number(value || 0); }
+function money(value) {
+  return "৳" + Math.abs(num(value)).toLocaleString("en-BD", {
+    minimumFractionDigits:2, maximumFractionDigits:2
+  });
+}
+function signedMoney(value) {
+  return (value < 0 ? "−" : "") + money(value);
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function getDate(entry) {
+  const value = entry.date || entry.createdAt;
+  if (!value) return null;
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? null : date;
+}
+function isReversal(entry) {
+  return !!entry.reversalOf || String(entry.type || "").toLowerCase() === "reversal";
+}
+function isPosted(entry) {
+  return String(entry.status || "").toLowerCase() === "posted";
+}
+function accountName(line) {
+  return String(line.accountName || line.account || "Unspecified Account").trim();
+}
+function accountCode(line) {
+  return String(line.accountCode || "").trim();
+}
+function accountBalance(line) {
+  return num(line.debit) - num(line.credit);
+}
+function lineAmount(line) {
+  return Math.abs(accountBalance(line));
+}
+
+function classifyAccount(line) {
+  const name = accountName(line).toLowerCase();
+  const code = accountCode(line).toLowerCase();
+
+  // Codes used by the existing AP demo and common account name patterns.
+  if (/^(1001|1002)$/.test(code) || /cash|bank|petty cash/.test(name)) return "cash";
+  if (/^1101$/.test(code) || /accounts receivable|trade receivable/.test(name)) return "asset";
+  if (/^2001$/.test(code) || /accounts payable|trade payable/.test(name)) return "liability";
+  if (/^2301$/.test(code) || /deferred revenue/.test(name)) return "liability";
+
+  if (/accumulated depreciation/.test(name)) return "contraAsset";
+  if (/depreciation expense|salary expense|wages expense|rent expense|utility expense|marketing expense|advertising expense|legal expense|consultancy expense|repair expense|maintenance expense|site overhead|project overhead|material consumption|construction cost|labour cost|labor cost|contractor cost|professional fee|insurance expense|transport expense|interest expense|expense|expenses|cost of sales|cost of goods|cost of construction/.test(name)) return "expense";
+
+  if (/sales revenue|service revenue|rental income|interest income|other income|revenue|income|sales|commission income/.test(name)) return "revenue";
+
+  if (/loan payable|bank loan|tax payable|vat payable|ait payable|tds payable|customer advance|advance from customer|deposit payable|accrued liability|liability|payable/.test(name)) return "liability";
+
+  if (/share capital|owner equity|retained earnings|capital reserve|equity|capital/.test(name)) return "equity";
+
+  if (/land|building|property|equipment|furniture|vehicle|fixed asset|plant|machinery|investment|inventory|stock|prepaid|deposit|advance to|receivable|asset/.test(name)) return "asset";
+
+  // Fallback for the AP module's standard cash/bank and AP account codes.
+  if (code.startsWith("1")) return "asset";
+  if (code.startsWith("2")) return "liability";
+  if (code.startsWith("3")) return "equity";
+  if (code.startsWith("4")) return "revenue";
+  if (code.startsWith("5") || code.startsWith("6")) return "expense";
+
+  return "unclassified";
+}
+
+function getFilteredEntries() {
+  const from = $("fromDate").value ? new Date($("fromDate").value + "T00:00:00") : null;
+  const to = $("toDate").value ? new Date($("toDate").value + "T23:59:59.999") : null;
+  const project = $("projectFilter").value;
+  const status = $("statusFilter").value;
+
+  return readEntries().filter(entry => {
+    const date = getDate(entry);
+    if (!date) return false;
+    if (from && date < from) return false;
+    if (to && date > to) return false;
+    if (project && (entry.project || entry.projectName || "") !== project) return false;
+    if (!isPosted(entry)) return false;
+    return true;
+  });
+}
+
+function getBalanceSheetEntries(){
+  const to=$("toDate").value?new Date($("toDate").value+"T23:59:59.999"):null;
+  const project=$("projectFilter").value;
+  return readEntries().filter(entry=>{
+    const date=getDate(entry);
+    if(!date||!isPosted(entry))return false;
+    if(to&&date>to)return false;
+    if(project&&(entry.project||entry.projectName||"")!==project)return false;
+    return true;
+  });
+}
+
+function getAllLines(entries) {
+  const result = [];
+  entries.forEach(entry => {
+    if (!Array.isArray(entry.lines)) return;
+    entry.lines.forEach(line => result.push({
+      ...line,
+      _entry: entry,
+      _name: accountName(line),
+      _code: accountCode(line),
+      _class: classifyAccount(line)
+    }));
+  });
+  return result;
+}
+
+function sumByClass(lines, className) {
+  return lines.filter(line => line._class === className)
+    .reduce((sum, line) => sum + accountBalance(line), 0);
+}
+function groupedAccounts(lines, className, normalSide) {
+  const classes=Array.isArray(className)?className:[className];
+  const map = new Map();
+  lines.filter(line => classes.includes(line._class)).forEach(line => {
+    const key = line._code + "|" + line._name;
+    const item = map.get(key) || {code:line._code,name:line._name,balance:0};
+    item.balance += accountBalance(line);
+    map.set(key,item);
+  });
+  return [...map.values()].map(item => ({
+    ...item,
+    balance: normalSide === "credit" ? -item.balance : item.balance
+  })).sort((a,b) => b.balance-a.balance);
+}
+
+function renderTopStats(entries) {
+  const lines = getAllLines(entries);
+  const revenue = -sumByClass(lines,"revenue");
+  const expenses = sumByClass(lines,"expense");
+  const profit = revenue-expenses;
+  const cash = sumByClass(lines,"cash");
+
+  $("statRevenue").textContent = money(revenue);
+  $("statExpenses").textContent = money(expenses);
+  $("statProfit").textContent = signedMoney(profit);
+  $("statProfit").style.color = profit < 0 ? "var(--primary)" : "var(--green)";
+  $("statCash").textContent = signedMoney(cash);
+  $("statCash").style.color = cash < 0 ? "var(--primary)" : "var(--text)";
+  $("sourceCount").textContent = entries.length + " Posted Financial Entries";
+}
+
+function periodLabel() {
+  const from = $("fromDate").value;
+  const to = $("toDate").value;
+  if (from && to) return `${from} to ${to}`;
+  if (from) return `From ${from}`;
+  if (to) return `Up to ${to}`;
+  return "All available dates";
+}
+
+function renderPnl(entries) {
+  const lines = getAllLines(entries);
+  const revenues = groupedAccounts(lines,"revenue","credit");
+  const expenses = groupedAccounts(lines,"expense","debit");
+  const totalRevenue = revenues.reduce((s,x)=>s+x.balance,0);
+  const totalExpenses = expenses.reduce((s,x)=>s+x.balance,0);
+  const gross = totalRevenue-totalExpenses;
+
+  let html = `<tr class="section-row"><td colspan="2">INCOME / REVENUE</td></tr>`;
+  if (revenues.length) {
+    html += revenues.map(x=>`<tr><td class="indent">${esc(x.name)}</td><td class="money">${money(x.balance)}</td></tr>`).join("");
+  } else html += `<tr><td class="indent muted">No classified revenue entries</td><td class="money">—</td></tr>`;
+  html += `<tr class="total-row"><td>Total Revenue</td><td class="money">${money(totalRevenue)}</td></tr>`;
+  html += `<tr class="section-row"><td colspan="2">EXPENSES</td></tr>`;
+  if (expenses.length) {
+    html += expenses.map(x=>`<tr><td class="indent">${esc(x.name)}</td><td class="money">${money(x.balance)}</td></tr>`).join("");
+  } else html += `<tr><td class="indent muted">No classified expense entries</td><td class="money">—</td></tr>`;
+  html += `<tr class="total-row"><td>Total Expenses</td><td class="money">${money(totalExpenses)}</td></tr>`;
+  html += `<tr class="grand-total"><td>${gross >= 0 ? "Net Profit" : "Net Loss"}</td><td class="money">${signedMoney(gross)}</td></tr>`;
+  $("pnlBody").innerHTML = html;
+  $("pnlPeriod").textContent = periodLabel();
+}
+
+function renderBalance(entries) {
+  const lines = getAllLines(entries);
+  const assets = groupedAccounts(lines,["asset","cash"],"debit");
+  const contra = groupedAccounts(lines,"contraAsset","credit");
+  const liabilities = groupedAccounts(lines,"liability","credit");
+  const equity = groupedAccounts(lines,"equity","credit");
+  const profit = -sumByClass(lines,"revenue") - sumByClass(lines,"expense");
+
+  const totalAssets = assets.reduce((s,x)=>s+x.balance,0) - contra.reduce((s,x)=>s+x.balance,0);
+  const totalLiabilities = liabilities.reduce((s,x)=>s+x.balance,0);
+  const totalEquity = equity.reduce((s,x)=>s+x.balance,0) + profit;
+  const totalLE = totalLiabilities+totalEquity;
+  const difference = totalAssets-totalLE;
+
+  let html = `<tr class="section-row"><td colspan="2">ASSETS</td></tr>`;
+  html += assets.length ? assets.map(x=>`<tr><td class="indent">${esc(x.name)}</td><td class="money">${money(x.balance)}</td></tr>`).join("") : `<tr><td class="indent muted">No asset accounts classified</td><td class="money">—</td></tr>`;
+  if (contra.length) html += contra.map(x=>`<tr><td class="indent">${esc(x.name)} (Contra Asset)</td><td class="money">−${money(x.balance)}</td></tr>`).join("");
+  html += `<tr class="total-row"><td>Total Assets</td><td class="money">${money(totalAssets)}</td></tr>`;
+
+  html += `<tr class="section-row"><td colspan="2">LIABILITIES</td></tr>`;
+  html += liabilities.length ? liabilities.map(x=>`<tr><td class="indent">${esc(x.name)}</td><td class="money">${money(x.balance)}</td></tr>`).join("") : `<tr><td class="indent muted">No liability accounts classified</td><td class="money">—</td></tr>`;
+  html += `<tr class="total-row"><td>Total Liabilities</td><td class="money">${money(totalLiabilities)}</td></tr>`;
+
+  html += `<tr class="section-row"><td colspan="2">EQUITY</td></tr>`;
+  html += equity.length ? equity.map(x=>`<tr><td class="indent">${esc(x.name)}</td><td class="money">${money(x.balance)}</td></tr>`).join("") : `<tr><td class="indent muted">No equity accounts classified</td><td class="money">—</td></tr>`;
+  html += `<tr><td class="indent">Current Period Profit / (Loss)</td><td class="money">${signedMoney(profit)}</td></tr>`;
+  html += `<tr class="total-row"><td>Total Equity</td><td class="money">${money(totalEquity)}</td></tr>`;
+  html += `<tr class="grand-total"><td>Total Liabilities + Equity</td><td class="money">${money(totalLE)}</td></tr>`;
+
+  $("balanceBody").innerHTML = html;
+  $("balancePeriod").textContent = "As at " + ($("toDate").value || "latest available date");
+
+  const balanced = Math.abs(difference) < 0.01;
+  $("balanceStatus").innerHTML = `
+    <div>
+      <strong>Balance Check</strong>
+      <div class="muted" style="font-size:11px;margin-top:4px">Assets − (Liabilities + Equity)</div>
+    </div>
+    <div style="text-align:right">
+      <strong style="color:${balanced ? "var(--green)" : "var(--primary)"}">${signedMoney(difference)}</strong><br>
+      <span class="status ${balanced ? "good" : "danger"}">${balanced ? "Balanced" : "Difference Detected"}</span>
+    </div>`;
+}
+
+function renderCashFlow(entries) {
+  const lines = getAllLines(entries).filter(line=>line._class==="cash");
+  const categories = {
+    operating:{label:"Operating Activities",inflow:0,outflow:0},
+    investing:{label:"Investing Activities",inflow:0,outflow:0},
+    financing:{label:"Financing Activities",inflow:0,outflow:0},
+    other:{label:"Unclassified Cash Movement",inflow:0,outflow:0}
+  };
+
+  lines.forEach(line=>{
+    const entry = line._entry;
+    const name = String(line._name).toLowerCase();
+    const narration = String(entry.narration || entry.description || "").toLowerCase();
+    const combined = name+" "+narration;
+    let key = "operating";
+    if (/fixed asset|property purchase|land purchase|equipment purchase|investment/.test(combined)) key="investing";
+    else if (/loan|capital|share|equity|dividend/.test(combined)) key="financing";
+    else if (/transfer|contra/.test(combined)) key="other";
+
+    const movement = accountBalance(line);
+    if (movement > 0) categories[key].inflow += movement;
+    else categories[key].outflow += Math.abs(movement);
+  });
+
+  // If no lines were classifiable into a cash category, show an explicit empty state.
+  const rows = Object.values(categories);
+  const totalIn = rows.reduce((s,x)=>s+x.inflow,0);
+  const totalOut = rows.reduce((s,x)=>s+x.outflow,0);
+  const totalNet = totalIn-totalOut;
+
+  $("cashBody").innerHTML = rows.map(item=>`
+    <tr>
+      <td class="strong">${item.label}</td>
+      <td class="money">${money(item.inflow)}</td>
+      <td class="money">${money(item.outflow)}</td>
+      <td class="money">${signedMoney(item.inflow-item.outflow)}</td>
+    </tr>`).join("") + `
+    <tr class="grand-total">
+      <td>Net Cash Flow</td>
+      <td class="money">${money(totalIn)}</td>
+      <td class="money">${money(totalOut)}</td>
+      <td class="money">${signedMoney(totalNet)}</td>
+    </tr>`;
+
+  $("cashNetTotal").textContent = signedMoney(totalNet);
+  $("cashNetTotal").style.color = totalNet < 0 ? "var(--primary)" : "var(--green)";
+  $("cashPeriod").textContent = periodLabel();
+}
+
+function renderProjects(entries) {
+  const map = new Map();
+  entries.forEach(entry=>{
+    const project = String(entry.project || entry.projectName || "").trim();
+    if (!project || !Array.isArray(entry.lines)) return;
+    const item = map.get(project) || {project,revenue:0,expenses:0};
+    entry.lines.forEach(line=>{
+      const type = classifyAccount(line);
+      if (type==="revenue") item.revenue += -accountBalance(line);
+      if (type==="expense") item.expenses += accountBalance(line);
+    });
+    map.set(project,item);
+  });
+
+  const projects = [...map.values()].sort((a,b)=>(b.revenue-b.expenses)-(a.revenue-a.expenses));
+  const body = $("projectBody");
+
+  if (!projects.length) {
+    $("projectCards").innerHTML = `<div class="empty" style="grid-column:1/-1">No project-attributed financial entries found for this period.</div>`;
+    body.innerHTML = `<tr><td colspan="5" class="empty">No project profitability data available.</td></tr>`;
+    $("projectPeriod").textContent = periodLabel();
+    return;
+  }
+
+  $("projectCards").innerHTML = projects.map(p=>{
+    const result = p.revenue-p.expenses;
+    const margin = p.revenue ? result/p.revenue*100 : 0;
+    return `
+      <div class="project-card">
+        <h4>${esc(p.project)}</h4>
+        <div class="project-metrics">
+          <div><small>Revenue</small><strong>${money(p.revenue)}</strong></div>
+          <div><small>Expenses</small><strong>${money(p.expenses)}</strong></div>
+          <div><small>Net Result</small><strong style="color:${result<0?"var(--primary)":"var(--green)"}">${signedMoney(result)}</strong></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  body.innerHTML = projects.map(p=>{
+    const result = p.revenue-p.expenses;
+    const margin = p.revenue ? result/p.revenue*100 : 0;
+    return `<tr>
+      <td class="strong">${esc(p.project)}</td>
+      <td class="money">${money(p.revenue)}</td>
+      <td class="money">${money(p.expenses)}</td>
+      <td class="money" style="color:${result<0?"var(--primary)":"var(--green)"}">${signedMoney(result)}</td>
+      <td class="money">${margin.toFixed(2)}%</td>
+    </tr>`;
+  }).join("");
+
+  $("projectPeriod").textContent = periodLabel();
+}
+
+function refreshProjectFilter() {
+  const entries = readEntries();
+  const projects = [...new Set(entries.map(e=>String(e.project || e.projectName || "").trim()).filter(Boolean))].sort();
+  const select = $("projectFilter");
+  const previous = select.value;
+  select.innerHTML = `<option value="">All Projects</option>` +
+    projects.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  if (projects.includes(previous)) select.value=previous;
+}
+
+function renderAll() {
+  refreshProjectFilter();
+  const entries = getFilteredEntries();
+  renderTopStats(entries);
+  renderPnl(entries);
+  renderBalance(getBalanceSheetEntries());
+  renderCashFlow(entries);
+  renderProjects(entries);
+  lucide.createIcons();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach(button=>{
+    button.classList.toggle("active",button.dataset.tab===tab);
+  });
+  document.querySelectorAll(".report").forEach(report=>{
+    report.classList.toggle("active",report.id==="report-"+tab);
+  });
+  lucide.createIcons();
+}
+
+function resetFilters() {
+  $("fromDate").value="";
+  $("toDate").value="";
+  $("projectFilter").value="";
+  $("statusFilter").value="Posted";
+  renderAll();
+}
+
+function exportCurrentReport() {
+  const active = document.querySelector(".report.active");
+  const reportId = active ? active.id : "report-pnl";
+  const entries = reportId==="report-balance"?getBalanceSheetEntries():getFilteredEntries();
+  const lines = getAllLines(entries);
+  let rows = [];
+  let filename = "financial-report";
+
+  if (reportId==="report-pnl") {
+    filename="profit-and-loss";
+    rows=[["Section","Account","Amount (BDT)"]];
+    ["revenue","expense"].forEach(type=>{
+      groupedAccounts(lines,type,type==="revenue"?"credit":"debit").forEach(item=>{
+        rows.push([type==="revenue"?"Revenue":"Expenses",item.name,item.balance]);
+      });
+    });
+    const revenue = -sumByClass(lines,"revenue");
+    const expenses = sumByClass(lines,"expense");
+    rows.push(["Summary","Total Revenue",revenue],["Summary","Total Expenses",expenses],["Summary","Net Profit / Loss",revenue-expenses]);
+  } else if (reportId==="report-balance") {
+    filename="balance-sheet";
+    rows=[["Section","Account","Balance (BDT)"]];
+    ["asset","liability","equity"].forEach(type=>{
+      groupedAccounts(lines,type==="asset"?["asset","cash"]:type,type==="asset"?"debit":"credit").forEach(item=>{
+        rows.push([type,item.name,item.balance]);
+      });
+    });
+    const profit=-sumByClass(lines,"revenue")-sumByClass(lines,"expense");
+    rows.push(["Equity","Current Period Profit / Loss",profit]);
+  } else if (reportId==="report-cashflow") {
+    filename="cash-flow";
+    rows=[["Account","Debit Movement","Credit Movement","Net Movement"]];
+    lines.filter(line=>line._class==="cash").forEach(line=>{
+      rows.push([line._name,num(line.debit),num(line.credit),accountBalance(line)]);
+    });
+  } else {
+    filename="project-profitability";
+    rows=[["Project","Revenue","Expenses","Net Result","Margin %"]];
+    const map=new Map();
+    entries.forEach(entry=>{
+      const project=String(entry.project||entry.projectName||"").trim();
+      if(!project||!Array.isArray(entry.lines))return;
+      const item=map.get(project)||{revenue:0,expenses:0};
+      entry.lines.forEach(line=>{
+        const type=classifyAccount(line);
+        if(type==="revenue")item.revenue-=accountBalance(line);
+        if(type==="expense")item.expenses+=accountBalance(line);
+      });
+      map.set(project,item);
+    });
+    [...map.entries()].forEach(([project,item])=>{
+      const result=item.revenue-item.expenses;
+      rows.push([project,item.revenue,item.expenses,result,item.revenue?result/item.revenue*100:0]);
+    });
+  }
+
+  const csv=rows.map(row=>row.map(value=>`"${String(value??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=filename+".csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function setDefaultDates() {
+  const now=new Date();
+  const start=new Date(now.getFullYear(),0,1);
+  $("fromDate").value=start.toISOString().slice(0,10);
+  $("toDate").value=now.toISOString().slice(0,10);
+}
+
+window.ERPAccounting.syncBookings();
+setDefaultDates();
+renderAll();
+</script>
+</div>
+</main>
+<script src="sidebar.js"></script>
+</body>
+</html>
