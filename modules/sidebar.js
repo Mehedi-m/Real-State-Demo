@@ -539,7 +539,7 @@
    header.innerHTML=`
     <div class="navbar-left">
      <button class="mobile-toggle" type="button" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
-     <div class="brand"><h2>ESTATE ERP</h2><p>Company Workspace</p></div>
+     <div class="brand"><h2>Genesys Real-Estate</h2><p>Company Workspace</p></div>
      <div class="page-info"><h3>${pageTitle}</h3><p>Company Workspace</p></div>
     </div>
     <div class="navbar-right">
